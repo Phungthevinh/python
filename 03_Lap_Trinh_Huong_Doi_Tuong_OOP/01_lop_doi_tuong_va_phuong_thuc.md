@@ -1,45 +1,106 @@
-# 📘 BÀI 01: LỚP (CLASS), ĐỐI TƯỢNG (OBJECT), BIẾN SELF VÀ 3 LOẠI PHƯƠNG THỨC
+# 📘 BÀI 01: LỚP (CLASS), ĐỐI TƯỢNG (OBJECT), HÀM KHỞI TẠO `__init__` VÀ BIẾN `self`
 
 ---
 
 ## 🎯 Giới Thiệu Trọng Tâm Bài Học
-Bài học này sẽ giải tỏa mọi thắc mắc kinh điển của người mới học Python:
-1. **`self` thực chất là gì và tại sao hàm nào trong class cũng bắt buộc phải có `self`?**
-2. **Biến của Lớp (Class Attribute) khác gì Biến của Đối tượng (Instance Attribute)?**
-3. **Phân biệt rạch ròi 3 loại phương thức:**
+Bài học này sẽ giải tỏa tận gốc 4 thắc mắc lớn nhất của bất kỳ ai bắt đầu học lập trình hướng đối tượng (OOP) trong Python:
+1. **`__init__` là gì? Tại sao lại có 2 dấu gạch dưới và khi nào nó chạy?**
+2. **`self` thực chất là gì và tại sao hàm nào trong class cũng bắt buộc phải có `self`?**
+3. **Biến của Lớp (Class Attribute) khác gì Biến của Đối tượng (Instance Attribute)?**
+4. **Phân biệt rạch ròi 3 loại phương thức:**
    - Phương thức thể hiện (Instance Method có `self`).
    - Phương thức lớp (`@classmethod` có `cls`).
    - Phương thức tĩnh (`@staticmethod` không có cả `self` lẫn `cls`).
-4. **Cơ chế ẩn giấu dữ liệu (Encapsulation):** Biến Private với 2 dấu gạch dưới `__` (Name Mangling) và bộ điều khiển `@property` (Getter / Setter).
+5. **Cơ chế ẩn giấu dữ liệu (Encapsulation):** Biến Private với 2 dấu gạch dưới `__` (Name Mangling) và bộ điều khiển `@property` (Getter / Setter).
 
 ---
 
-## 💡 1. Giải Mã Bí Ẩn: Biến `self` Là Gì?
+## 🍼 1. Giải Mã Toàn Tập Về `__init__` - Giấy Khai Sinh Cho Đối Tượng
 
-### 1.1. Câu chuyện thẻ căn cước (ID Card)
+### 1.1. `__init__` là gì và viết tắt của từ nào?
+- **`__init__`** là viết tắt của từ tiếng Anh **`Initialization`** (nghĩa là **Khởi tạo**).
+- Trong các ngôn ngữ lập trình khác (như C++, Java, C#), nó được gọi là **Constructor** (Hàm dựng / Hàm khởi tạo).
+- **Ý nghĩa đời thực**: Khi một em bé mới chào đời, bác sĩ và gia đình sẽ làm ngay **giấy khai sinh** cho bé: đặt tên, ghi ngày sinh, cân nặng ban đầu. Trong Python, mỗi khi một đối tượng mới được "sinh ra" từ Khuôn đúc (Class), hàm `__init__` chính là tờ giấy khai sinh nạp sẵn các thông số ban đầu cho đối tượng đó!
+
+### 1.2. Tại sao lại có 2 dấu gạch dưới ở hai bên `__`?
+- Trong Python, các phương thức có 2 dấu gạch dưới ở đầu và cuối như `__init__`, `__str__`, `__len__` được gọi là **Dunder Methods** (viết tắt của *Double Underscore*) hoặc **Magic Methods** (Phương thức ma thuật).
+- **Quy ước của Python**: 2 dấu gạch dưới đánh dấu đây là hàm đặc biệt của hệ thống, **bạn không cần phải tự tay gọi nó**, mà Python sẽ **tự động kích hoạt ngầm** khi có sự kiện tương ứng xảy ra!
+
+### 1.3. Cơ chế hoạt động ngầm: Python làm gì sau hậu trường?
+Khi bạn viết một dòng lệnh đơn giản:
+```python
+tk = TaiKhoan("Nguyễn Văn An", 1_000_000)
+```
+Python thực chất âm thầm thực hiện 2 bước liên tiếp trong bộ nhớ RAM:
+```text
+Bước 1: Cấp phát một ô nhớ trống tinh cho đối tượng mới (nhờ hàm ẩn __new__).
+Bước 2: Python TỰ ĐỘNG gọi hàm __init__ để nạp các thông tin ban đầu vào ô nhớ đó:
+        TaiKhoan.__init__(tk, "Nguyễn Văn An", 1_000_000)
+```
+Bạn **không bao giờ** phải viết `tk.__init__(...)` thủ công!
+
+```text
+[Gọi: tk = TaiKhoan("An", 1tr)]
+              │
+              ▼
+    [1. Python cấp ô nhớ trống]
+              │
+              ▼
+    [2. Tự động gọi __init__] ───> Gán self.ten = "An"
+                                  Gán self.so_du = 1tr
+              │
+              ▼
+    [Đối tượng hoàn chỉnh sẵn sàng sử dụng!]
+```
+
+### 1.4. Bốn Quy Tắc Vàng Phải Nhớ Về `__init__`:
+1. **Tham số đầu tiên luôn luôn là `self`**: `self` đại diện cho chính đối tượng vừa được tạo ra.
+2. **Không bao giờ dùng lệnh `return` có giá trị trong `__init__`**:
+   - `__init__` luôn luôn trả về `None`. Nếu bạn cố tình viết `return "Thành công"` bên trong `__init__`, Python sẽ quăng lỗi ngay lập tức: `TypeError: __init__() should return None`.
+3. **Có thể đặt giá trị mặc định cho tham số**:
+   ```python
+   def __init__(self, chu_tk: str, so_du_ban_dau: float = 0.0):
+       self.chu_tk = chu_tk
+       self.so_du = so_du_ban_dau
+   # Nhờ có giá trị mặc định, bạn có thể gọi: tk = TaiKhoan("Bình") (so_du tự là 0.0)
+   ```
+4. **Nếu bạn không viết `__init__` thì sao?**
+   - Python sẽ tự động dùng một hàm `__init__` rỗng mặc định. Bạn vẫn tạo được đối tượng nhưng nó sẽ trống trơn và không có thuộc tính ban đầu nào.
+
+---
+
+## 💡 2. Giải Mã Bí Ẩn: Biến `self` Là Gì?
+
+### 2.1. Câu chuyện thẻ căn cước (ID Card)
 Hãy tưởng tượng một lớp học có 40 học sinh:
 - Tất cả đều là con người (thuộc Lớp `HocSinh`).
 - Khi cô giáo gọi: *"Hãy đứng dậy giới thiệu tên của EM!"*
 - Chữ **"EM"** ở đây chính là **`self`**!
-  - Bạn An đứng dậy nói: *"Tên của tôi (self.ten) là An"*.
-  - Bạn Bình đứng dậy nói: *"Tên của tôi (self.ten) là Bình"*.
+  - Bạn An đứng dậy nói: *"Tên của em (self.ten) là An"*.
+  - Bạn Bình đứng dậy nói: *"Tên của em (self.ten) là Bình"*.
 
-### 1.2. Bên trong máy tính: Python chuyển đổi code như thế nào?
-Khi bạn viết:
+### 2.2. Sự kết hợp hoàn hảo giữa `self` và `__init__`:
 ```python
-xe1 = XeOTo("Toyota")
-xe1.chay(60)
+class HocSinh:
+    def __init__(self, ten: str, diem: float):
+        # self.ten: Thuộc tính của riêng học sinh này
+        # ten: Biến tham số người dùng truyền vào
+        self.ten = ten
+        self.diem = diem
+
+hs1 = HocSinh("An", 9.5)
+hs2 = HocSinh("Bình", 7.0)
+
+print(hs1.ten)  # "An"   (Python đọc ô nhớ của hs1)
+print(hs2.ten)  # "Bình" (Python đọc ô nhớ của hs2)
 ```
-Python thực chất sẽ tự động dịch dòng đó thành:
-```python
-XeOTo.chay(xe1, 60)  # Truyền chính đối tượng xe1 vào vị trí tham số đầu tiên (self)!
-```
+
 > [!IMPORTANT]
 > **Định nghĩa chuẩn xác:** `self` là một biến tham chiếu trỏ thẳng tới **vùng nhớ của chính đối tượng cụ thể đang thực hiện hành động đó**!
 
 ---
 
-## 🏢 2. Biến Của Lớp (Class Attribute) vs Biến Của Đối Tượng (Instance Attribute)
+## 🏢 3. Biến Của Lớp (Class Attribute) vs Biến Của Đối Tượng (Instance Attribute)
 
 Đây là điểm người mới cực kỳ hay nhầm:
 
@@ -50,14 +111,14 @@ class TaiKhoanNganHang:
     tong_so_tai_khoan = 0
 
     def __init__(self, chu_tk: str, so_du_ban_dau: float):
-        # 2. BIẾN CỦA ĐỐI TƯỢNG (Của riêng từng cá nhân):
-        self.chu_tk = chu_tk      # Mỗi người một tên khác nhau
+        # 2. BIẾN CỦA ĐỐI TƯỢNG (Của riêng từng cá nhân, được gán trong __init__):
+        self.chu_tk = chu_tk        # Mỗi người một tên khác nhau
         self.so_du = so_du_ban_dau  # Mỗi người có số tiền trong ví khác nhau
         TaiKhoanNganHang.tong_so_tai_khoan += 1
 ```
 
 ```text
-[Lớp TaiKhoanNganHang] ---> lai_suat_nam = 5% (DÙNG CHUNG)
+[Lớp TaiKhoanNganHang] ---> lai_suat_nam = 5% (DÙNG CHUNG TOÀN HỆ THỐNG)
        ▲
        ├── [Đối tượng 1: tk_an]   ---> chu_tk = "An",   so_du = 10 triệu
        └── [Đối tượng 2: tk_binh] ---> chu_tk = "Bình", so_du = 50 triệu
@@ -65,7 +126,7 @@ class TaiKhoanNganHang:
 
 ---
 
-## ⚙️ 3. Phân Biệt 3 Loại Phương Thức Trong Python
+## ⚙️ 4. Phân Biệt 3 Loại Phương Thức Trong Python
 
 Trong một Class chuyên nghiệp, bạn sẽ thấy 3 loại hàm khác nhau:
 
@@ -73,13 +134,13 @@ Trong một Class chuyên nghiệp, bạn sẽ thấy 3 loại hàm khác nhau:
 | :--- | :---: | :---: | :--- |
 | **1. Instance Method** (Phương thức thể hiện) | `def ham(self, ...):` | `self` | Thao tác trên dữ liệu của **riêng cá nhân đối tượng đó** (ví dụ: rút tiền từ ví của anh An). |
 | **2. Class Method** (Phương thức lớp) | `@classmethod`<br>`def ham(cls, ...):` | `cls` (Class) | Thao tác trên dữ liệu **dùng chung của cả lớp** (ví dụ: Thống đốc đổi lãi suất toàn ngân hàng). |
-| **3. Static Method** (Phương thức tĩnh) | `@staticmethod`<br>`def ham(...):` | Không có `self` hay `cls` | Hàm tiện ích độc lập, không cần đọc hay sửa dữ liệu của ai (ví dụ: Kiểm tra xem chuỗi số tài khoản có đúng 10 chữ số không). |
+| **3. Static Method** (Phương thức tĩnh) | `@staticmethod`<br>`def ham(...):` | Không có `self` hay `cls` | Hàm tiện ích độc lập, không cần đọc hay sửa dữ liệu của ai (ví dụ: Kiểm tra xem chuỗi số tài khoản có đúng định dạng số không). |
 
 ---
 
-## 🛡️ 4. Bảo Vệ Dữ Liệu: Biến Private `__` và `@property`
+## 🛡️ 5. Bảo Vệ Dữ Liệu: Biến Private `__` và `@property`
 
-### 4.1. Nguy cơ khi để dữ liệu công khai (Public):
+### 5.1. Nguy cơ khi để dữ liệu công khai (Public):
 ```python
 class TaiKhoan:
     def __init__(self, tien):
@@ -90,15 +151,16 @@ tk = TaiKhoan(1_000_000)
 tk.so_du = -999_999_999  # ❌ Tiền biến thành số âm mà không hề có rào chắn nào ngăn chặn!
 ```
 
-### 4.2. Kỹ thuật Private với 2 dấu gạch dưới `__` (Name Mangling):
+### 5.2. Kỹ thuật Private với 2 dấu gạch dưới `__` (Name Mangling):
 Khi bạn đặt tên biến bắt đầu bằng `__so_du`:
 - Python sẽ tự động đổi tên nó thành `_TaiKhoan__so_du`.
 - Từ bên ngoài, không ai có thể gọi trực tiếp `tk.__so_du` được nữa!
 
-### 4.3. Dùng `@property` và Setter làm cổng kiểm soát an ninh:
+### 5.3. Dùng `@property` và Setter làm cổng kiểm soát an ninh:
 ```python
 class TaiKhoanAnToan:
-    def __init__(self, tien):
+    def __init__(self, tien: float):
+        # Gán qua biến private
         self.__so_du = max(0.0, tien)
 
     # 1. CỔNG ĐỌC (Getter): Cho phép xem số dư như một biến thông thường
@@ -116,86 +178,75 @@ class TaiKhoanAnToan:
 
 ---
 
-## 📥📤 5. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh
+## 📥📤 6. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh (Có Sẵn Trong File .py)
 
 ```python
 # File: 01_lop_doi_tuong_va_phuong_thuc.py
 
 class TaiKhoanNganHang:
-    # Biến lớp dùng chung
     lai_suat_nam: float = 0.05
     tong_so_tk: int = 0
 
+    # HÀM KHỞI TẠO __init__: Chạy tự động ngay khi gọi TaiKhoanNganHang(...)
     def __init__(self, chu_tk: str, so_du_ban_dau: float = 0.0) -> None:
         self.chu_tk: str = chu_tk
         self.__so_du: float = max(0.0, so_du_ban_dau) # Biến private
         TaiKhoanNganHang.tong_so_tk += 1
+        print(f"  [Đã kích hoạt __init__]: Tạo thành công tài khoản cho '{self.chu_tk}'!")
 
-    # --- PROPERTY GETTER & SETTER ---
     @property
     def so_du(self) -> float:
         return self.__so_du
 
-    @so_du.setter
-    def so_du(self, so_tien_moi: float) -> None:
-        if so_tien_moi < 0:
-            raise ValueError("Số dư không thể là số âm!")
-        self.__so_du = so_tien_moi
-
-    # --- 1. INSTANCE METHOD ---
     def gui_tien(self, so_tien: float) -> str:
         if so_tien <= 0:
-            return "Số tiền gửi phải lớn hơn 0!"
+            raise ValueError("Số tiền gửi phải lớn hơn 0!")
         self.__so_du += so_tien
         return f"Nạp thành công {so_tien:,.0f} VND. Số dư mới: {self.__so_du:,.0f} VND"
 
-    # --- 2. CLASS METHOD ---
-    @classmethod
-    def cap_nhat_lai_suat_toan_he_thong(cls, lai_suat_moi: float) -> str:
-        cls.lai_suat_nam = lai_suat_moi
-        return f"Lãi suất toàn ngân hàng đã đổi thành: {cls.lai_suat_nam * 100}%/năm"
 
-    # --- 3. STATIC METHOD ---
-    @staticmethod
-    def kiem_tra_stk_hop_le(stk: str) -> bool:
-        # Kiểm tra xem STK có toàn chữ số và dài từ 8 ký tự trở lên không
-        return stk.isdigit() and len(stk) >= 8
+# --- INPUT ---
+print("--- INPUT ---: Khởi tạo 2 tài khoản mới bằng cú pháp gọi tên lớp")
+tk1 = TaiKhoanNganHang("Nguyễn Văn An", 1_000_000)
+tk2 = TaiKhoanNganHang("Trần Thị Bình", 500_000)
 
-
-# --- THỰC THI CHƯƠNG TRÌNH VÀ KIỂM TRA ĐẦU VÀO / ĐẦU RA ---
-if __name__ == "__main__":
-    print("=" * 70)
-    print("📘 DEMO BÀI 01: LỚP, ĐỐI TƯỢNG VÀ 3 LOẠI PHƯƠNG THỨC")
-    print("=" * 70)
-
-    # 1. Khởi tạo đối tượng
-    tk = TaiKhoanNganHang("Nguyễn Văn Minh", 1_000_000.0)
-    print("\n--- 1. KHỞI TẠO ĐỐI TƯỢNG VÀ TRUY CẬP @PROPERTY ---")
-    print(f"--- INPUT --- : Khởi tạo tài khoản cho 'Nguyễn Văn Minh' với 1,000,000 VND")
-    print(f"--- OUTPUT ---: Chủ tài khoản: {tk.chu_tk} | Số dư đọc qua property: {tk.so_du:,.0f} VND")
-
-    # 2. Gọi Instance Method
-    print("\n--- 2. PHƯƠNG THỨC THỂ HIỆN (INSTANCE METHOD) ---")
-    print("--- INPUT --- : Nạp thêm 500,000 VND qua hàm gui_tien()")
-    phan_hoi = tk.gui_tien(500_000.0)
-    print(f"--- OUTPUT ---: {phan_hoi}")
-
-    # 3. Gọi Class Method
-    print("\n--- 3. PHƯƠNG THỨC LỚP (@CLASSMETHOD) ---")
-    print("--- INPUT --- : Đổi lãi suất thành 6.5%/năm qua TaiKhoanNganHang.cap_nhat_lai_suat_toan_he_thong(0.065)")
-    thong_bao = TaiKhoanNganHang.cap_nhat_lai_suat_toan_he_thong(0.065)
-    print(f"--- OUTPUT ---: {thong_bao}")
-
-    # 4. Gọi Static Method
-    print("\n--- 4. PHƯƠNG THỨC TĨNH (@STATICMETHOD) ---")
-    stk_dung = "0123456789"
-    stk_sai = "ABC1234"
-    print(f"--- INPUT --- : Kiểm tra 2 số tài khoản: '{stk_dung}' và '{stk_sai}'")
-    print(f"--- OUTPUT ---:")
-    print(f"  * STK '{stk_dung}' có hợp lệ không? {TaiKhoanNganHang.kiem_tra_stk_hop_le(stk_dung)}")
-    print(f"  * STK '{stk_sai}' có hợp lệ không? {TaiKhoanNganHang.kiem_tra_stk_hop_le(stk_sai)}")
-
-    print("\n" + "=" * 70)
-    print("✅ Hoàn tất bài học!")
-    print("=" * 70)
+# --- OUTPUT ---
+print("\n--- OUTPUT ---:")
+print(f"  * Chủ TK 1: {tk1.chu_tk} | Số dư: {tk1.so_du:,.0f} VND")
+print(f"  * Chủ TK 2: {tk2.chu_tk} | Số dư: {tk2.so_du:,.0f} VND")
+print(f"  * Thao tác gửi tiền: {tk1.gui_tien(200_000)}")
+print(f"  * Tổng số tài khoản toàn hệ thống: {TaiKhoanNganHang.tong_so_tk}")
 ```
+
+### Kết quả hiển thị:
+```text
+--- INPUT ---: Khởi tạo 2 tài khoản mới bằng cú pháp gọi tên lớp
+  [Đã kích hoạt __init__]: Tạo thành công tài khoản cho 'Nguyễn Văn An'!
+  [Đã kích hoạt __init__]: Tạo thành công tài khoản cho 'Trần Thị Bình'!
+
+--- OUTPUT ---:
+  * Chủ TK 1: Nguyễn Văn An | Số dư: 1,000,000 VND
+  * Chủ TK 2: Trần Thị Bình | Số dư: 500,000 VND
+  * Thao tác gửi tiền: Nạp thành công 200,000 VND. Số dư mới: 1,200,000 VND
+  * Tổng số tài khoản toàn hệ thống: 2
+```
+
+---
+
+## ⚠️ 7. Các Lỗi Người Mới Thường Gặp Với `__init__`
+
+> [!WARNING]
+> **Lỗi 1: Gõ sai chính tả tên hàm `__init__`**
+> - ❌ `def _init_(self):` (Chỉ có 1 dấu gạch dưới mỗi bên) ➔ Python coi đây là một hàm bình thường, không tự động chạy khi khởi tạo đối tượng!
+> - ❌ `def __int__(self):` (Gõ nhầm thành `int` - ép kiểu số nguyên) ➔ Đối tượng không được khởi tạo.
+> - ✅ `def __init__(self):` (Đúng 2 dấu gạch dưới ở cả hai bên: `_` `_` `i` `n` `i` `t` `_` `_`).
+
+> [!CAUTION]
+> **Lỗi 2: Cố tình `return` giá trị trong `__init__`**
+> - ❌ `return self.so_du` hoặc `return True` ➔ Báo lỗi `TypeError: __init__() should return None`.
+> - ✅ Trong `__init__`, chỉ được phép gán các thuộc tính vào `self`, không được trả về dữ liệu.
+
+> [!NOTE]
+> **Lỗi 3: Quên truyền tham số `self` ở vị trí đầu tiên**
+> - ❌ `def __init__(chu_tk, so_du):` ➔ Báo lỗi khi tạo đối tượng vì Python luôn tự động truyền đối tượng vào vị trí đầu tiên!
+> - ✅ `def __init__(self, chu_tk, so_du):` (Luôn luôn để `self` ở đầu).

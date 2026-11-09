@@ -147,18 +147,35 @@ match lenh:
 
 ---
 
-## 📌 8. Hướng Đối Tượng (OOP) & Dataclass
+## 📌 8. Hướng Đối Tượng (OOP), Hàm Khởi Tạo `__init__` & Dataclass
 
+### Cấu trúc lớp chuẩn và hàm khởi tạo `__init__`:
+```python
+class Nguoi:
+    # Hàm khởi tạo (Constructor): Tự động chạy khi gọi Nguoi("An", 20)
+    # self đại diện cho chính đối tượng cụ thể đang được tạo
+    def __init__(self, ten: str, tuoi: int = 18):
+        self.ten = ten    # Thuộc tính riêng của đối tượng
+        self.tuoi = tuoi
+
+    def chao(self) -> str:
+        return f"Xin chào, tôi là {self.ten}, {self.tuoi} tuổi."
+
+p1 = Nguoi("An", 20)  # Kích hoạt __init__ ngầm định
+print(p1.chao())      # "Xin chào, tôi là An, 20 tuổi."
+```
+
+### Dataclass (Tự động sinh `__init__` không cần viết tay):
 ```python
 from dataclasses import dataclass
 
-# Dataclass tự động tạo __init__, __repr__, __eq__, và tự biết sắp xếp
+# Dataclass tự động sinh __init__, __repr__, __eq__, và sắp xếp
 @dataclass(order=True)
 class SanPham:
     gia: float
     ten: str
 
-sp1 = SanPham(100.0, "Bàn phím")
+sp1 = SanPham(100.0, "Bàn phím")  # Đã có sẵn __init__ tự động!
 sp2 = SanPham(50.0, "Chuột")
 print(sorted([sp1, sp2]))  # Tự động xếp: Chuột (50.0) trước, Bàn phím (100.0) sau!
 ```
