@@ -165,8 +165,9 @@ print(sorted([sp1, sp2]))  # Tự động xếp: Chuột (50.0) trước, Bàn p
 
 ---
 
-## 📌 9. Ngoại Lệ & Quản Lý Tài Nguyên
+## 📌 9. Ngoại Lệ, Lệnh `raise` & Quản Lý Tài Nguyên
 
+### Bắt lỗi đầy đủ chu trình:
 ```python
 try:
     so = 10 / mau_so
@@ -176,10 +177,37 @@ else:
     print("Chạy khi KHÔNG có lỗi")
 finally:
     print("LUÔN LUÔN CHẠY DÙ CÓ LỖI HAY KHÔNG")
+```
 
-# Mở file tự động giải phóng tài nguyên:
+### Chủ động ném lỗi với `raise`:
+```python
+# 1. Ném ngoại lệ có sẵn khi kiểm tra dữ liệu:
+if tuoi < 0:
+    raise ValueError("Tuổi không thể là số âm!")
+
+# 2. Tự định nghĩa Exception riêng cho dự án:
+class SoDuKhongDuError(Exception):
+    pass
+
+if so_rut > so_du:
+    raise SoDuKhongDuError("Số dư không đủ để rút tiền!")
+
+# 3. Re-raising (Bắt lỗi ghi log rồi ném tiếp lên tầng trên):
+try:
+    xu_ly_du_lieu()
+except ValueError:
+    ghi_log_loi()
+    raise  # Ném tiếp chính xác lỗi đó lên tầng giao diện
+
+# 4. Exception Chaining (Nối chuỗi lỗi hoặc ẩn vết lỗi nội bộ):
+raise APIError("Lỗi gọi dịch vụ") from loi_mang        # Giữ lại nguyên nhân gốc
+raise APIError("Lỗi bảo mật") from None               # Xóa sạch traceback nội bộ
+```
+
+### Quản lý tài nguyên an toàn (`with`):
+```python
 with open("tep.txt", "w", encoding="utf-8") as f:
-    f.write("Xin chào!")
+    f.write("Xin chào!")  # Tự động đóng file an toàn 100% dù có lỗi nổ ra
 ```
 
 ---
