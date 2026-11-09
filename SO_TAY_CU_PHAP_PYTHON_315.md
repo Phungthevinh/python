@@ -96,7 +96,7 @@ d["tuoi"] = 21                       # Sửa giá trị
 val = d.get("email", "chua_co")      # Đọc an toàn, tránh KeyError!
 d_moi = d | {"thanh_pho": "Hà Nội"}  # Hợp nhất 2 từ điển (PEP 584)
 ```
-
+ 
 ### Set (Tập hợp - Tự lọc trùng lặp):
 ```python
 s1 = {1, 2, 3}
