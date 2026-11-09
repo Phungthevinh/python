@@ -1,0 +1,39 @@
+# 🔍 BẢNG MỤC LỤC TRA CỨU NHANH THEO CHỦ ĐỀ & TỪ KHÓA
+> Dùng bảng này để tìm nhanh tài liệu lý thuyết (.md) và mã nguồn thực hành (.py) trong học phần.
+
+---
+
+## 🏷️ Chỉ Mục Tra Cứu Toàn Diện
+
+| Khái niệm / Từ khóa | Bài học Lý thuyết (.md) | File Code thực thi (.py) | Tóm tắt ứng dụng đời thực |
+| :--- | :--- | :--- | :--- |
+| **Biến & Ép kiểu** | [01_bien_va_kieu_du_lieu_nguyen_thuy.md](file:///d:/Python/ngonNguPython/01_Co_Ban_Core_Syntax/01_bien_va_kieu_du_lieu_nguyen_thuy.md) | `01_bien_va_kieu_du_lieu_nguyen_thuy.py` | Hình ảnh chiếc hộp dán nhãn, số nguyên, số thực, chuỗi |
+| **Toán tử & Walrus `:=`** | [02_toan_tu_va_bieu_thuc.md](file:///d:/Python/ngonNguPython/01_Co_Ban_Core_Syntax/02_toan_tu_va_bieu_thuc.md) | `02_toan_tu_va_bieu_thuc.py` | Chia nguyên, chia dư, gán biểu thức hải mã `:=` |
+| **Cấu trúc `match ... case`** | [03_cau_truc_dieu_kien_match_case.md](file:///d:/Python/ngonNguPython/01_Co_Ban_Core_Syntax/03_cau_truc_dieu_kien_match_case.md) | `03_cau_truc_dieu_kien_match_case.py` | Bộ phân loại thông minh thay thế if-elif dài dòng |
+| **Vòng lặp & enumerate** | [04_vong_lap_for_while.md](file:///d:/Python/ngonNguPython/01_Co_Ban_Core_Syntax/04_vong_lap_for_while.md) | `04_vong_lap_for_while.py` | Vòng lặp tự động, đếm số thứ tự với enumerate() |
+| **Hàm & Type Hints** | [05_ham_va_tham_so_type_hints.md](file:///d:/Python/ngonNguPython/01_Co_Ban_Core_Syntax/05_ham_va_tham_so_type_hints.md) | `05_ham_va_tham_so_type_hints.py` | Máy xay sinh tố: Input tham số -> Output `return` |
+| **List & Tuple** | [01_list_va_tuple.md](file:///d:/Python/ngonNguPython/02_Cau_Truc_Du_Lieu_Collections/01_list_va_tuple.md) | `01_list_va_tuple.py` | Toa tàu hỏa (sửa được) vs Hộp kính niêm phong (bất biến) |
+| **Dictionary & Set** | [02_dictionary_va_set.md](file:///d:/Python/ngonNguPython/02_Cau_Truc_Du_Lieu_Collections/02_dictionary_va_set.md) | `02_dictionary_va_set.py` | Danh bạ điện thoại tra cứu chớp nhoáng & Túi lọc trùng lặp |
+| **Comprehensions** | [03_comprehensions_list_dict_set.md](file:///d:/Python/ngonNguPython/02_Cau_Truc_Du_Lieu_Collections/03_comprehensions_list_dict_set.md) | `03_comprehensions_list_dict_set.py` | Băng chuyền biến đổi và lọc danh sách trong 1 dòng |
+| **Counter & defaultdict** | [04_module_collections_nang_cao.md](file:///d:/Python/ngonNguPython/02_Cau_Truc_Du_Lieu_Collections/04_module_collections_nang_cao.md) | `04_module_collections_nang_cao.py` | Máy đếm tần suất tự động & Từ điển không bao giờ bị lỗi |
+| **Class & Object (OOP)** | [01_lop_doi_tuong_va_phuong_thuc.md](file:///d:/Python/ngonNguPython/03_Lap_Trinh_Huong_Doi_Tuong_OOP/01_lop_doi_tuong_va_phuong_thuc.md) | `01_lop_doi_tuong_va_phuong_thuc.py` | Khuôn đúc bánh (Class) và từng chiếc bánh thực tế (Object) |
+| **Kế thừa & Đa hình** | [02_ke_thua_va_da_hinh.md](file:///d:/Python/ngonNguPython/03_Lap_Trinh_Huong_Doi_Tuong_OOP/02_ke_thua_va_da_hinh.md) | `02_ke_thua_va_da_hinh.py` | Cha truyền con nối, triết lý Duck Typing |
+| **Magic Dunder Methods** | [03_magic_dunder_methods.md](file:///d:/Python/ngonNguPython/03_Lap_Trinh_Huong_Doi_Tuong_OOP/03_magic_dunder_methods.md) | `03_magic_dunder_methods.py` | `__str__`, nạp chồng toán tử cộng `__add__` |
+| **`@dataclass` & Protocol** | [04_dataclass_va_protocol.md](file:///d:/Python/ngonNguPython/03_Lap_Trinh_Huong_Doi_Tuong_OOP/04_dataclass_va_protocol.md) | `04_dataclass_va_protocol.py` | Tự động sinh `__init__`, tự động sắp xếp `order=True` |
+| **Xử lý ngoại lệ `try-except`** | [01_xu_ly_ngoai_le_exception_groups.md](file:///d:/Python/ngonNguPython/04_Ngoai_Le_Va_Tep_Tin/01_xu_ly_ngoai_le_exception_groups.md) | `01_xu_ly_ngoai_le_exception_groups.py` | Túi khí an toàn ô tô: Chống sập chương trình khi có lỗi |
+| **Thao tác File & Pathlib** | [02_lam_viec_voi_file_va_pathlib.md](file:///d:/Python/ngonNguPython/04_Ngoai_Le_Va_Tep_Tin/02_lam_viec_voi_file_va_pathlib.md) | `02_lam_viec_voi_file_va_pathlib.py` | Ghi tệp ổ cứng lâu bền, đọc JSON, chuẩn `utf-8` |
+| **Context Manager `with`** | [03_context_managers_with_statement.md](file:///d:/Python/ngonNguPython/04_Ngoai_Le_Va_Tep_Tin/03_context_managers_with_statement.md) | `03_context_managers_with_statement.py` | Cánh cửa tự động đóng, giải phóng tài nguyên an toàn |
+| **Generator & `yield`** | [01_iterator_va_generator.md](file:///d:/Python/ngonNguPython/05_Chuyen_Sau_Advanced_Python/01_iterator_va_generator.md) | `01_iterator_va_generator.py` | Vòi nước chảy từng giọt: Xử lý dữ liệu lớn không tốn RAM |
+| **Decorator & `@wraps`** | [02_decorator_va_closure.md](file:///d:/Python/ngonNguPython/05_Chuyen_Sau_Advanced_Python/02_decorator_va_closure.md) | `02_decorator_va_closure.py` | Gói quà thêm tính năng cho hàm không cần sửa code gốc |
+| **Typing PEP 695 / 749** | [03_he_thong_typing_hien_dai_315.md](file:///d:/Python/ngonNguPython/05_Chuyen_Sau_Advanced_Python/03_he_thong_typing_hien_dai_315.md) | `03_he_thong_typing_hien_dai_315.py` | Cú pháp `type`, Generic `[T]`, thư viện `annotationlib` |
+| **`@functools.cache`** | [04_functional_programming_itertools_functools.md](file:///d:/Python/ngonNguPython/05_Chuyen_Sau_Advanced_Python/04_functional_programming_itertools_functools.md) | `04_functional_programming_itertools_functools.py` | Ghi nhớ đệm tăng tốc đệ quy từ phút xuống mili-giây |
+| **Threading & Đa tiến trình** | [01_da_luong_threading_va_da_tien_trinh_multiprocessing.md](file:///d:/Python/ngonNguPython/06_Bat_Dong_Bo_Va_Da_Nhiem/01_da_luong_threading_va_da_tien_trinh_multiprocessing.md) | `01_da_luong_threading_va_da_tien_trinh_multiprocessing.py` | Phân biệt I/O-bound và CPU-bound, dùng Lock an toàn |
+| **Free-Threaded (No-GIL)** | [02_free_threaded_python_no_gil.md](file:///d:/Python/ngonNguPython/06_Bat_Dong_Bo_Va_Da_Nhiem/02_free_threaded_python_no_gil.md) | `02_free_threaded_python_no_gil.py` | PEP 703: Kỷ nguyên mới chạy đa luồng trên mọi nhân CPU |
+| **Asyncio & `async/await`** | [03_lap_trinh_bat_dong_bo_asyncio.md](file:///d:/Python/ngonNguPython/06_Bat_Dong_Bo_Va_Da_Nhiem/03_lap_trinh_bat_dong_bo_asyncio.md) | `03_lap_trinh_bat_dong_bo_asyncio.py` | Chiếc máy rung quán trà sữa, `TaskGroup` hiện đại |
+| **Logging công nghiệp** | [01_logging_va_debugging.md](file:///d:/Python/ngonNguPython/07_Kiem_Thu_Va_Ky_Thuat_Phan_Mem/01_logging_va_debugging.md) | `01_logging_va_debugging.py` | Thay thế print(): 5 cấp độ log gắn timestamp chuyên nghiệp |
+| **Unit Test & Assertions** | [02_unit_testing_pytest.md](file:///d:/Python/ngonNguPython/07_Kiem_Thu_Va_Ky_Thuat_Phan_Mem/02_unit_testing_pytest.md) | `02_unit_testing_pytest.py` | Băng chuyền kiểm tra chất lượng phần mềm tự động 100% |
+| **Đóng gói pyproject.toml** | [03_cau_truc_du_an_pyproject_toml.md](file:///d:/Python/ngonNguPython/07_Kiem_Thu_Va_Ky_Thuat_Phan_Mem/03_cau_truc_du_an_pyproject_toml.md) | N/A | Chuẩn hiện đại loại bỏ setup.py, dùng uv và ruff |
+| **Cơ sở dữ liệu SQLite3** | [01_sqlite3_co_ban_va_chong_sql_injection.md](file:///d:/Python/ngonNguPython/10_Co_So_Du_Lieu_Va_Luu_Tru/01_sqlite3_co_ban_va_chong_sql_injection.md) | `01_sqlite3_co_ban_va_chong_sql_injection.py` | Chống SQL Injection bằng `?`, Transaction Commit & Rollback |
+| **Repository Pattern** | [02_repository_pattern_crud.md](file:///d:/Python/ngonNguPython/10_Co_So_Du_Lieu_Va_Luu_Tru/02_repository_pattern_crud.md) | `02_repository_pattern_crud.py` | Phục vụ bàn tách biệt logic và database, thao tác CRUD |
+| **Tiết kiệm RAM `__slots__`** | [01_slots_va_tracemalloc_tiet_kiem_ram.md](file:///d:/Python/ngonNguPython/11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/01_slots_va_tracemalloc_tiet_kiem_ram.md) | `01_slots_va_tracemalloc_tiet_kiem_ram.py` | Loại bỏ `__dict__`, tiết kiệm 60% RAM, chụp ảnh tracemalloc |
+| **Bảo mật & Cryptography** | [01_secrets_hashlib_va_ma_hoa.md](file:///d:/Python/ngonNguPython/12_Bao_Mat_Va_Cryptography/01_secrets_hashlib_va_ma_hoa.md) | `01_secrets_hashlib_va_ma_hoa.py` | Dùng `secrets` thay vì `random`, băm mật khẩu SHA-256 + Salt |

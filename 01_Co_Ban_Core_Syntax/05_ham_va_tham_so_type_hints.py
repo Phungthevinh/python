@@ -1,0 +1,121 @@
+"""
+==============================================================================
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
+Mô-đun: 01_Co_Ban_Core_Syntax
+Bài học: 05_ham_va_tham_so_type_hints.py
+Tags: #functions #args_kwargs #positional_only #keyword_only #type_hints #pep695
+Cấp độ: Cơ bản đến Trung cấp
+==============================================================================
+
+MỤC TIÊU BÀI HỌC:
+1. Định nghĩa hàm, giá trị trả về và cạm bẫy tham số mặc định khả biến (Mutable Defaults).
+2. Kiểm soát truyền tham số chặt chẽ: Tham số chỉ theo vị trí `/` (Positional-only)
+   và tham số bắt buộc dùng tên `*` (Keyword-only).
+3. Đóng gói tham số linh hoạt với `*args` và `**kwargs`.
+4. Cú pháp gõ tĩnh hiện đại chuẩn Python 3.12 - 3.15 (Cú pháp Generic `[T]` theo PEP 695).
+"""
+
+# PEP 695: Cú pháp Type Alias hiện đại bằng từ khóa 'type'
+type DinhDanh = int | str
+type DanhSachDiem = list[float]
+
+
+def tinh_trung_binh[T: (int, float)](danh_sach: list[T]) -> float:
+    """
+    Hàm Generic hiện đại với cú pháp [T: (int, float)] (PEP 695).
+    Chỉ chấp nhận kiểu int hoặc float.
+    """
+    if not danh_sach:
+        return 0.0
+    return sum(danh_sach) / len(danh_sach)
+
+
+def cau_hinh_ket_noi(
+    ip: str,
+    port: int,
+    /,                       # Phía trước dấu /: Bắt buộc truyền theo vị trí (Positional-only)
+    che_do: str = "TCP",
+    *,                       # Phía sau dấu *: Bắt buộc truyền theo tên (Keyword-only)
+    timeout: int = 30,
+    ma_hoa: bool = True
+) -> dict[str, str | int | bool]:
+    """
+    Hàm kiểm soát tham số theo chuẩn PEP 570.
+    """
+    return {
+        "endpoint": f"{ip}:{port}",
+        "che_do": che_do,
+        "timeout_s": timeout,
+        "ma_hoa": ma_hoa
+    }
+
+
+def ghi_nhat_ky(su_kien: str, *thong_tin_bo_sung: str, **metadata: str | int) -> str:
+    """
+    Minh họa sử dụng *args (tuple) và **kwargs (dict).
+    """
+    dong_log = f"[LOG] {su_kien}"
+    if thong_tin_bo_sung:
+        dong_log += f" | Bổ sung: {', '.join(thong_tin_bo_sung)}"
+    if metadata:
+        meta_str = ", ".join(f"{k}={v}" for k, v in metadata.items())
+        dong_log += f" | Metadata: [{meta_str}]"
+    return dong_log
+
+
+def them_vao_danh_sach(item: int, danh_sach: list[int] | None = None) -> list[int]:
+    """
+    PHÒNG TRÁNH LỖI KINH ĐIỂN: Không dùng `danh_sach: list = []` làm giá trị mặc định.
+    Bởi vì danh sách mặc định chỉ được khởi tạo 1 lần duy nhất lúc nạp hàm.
+    """
+    if danh_sach is None:
+        danh_sach = []
+    danh_sach.append(item)
+    return danh_sach
+
+
+def main() -> None:
+    print("=" * 70)
+    print("📘 BÀI 01_05: HÀM, QUY CHUẨN THAM SỐ VÀ TYPE HINTS HIỆN ĐẠI")
+    print("=" * 70)
+
+    # 1. Demo Hàm Generic chuẩn PEP 695
+    print("\n--- 1. HÀM GENERIC PYTHON 3.12+ (PEP 695) ---")
+    diem_thi: list[float] = [8.5, 9.0, 7.5, 10.0]
+    print(f"--- INPUT --- : {diem_thi}")
+    dtb = tinh_trung_binh(diem_thi)
+    print(f"--- OUTPUT ---: Điểm trung bình = {dtb:.2f}")
+
+    # 2. Demo Tham số vị trí và tham số bắt buộc đặt tên
+    print("\n--- 2. THAM SỐ VỊ TRÍ CHỈ ĐỊNH (/) VÀ BẮT BUỘC ĐẶT TÊN (*) ---")
+    # ip, port phải truyền dạng vị trí; timeout, ma_hoa bắt buộc phải có tên
+    print("--- INPUT --- : ip='192.168.1.1', port=8080, che_do='HTTP', timeout=15, ma_hoa=True")
+    ket_noi = cau_hinh_ket_noi("192.168.1.1", 8080, "HTTP", timeout=15, ma_hoa=True)
+    print("--- OUTPUT ---:")
+    for k, v in ket_noi.items():
+        print(f"   {k:<12}: {v}")
+
+    # 3. Demo *args và **kwargs
+    print("\n--- 3. LINH HOẠT VỚI *ARGS VÀ **KWARGS ---")
+    print("--- INPUT --- : su_kien='UserLogin', 'IP: 10.0.0.1', 'Device: Mac', user_id=402, status='SUCCESS'")
+    log_output = ghi_nhat_ky(
+        "UserLogin",
+        "IP: 10.0.0.1", "Device: Mac",
+        user_id=402, status="SUCCESS"
+    )
+    print(f"--- OUTPUT ---: {log_output}")
+
+    # 4. Lưu ý về Mutable Default Arguments
+    print("\n--- 4. CẠM BẪY GIÁ TRỊ MẶC ĐỊNH KHẢ BIẾN (MUTABLE DEFAULTS) ---")
+    ds1 = them_vao_danh_sach(1)
+    ds2 = them_vao_danh_sach(2)
+    print(f"--- OUTPUT ---: ds1 = {ds1}, ds2 = {ds2} (Độc lập và cách ly vùng nhớ an toàn)")
+
+    print("\n" + "=" * 70)
+    print("✅ Hoàn tất bài học!")
+    print("=" * 70)
+
+
+if __name__ == "__main__":
+    main()
+
