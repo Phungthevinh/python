@@ -128,7 +128,12 @@ flowchart LR
 ### 4.2. Cú pháp cơ bản của Type Hints
 Cú pháp tiêu chuẩn khi định nghĩa hàm có quy định kiểu dữ liệu:
 
-$$\text{def } \text{ten\_ham}(\text{tham\_so\_1}: \text{kieu\_1}, \text{tham\_so\_2}: \text{kieu\_2} = \text{mac\_dinh}) \rightarrow \text{kieu\_tra\_ve}:$$
+```python
+def ten_ham(tham_so_1: kieu_1, tham_so_2: kieu_2 = gia_tri_mac_dinh) -> kieu_tra_ve:
+    #       └─────┬─────┘         └────────┬────────┘                └──────┬──────┘
+    #    Tham số 1: kiểu 1      Tham số 2 có giá trị mặc định       Kiểu dữ liệu trả về
+    pass
+```
 
 Trong đó:
 - Dấu hai chấm `:` đi sau tên tham số dùng để quy định **kiểu dữ liệu đầu vào**.
