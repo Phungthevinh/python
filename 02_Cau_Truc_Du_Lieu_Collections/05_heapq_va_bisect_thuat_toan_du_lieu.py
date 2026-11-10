@@ -17,6 +17,8 @@ MỤC TIÊU BÀI HỌC:
 
 import heapq
 import bisect
+import itertools
+from dataclasses import dataclass
 
 
 # ============================================================================
@@ -94,6 +96,40 @@ def demo_bisect():
         print(f"  * Điểm {d:>2} ➔ Hạng {quy_doi_diem(d)}")
 
 
+# ============================================================================
+# PHẦN 3: RÀNG BUỘC KIỂU DỮ LIỆU & GIẢI QUYẾT BẤY DỮ LIỆU THỰC TẾ
+# ============================================================================
+@dataclass(order=True)
+class BenhNhanCapCuu:
+    muc_do: int         # 1: Nguy kịch nhất, 5: Nhẹ nhất
+    ten: str
+
+def demo_kieu_du_lieu_va_tie_breaker():
+    print("\n--- 4. QUY ĐỊNH KIỂU DỮ LIỆU & KỸ THUẬT TIE-BREAKER ---")
+    
+    # Kỹ thuật 1: Dataclass có order=True
+    phong_cap_cuu = []
+    heapq.heappush(phong_cap_cuu, BenhNhanCapCuu(3, "Nguyễn Văn A (Gãy ngón tay)"))
+    heapq.heappush(phong_cap_cuu, BenhNhanCapCuu(1, "Trần Thị B (Ngưng tim)"))
+    heapq.heappush(phong_cap_cuu, BenhNhanCapCuu(2, "Lê Văn C (Bỏng nặng)"))
+    
+    ca_dau_tien = heapq.heappop(phong_cap_cuu)
+    print(f"Bệnh nhân xử lý đầu tiên: {ca_dau_tien.ten} [Mức độ #{ca_dau_tien.muc_do}]")
+
+    # Kỹ thuật 2: Tránh lỗi TypeError khi 2 tuple cùng độ ưu tiên chứa Object không so sánh được (dict)
+    counter = itertools.count()
+    hang_doi_an_toan = []
+    
+    # Tuple: (do_uu_tien, so_thu_tu_tang_dan, task_dict)
+    heapq.heappush(hang_doi_an_toan, (1, next(counter), {"task": "Sửa lỗi login"}))
+    heapq.heappush(hang_doi_an_toan, (1, next(counter), {"task": "Backup database"}))
+    
+    print("\nPriority Queue an toàn chống đụng độ kiểu dữ liệu:")
+    while hang_doi_an_toan:
+        priority, stt, data = heapq.heappop(hang_doi_an_toan)
+        print(f"  Thực thi #{stt} (Ưu tiên {priority}): {data['task']}")
+
+
 def main():
     print("=" * 70)
     print("📘 BÀI 02_05: HEAPQ VÀ BISECT - CẤU TRÚC DỮ LIỆU THUẬT TOÁN")
@@ -101,6 +137,7 @@ def main():
     demo_heapq_co_ban()
     demo_priority_queue()
     demo_bisect()
+    demo_kieu_du_lieu_va_tie_breaker()
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")
     print("=" * 70)

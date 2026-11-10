@@ -15,6 +15,41 @@ MỤC TIÊU BÀI HỌC:
 4. Cú pháp gõ tĩnh hiện đại chuẩn Python 3.12 - 3.15 (Cú pháp Generic `[T]` theo PEP 695).
 """
 
+# ============================================================================
+# PHẦN 1: TYPE HINTS CĂN BẢN VÀ NÂNG CAO (PEP 484, PEP 604, PEP 695)
+# ============================================================================
+def tinh_chi_so_bmi(can_nang_kg: float, chieu_cao_m: float) -> float:
+    """
+    Quy định kiểu dữ liệu đầu vào và đầu ra cho hàm:
+    - can_nang_kg: float (số thực)
+    - chieu_cao_m: float (số thực)
+    - -> float: Hàm trả về một số thực
+    """
+    return can_nang_kg / (chieu_cao_m ** 2)
+
+
+def tao_ho_so(ma_id: int | str, ghi_chu: str | None = None) -> dict[str, str]:
+    """
+    Minh họa Union Type (|) và Optional/Nullable (str | None):
+    - ma_id: có thể là int (102) hoặc str ("NV-102")
+    - ghi_chu: chuỗi văn bản hoặc None (mặc định là None)
+    """
+    return {
+        "id": str(ma_id),
+        "note": ghi_chu or "Không có ghi chú"
+    }
+
+
+def cong_hai_so_nghiem_ngat(a: int, b: int) -> int:
+    """
+    Type Hints không tự động chặn lỗi lúc chạy (Runtime).
+    Để bắt buộc chặn lỗi lúc chạy, dùng thêm isinstance().
+    """
+    if not isinstance(a, int) or not isinstance(b, int):
+        raise TypeError(f"Cả a và b bắt buộc là số nguyên (int)! Đã nhận: {type(a).__name__}, {type(b).__name__}")
+    return a + b
+
+
 # PEP 695: Cú pháp Type Alias hiện đại bằng từ khóa 'type'
 type DinhDanh = int | str
 type DanhSachDiem = list[float]
@@ -78,6 +113,20 @@ def main() -> None:
     print("=" * 70)
     print("📘 BÀI 01_05: HÀM, QUY CHUẨN THAM SỐ VÀ TYPE HINTS HIỆN ĐẠI")
     print("=" * 70)
+
+    # 0. Demo Type Hints cơ bản
+    print("\n--- 0. TYPE HINTS CĂN BẢN VÀ UNION TYPES ---")
+    bmi = tinh_chi_so_bmi(68.5, 1.72)
+    print(f"--- INPUT --- : can_nang_kg=68.5, chieu_cao_m=1.72")
+    print(f"--- OUTPUT ---: BMI = {bmi:.2f}")
+
+    ho_so1 = tao_ho_so(1001, "Nhân viên mới")
+    ho_so2 = tao_ho_so("NV-2002")
+    print(f"Hồ sơ 1 (ID int): {ho_so1}")
+    print(f"Hồ sơ 2 (ID str, ghi_chu mặc định None): {ho_so2}")
+
+    tong = cong_hai_so_nghiem_ngat(15, 25)
+    print(f"Cộng nghiêm ngặt: 15 + 25 = {tong}")
 
     # 1. Demo Hàm Generic chuẩn PEP 695
     print("\n--- 1. HÀM GENERIC PYTHON 3.12+ (PEP 695) ---")

@@ -9,10 +9,15 @@ Trong bài này, chúng ta sẽ mổ xẻ tường tận mọi khía cạnh chuy
    - Dấu gạch chéo `/`: Tham số chỉ nhận theo vị trí (Positional-only).
    - Dấu hoa thị `*`: Tham số bắt buộc phải đặt tên (Keyword-only).
 3. **Đóng gói và giải nén linh hoạt với `*args` (Tuple) và `**kwargs` (Dictionary)**.
-4. **Cạm bẫy giá trị mặc định khả biến (Mutable Default Argument Pitfall)**.
+4. **Quy định kiểu dữ liệu tham số khi viết hàm (Type Hints chi tiết từ A-Z):**
+   - Cú pháp cơ bản cho tham số đầu vào và giá trị trả về.
+   - Bảng quy chuẩn kiểu nguyên thủy (`int`, `float`, `str`, `bool`) và cấu trúc tập hợp (`list`, `dict`, `tuple`, `set`).
+   - Kiểu kết hợp nhiều loại (Union `|`) và kiểu tùy chọn khuyết thiếu (Optional `| None`).
+   - Bản chất: Tại sao Type Hints không chặn lỗi lúc chạy và cách kiểm tra nghiêm ngặt với `isinstance()`.
 5. **Cú pháp định nghĩa kiểu dữ liệu tĩnh hiện đại chuẩn Python 3.12 - 3.15 (PEP 695):**
-   - Từ khóa `type`.
+   - Từ khóa `type` định nghĩa biệt danh kiểu (Type Alias).
    - Hàm Generic `def f[T](x: T)`.
+6. **Cạm bẫy giá trị mặc định khả biến (Mutable Default Argument Pitfall)**.
 
 ---
 
@@ -100,25 +105,155 @@ in_ho_so(ten="Minh", tuoi=25, vi_tri="Developer")
 
 ---
 
-## 🏷️ 4. Hệ Thống Type Hints & Cú Pháp Generic Hiện Đại (PEP 695)
+## 🏷️ 4. Quy Định Kiểu Dữ Liệu Tham Số Khi Viết Hàm (Type Hints) Chi Tiết Từ A-Z
 
-Từ **Python 3.12 đến Python 3.15**, việc khai báo kiểu dữ liệu đã bước sang trang mới:
-
-### 4.1. Cú pháp `type` mới:
+### 4.1. Type Hints là gì? Tại sao người mới bắt buộc phải dùng?
+Python vốn là ngôn ngữ **kiểu động (Dynamically Typed)**: bạn tạo biến hay viết hàm mà không cần chỉ định kiểu dữ liệu. Trước đây, một hàm thường được viết như sau:
 ```python
-# Cách cũ: Phải import Union từ module typing
-# Cách mới Python 3.12+: Dùng thẳng từ khóa 'type' và dấu gạch đứng '|'
-type DinhDanh = int | str
-type DanhSachDiem = list[float]
+def tinh_tong(a, b):
+    return a + b
+```
+Hàm trên trông có vẻ đơn giản, nhưng nếu người khác (hoặc chính bạn sau vài tháng) đọc lại:
+- Không ai biết `a` và `b` nên truyền vào số nguyên, số thực, chuỗi văn bản hay một danh sách?
+- Nếu người gọi truyền nhầm `tinh_tong(10, "5")`, chương trình sẽ sập với lỗi `TypeError: unsupported operand type(s) for +: 'int' and 'str'`.
+
+👉 **Type Hints (Gợi ý kiểu dữ liệu)** ra đời từ Python 3.5 và được hoàn thiện vượt bậc ở Python 3.10 - 3.15 để giải quyết triệt để vấn đề này.
+
+```mermaid
+flowchart LR
+    A["Không có Type Hints\ndef tinh_luong(luong, thuong):"] --> B["❌ Không biết kiểu dữ liệu\n❌ IDE không nhắc code\n❌ Dễ truyền nhầm dẫn đến crash"]
+    C["Có Type Hints\ndef tinh_luong(luong: float, thuong: float = 0.0) -> float:"] --> D["✅ Tự giải thích rõ ràng\n✅ IDE tự động gợi ý hàm\n✅ mypy bắt lỗi trước khi chạy"]
 ```
 
-### 4.2. Cú pháp Generic hàm với `[T]`:
+### 4.2. Cú pháp cơ bản của Type Hints
+Cú pháp tiêu chuẩn khi định nghĩa hàm có quy định kiểu dữ liệu:
+
+$$\text{def } \text{ten\_ham}(\text{tham\_so\_1}: \text{kieu\_1}, \text{tham\_so\_2}: \text{kieu\_2} = \text{mac\_dinh}) \rightarrow \text{kieu\_tra\_ve}:$$
+
+Trong đó:
+- Dấu hai chấm `:` đi sau tên tham số dùng để quy định **kiểu dữ liệu đầu vào**.
+- Dấu mũi tên `->` trước dấu hai chấm kết thúc dòng `def` quy định **kiểu dữ liệu trả về**.
+- Dấu bằng `=` dùng khi tham số có giá trị mặc định (đặt sau kiểu dữ liệu).
+
+#### Ví dụ với các kiểu dữ liệu nguyên thủy cơ bản:
 ```python
-# T: (int, float) nghĩa là kiểu T chỉ chấp nhận int hoặc float
-def tinh_trung_binh[T: (int, float)](danh_sach: list[T]) -> float:
-    if not danh_sach:
-        return 0.0
-    return sum(danh_sach) / len(danh_sach)
+def tinh_chi_so_bmi(can_nang_kg: float, chieu_cao_m: float) -> float:
+    """Tính chỉ số khối cơ thể BMI từ cân nặng (kg) và chiều cao (m)."""
+    return can_nang_kg / (chieu_cao_m ** 2)
+
+def kiem_tra_du_tuoi(tuoi: int) -> bool:
+    """Kiểm tra xem người dùng đã đủ 18 tuổi hay chưa."""
+    return tuoi >= 18
+
+def chao_mung(ho_ten: str, so_lan: int = 1) -> None:
+    """In lời chào lặp lại so_lan lần. Hàm không return giá trị nên ghi là -> None."""
+    for _ in range(so_lan):
+        print(f"Xin chào, {ho_ten}!")
+```
+
+### 4.3. Bảng quy chuẩn Type Hints cho các kiểu dữ liệu phổ biến
+
+| Kiểu dữ liệu | Cú pháp Type Hint | Ý nghĩa & Ví dụ minh họa |
+| :--- | :--- | :--- |
+| **Số nguyên** | `int` | `so_luong: int = 5` |
+| **Số thực** | `float` | `ti_le: float = 0.05` |
+| **Chuỗi ký tự** | `str` | `ten_tep: str = "data.csv"` |
+| **Boolean** | `bool` | `kich_hoat: bool = True` |
+| **Không trả về** | `None` | `-> None` (thường dùng cho hàm chỉ in hoặc ghi file) |
+| **Danh sách** | `list[kiểu]` | `danh_sach_diem: list[float]` (chứa toàn số thực) |
+| **Từ điển** | `dict[kiểu_key, kiểu_value]` | `bang_gia: dict[str, int]` (khóa là tên, giá trị là tiền) |
+| **Bộ cố định** | `tuple[kiểu_1, kiểu_2]` | `toa_do: tuple[int, int]` (chứa đúng 2 số nguyên x, y) |
+| **Bộ độ dài tùy ý**| `tuple[kiểu, ...]` | `day_so: tuple[int, ...]` (chứa nhiều số nguyên) |
+| **Tập hợp** | `set[kiểu]` | `ma_da_xem: set[str]` (tập hợp các chuỗi không trùng lặp) |
+
+### 4.4. Các trường hợp thực tế thường gặp
+
+#### 1. Một tham số chấp nhận NHIỀU kiểu dữ liệu (Toán tử `|` - Union Type)
+Từ Python 3.10+, bạn dùng dấu gạch đứng `|` để biểu diễn *"kiểu A hoặc kiểu B"*:
+```python
+# id_nguoi_dung có thể là số nguyên (1024) hoặc chuỗi mã thẻ ("NV-1024")
+def tim_nguoi_dung(id_nguoi_dung: int | str) -> dict[str, str]:
+    return {"id": str(id_nguoi_dung), "status": "Active"}
+```
+
+#### 2. Tham số có thể nhận giá trị rỗng `None` (Optional / Nullable)
+Khi một tham số không bắt buộc và có thể là `None`:
+```python
+# ghi_chu có thể là một chuỗi văn bản, hoặc None nếu không có ghi chú
+def tao_don_hang(ma_san_pham: str, ghi_chu: str | None = None) -> dict:
+    return {"ma": ma_san_pham, "note": ghi_chu or "Không có"}
+```
+
+#### 3. Quy định kiểu cho danh sách các đối tượng hoặc lồng nhau (Nested Types)
+```python
+# Danh sách chứa các từ điển sinh viên
+sinh_vien_list: list[dict[str, str | float]] = [
+    {"ten": "Nam", "diem": 9.5},
+    {"ten": "Lan", "diem": 8.0}
+]
+```
+
+---
+
+### 4.5. ⚠️ Hiểu Lầm Lớn Nhất Về Type Hints & Cách Kiểm Tra Thật Lúc Chạy (Runtime)
+
+> [!WARNING]
+> **Type Hints KHÔNG TỰ ĐỘNG CHẶN LỖI khi chương trình đang chạy!**
+> Python được thiết kế để giữ nguyên tốc độ thực thi, do đó trình thông dịch Python **bỏ qua hoàn toàn các chú thích Type Hints lúc chạy**:
+> ```python
+> def tinh_gap_doi(x: int) -> int:
+>     return x * 2
+> 
+> # Bạn cố tình truyền chuỗi:
+> print(tinh_gap_doi("Python")) 
+> # Vẫn chạy được và in ra: "PythonPython"! (Vì chuỗi nhân 2 là nhân bản chuỗi)
+> ```
+
+#### Vậy Type Hints có tác dụng gì nếu Python không tự chặn?
+1. **IDE (VS Code, PyCharm)**: Báo gạch đỏ ngay dưới chân dòng code bạn viết sai kiểu và tự động bật gợi ý hàm (Autocompletion) chính xác 100%.
+2. **Công cụ kiểm tra tĩnh (Mypy, Ruff, Pyright)**: Giúp quét toàn bộ dự án trước khi đưa lên máy chủ sản phẩm:
+   ```bash
+   mypy chuong_trinh.py
+   # mypy sẽ báo lỗi: Argument 1 to "tinh_gap_doi" has incompatible type "str"; expected "int"
+   ```
+3. **Nếu bạn muốn BẮT BUỘC CHẶN LỖI NGAY LÚC CHẠY (Runtime Validation)**: Hãy kết hợp thêm hàm `isinstance()`:
+   ```python
+   def tinh_gap_doi_nghiem_ngat(x: int) -> int:
+       if not isinstance(x, int):
+           raise TypeError(f"Tham số 'x' bắt buộc phải là kiểu int, nhưng bạn truyền vào: {type(x).__name__}")
+       return x * 2
+   ```
+
+---
+
+### 4.6. Cú Pháp Khai Báo Kiểu Hiện Đại Nhất Chuẩn Python 3.12 - 3.15 (PEP 695)
+
+Python 3.12+ giới thiệu cú pháp tinh gọn nhất lịch sử với từ khóa `type` và hàm Generic:
+
+#### 1. Định nghĩa biệt danh kiểu (Type Alias) bằng từ khóa `type`:
+Thay vì phải viết lặp lại các kiểu dài dòng:
+```python
+# Tạo kiểu dữ liệu riêng biệt có tên gọi dễ nhớ
+type MaDinhDanh = int | str
+type DanhSachDiem = list[float]
+type HoSoNhanVien = dict[str, str | int]
+
+def xu_ly_ho_so(nhan_vien: HoSoNhanVien) -> MaDinhDanh:
+    return nhan_vien["id"]
+```
+
+#### 2. Cú pháp hàm Generic hiện đại `[T]`:
+Khi hàm có thể nhận nhiều kiểu khác nhau nhưng kiểu đầu vào và kiểu đầu ra phải đồng nhất:
+```python
+# Cú pháp PEP 695: def ten_ham[T](tham_so: T) -> T:
+def lay_phan_tu_dau_tien[T](danh_sach: list[T]) -> T | None:
+    """Nếu truyền vào list[int] -> trả về int. Nếu truyền list[str] -> trả về str!"""
+    if danh_sach:
+        return danh_sach[0]
+    return None
+
+so = lay_phan_tu_dau_tien([1, 2, 3])       # IDE hiểu 'so' có kiểu int
+chu = lay_phan_tu_dau_tien(["a", "b", "c"]) # IDE hiểu 'chu' có kiểu str
 ```
 
 ---
@@ -155,8 +290,21 @@ def tinh_trung_binh[T: (int, float)](danh_sach: list[T]) -> float:
 ```python
 # File: 05_ham_va_tham_so_type_hints.py
 
+# 0. Type Hints căn bản & Union Types
+def tinh_chi_so_bmi(can_nang_kg: float, chieu_cao_m: float) -> float:
+    return can_nang_kg / (chieu_cao_m ** 2)
+
+def tao_ho_so(ma_id: int | str, ghi_chu: str | None = None) -> dict[str, str]:
+    return {"id": str(ma_id), "note": ghi_chu or "Không có ghi chú"}
+
+def cong_hai_so_nghiem_ngat(a: int, b: int) -> int:
+    if not isinstance(a, int) or not isinstance(b, int):
+        raise TypeError(f"Cả a và b bắt buộc là số nguyên (int)!")
+    return a + b
+
 # 1. Cú pháp Type statement (PEP 695)
 type DinhDanh = int | str
+type DanhSachDiem = list[float]
 
 
 # 2. Hàm Generic PEP 695
@@ -200,6 +348,20 @@ if __name__ == "__main__":
     print("=" * 70)
     print("📘 DEMO BÀI 05: HÀM, QUY CHUẨN THAM SỐ VÀ TYPE HINTS HIỆN ĐẠI")
     print("=" * 70)
+
+    # 0. Type Hints demo
+    print("\n--- 0. TYPE HINTS CĂN BẢN VÀ UNION TYPES ---")
+    bmi = tinh_chi_so_bmi(68.5, 1.72)
+    print(f"--- INPUT --- : can_nang_kg=68.5, chieu_cao_m=1.72")
+    print(f"--- OUTPUT ---: BMI = {bmi:.2f}")
+
+    ho_so1 = tao_ho_so(1001, "Nhân viên mới")
+    ho_so2 = tao_ho_so("NV-2002")
+    print(f"Hồ sơ 1 (ID int): {ho_so1}")
+    print(f"Hồ sơ 2 (ID str, ghi_chu mặc định None): {ho_so2}")
+
+    tong = cong_hai_so_nghiem_ngat(15, 25)
+    print(f"Cộng nghiêm ngặt: 15 + 25 = {tong}")
 
     # 1. Generic demo
     print("\n--- 1. HÀM GENERIC PYTHON 3.12+ (PEP 695) ---")

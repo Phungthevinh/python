@@ -16,33 +16,67 @@ Trong mọi kỳ phỏng vấn lập trình viên (LeetCode) và hệ thống ba
 
 ---
 
-## 2. Bảng Cú Pháp & Các Hàm Cốt Lõi
+## 2. Quy Định Kiểu Dữ Liệu Đầu Vào (Input Types & Constraints)
 
-### Bảng các hàm trong module `heapq`:
-| Hàm / Cú pháp | Độ phức tạp | Ý nghĩa hành động |
-| :--- | :--- | :--- |
-| `heapq.heapify(ds)` | $O(n)$ cực nhanh | Biến đổi một danh sách `list` thường thành Min-Heap tại chỗ |
-| `heapq.heappush(h, x)` | $O(\log n)$ | Đẩy phần tử `x` vào đống và tự động nổi về đúng vị trí |
-| `heapq.heappop(h)` | $O(\log n)$ | Rút và trả về phần tử nhỏ nhất ở đỉnh đống |
-| `heapq.heappushpop(h, x)` | $O(\log n)$ | Đẩy `x` vào rồi rút phần tử nhỏ nhất ra (nhanh hơn gọi lẻ 2 hàm) |
-| `heapq.nlargest(k, ds, key=...)` | $O(n \log k)$ | Trả về danh sách $k$ phần tử lớn nhất |
-| `heapq.nsmallest(k, ds, key=...)` | $O(n \log k)$ | Trả về danh sách $k$ phần tử nhỏ nhất |
+Rất nhiều người mới học gặp lỗi `TypeError` khi dùng `heapq` hoặc `bisect` vì không nắm rõ quy định về kiểu dữ liệu. Dưới đây là các tiêu chuẩn bắt buộc:
 
-### Bảng các hàm trong module `bisect`:
-*(⚠️ Điều kiện tiên quyết: Mảng bắt buộc phải được sắp xếp tăng dần từ trước!)*
-| Hàm / Cú pháp | Độ phức tạp | Ý nghĩa hành động |
-| :--- | :--- | :--- |
-| `bisect.bisect_left(ds, x)` | $O(\log n)$ | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng trước phần tử trùng) |
-| `bisect.bisect_right(ds, x)` | $O(\log n)$ | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng sau phần tử trùng) |
-| `bisect.insort_left(ds, x)` | $O(n)$ chèn mảng | Tìm vị trí nhị phân và chèn `x` vào `ds`, giữ mảng luôn sắp xếp |
+### 2.1. Quy định về Container (Vật chứa danh sách)
+| Module | Hàm | Kiểu dữ liệu Container hợp lệ | Lưu ý |
+| :--- | :--- | :--- | :--- |
+| **`heapq`** | `heapify`, `heappush`, `heappop` | `list` (Python standard list) | ⚠️ **Không thể** dùng `tuple`, `set`, `dict`, hay `collections.deque` vì `heapq` thao tác hoán đổi vị trí trực tiếp trên mảng động (in-place list mutation). |
+| **`heapq`** | `nlargest`, `nsmallest`, `merge` | Mọi `Iterable` (list, tuple, generator, set...) | Các hàm này chỉ đọc dữ liệu và xây dựng kết quả trả về. |
+| **`bisect`** | `bisect_left`, `bisect_right` | `Sequence` có chỉ mục: `list`, `tuple` | ⚠️ Không dùng được cho `set`, `dict` hay linked list vì cần truy cập ngẫu nhiên $O(1)$ qua index `arr[mid]`. |
+| **`bisect`** | `insort_left`, `insort_right` | `list` có thể thay đổi (mutable sequence) | Vì hàm cần gọi phương thức `.insert()` bên dưới. |
+
+### 2.2. Quy định về Phần tử bên trong (Element Types & Comparability)
+Cả `heapq` và `bisect` đều hoạt động dựa trên **phép so sánh "nhỏ hơn" (`<`)**. Do đó:
+
+1. **Tính so sánh được (Comparability)**: Tất cả các phần tử phải so sánh được với nhau qua toán tử `<`.
+2. **Không trộn lẫn kiểu dữ liệu không tương thích**:
+   ```python
+   # ❌ LỖI: TypeError: '<' not supported between instances of 'str' and 'int'
+   import heapq
+   lo_xon = [10, "Python", 5]
+   heapq.heapify(lo_xon) 
+   ```
+3. **Các kiểu dữ liệu phần tử thường dùng**:
+   - **Số nguyên / Số thực (`int`, `float`)**: So sánh theo giá trị đại số (`5 < 10`).
+   - **Chuỗi (`str`)**: So sánh theo thứ tự bảng mã từ điển / Unicode (`"an" < "ba"`).
+   - **Bộ dữ liệu (`tuple`)**: So sánh tuần tự từ phần tử đầu tiên đến phần tử kế tiếp:
+     - Ví dụ: `(1, "B") < (2, "A")` (do `1 < 2`).
+     - Nếu phần tử đầu bằng nhau: `(1, "A") < (1, "B")` (do `"A" < "B"`).
+   - **Đối tượng tuỳ biến (Custom Objects / Class)**: Bắt buộc phải định nghĩa phương thức `__lt__` (Less Than) hoặc trang trí `@functools.total_ordering` / `@dataclass(order=True)`.
 
 ---
 
-## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
+## 3. Bảng Cú Pháp & Các Hàm Cốt Lõi
+
+### Bảng các hàm trong module `heapq`:
+| Hàm / Cú pháp | Kiểu tham số | Độ phức tạp | Ý nghĩa hành động |
+| :--- | :--- | :--- | :--- |
+| `heapq.heapify(ds)` | `ds: list` | $O(n)$ cực nhanh | Biến đổi một danh sách `list` thường thành Min-Heap tại chỗ |
+| `heapq.heappush(h, x)` | `h: list, x: Any (so sánh được)` | $O(\log n)$ | Đẩy phần tử `x` vào đống và tự động nổi về đúng vị trí |
+| `heapq.heappop(h)` | `h: list` | $O(\log n)$ | Rút và trả về phần tử nhỏ nhất ở đỉnh đống |
+| `heapq.heappushpop(h, x)` | `h: list, x: Any` | $O(\log n)$ | Đẩy `x` vào rồi rút phần tử nhỏ nhất ra (nhanh hơn gọi lẻ 2 hàm) |
+| `heapq.nlargest(k, ds, key=...)` | `k: int, ds: Iterable, key: Callable` | $O(n \log k)$ | Trả về danh sách $k$ phần tử lớn nhất |
+| `heapq.nsmallest(k, ds, key=...)` | `k: int, ds: Iterable, key: Callable` | $O(n \log k)$ | Trả về danh sách $k$ phần tử nhỏ nhất |
+
+### Bảng các hàm trong module `bisect`:
+*(⚠️ Điều kiện tiên quyết: Mảng bắt buộc phải được sắp xếp tăng dần từ trước!)*
+| Hàm / Cú pháp | Kiểu tham số | Độ phức tạp | Ý nghĩa hành động |
+| :--- | :--- | :--- | :--- |
+| `bisect.bisect_left(ds, x, key=...)` | `ds: Sequence, x: Any, key: Optional` | $O(\log n)$ | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng trước phần tử trùng) |
+| `bisect.bisect_right(ds, x, key=...)` | `ds: Sequence, x: Any, key: Optional` | $O(\log n)$ | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng sau phần tử trùng) |
+| `bisect.insort_left(ds, x, key=...)` | `ds: list, x: Any, key: Optional` | $O(n)$ chèn mảng | Tìm vị trí nhị phân và chèn `x` vào `ds`, giữ mảng luôn sắp xếp |
+*(Lưu ý: Tham số `key` trong `bisect` được hỗ trợ chính thức từ Python 3.10+).*
+
+---
+
+## 4. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
 
 Mã nguồn thực thi hoàn chỉnh nằm tại `05_heapq_va_bisect_thuat_toan_du_lieu.py`.
 
-### 3.1. Hàng đợi ưu tiên (Priority Queue) điều phối công việc
+### 4.1. Hàng đợi ưu tiên (Priority Queue) điều phối công việc
 ```python
 import heapq
 
@@ -64,11 +98,12 @@ Xử lý [Ưu tiên #2]: Họp phòng ban
 Xử lý [Ưu tiên #3]: Gửi báo cáo tuần
 ```
 
-### 3.2. Tra cứu bậc thang xếp loại học lực bằng `bisect` (Không cần if-else)
+### 4.2. Tra cứu bậc thang xếp loại học lực bằng `bisect` (Không cần if-else)
 ```python
 import bisect
 
 # Bảng mốc điểm cắt: dưới 50 là F, 50-64 là D, 65-79 là C, 80-89 là B, 90+ là A
+# Kiểu dữ liệu đầu vào: List các số float/int đã sắp xếp tăng dần
 moc_diem = [50, 65, 80, 90]
 xep_loai = ["F", "D", "C", "B", "A"]
 
@@ -84,7 +119,7 @@ print("Điểm 95 :", tinh_xep_loai(95)) # A
 
 ---
 
-## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
+## 5. Cạm Bẫy & Lỗi Sai Về Kiểu Dữ Liệu Người Mới Thường Gặp
 
 ### ⚠️ Bẫy 1: Quên rằng Python chỉ có Min-Heap, muốn làm Max-Heap thì làm sao?
 `heapq` trong Python mặc định luôn là **Min-Heap** (phần tử nhỏ nhất ở đỉnh). Nếu bạn muốn tạo **Max-Heap** (phần tử lớn nhất ở đỉnh):
@@ -101,13 +136,68 @@ print("Điểm 95 :", tinh_xep_loai(95)) # A
   print(lon_nhat) # 50 (Phần tử lớn nhất!)
   ```
 
-### ⚠️ Bẫy 2: Dùng `bisect` trên mảng chưa được sắp xếp
+### ⚠️ Bẫy 2: Lỗi Crash khi 2 Tuple có độ ưu tiên bằng nhau và phần tử sau không so sánh được!
+Khi dùng tuple `(độ_ưu_tiên, dữ_liệu_gốc)` trong Priority Queue:
+Nếu 2 công việc có **cùng độ ưu tiên**, Python sẽ tự động so sánh sang phần tử thứ 2 (`dữ_liệu_gốc`). Nếu dữ liệu gốc là kiểu dữ liệu không so sánh được (như `dict` hoặc đối tượng Class tùy biến), chương trình sẽ ném lỗi ngay:
+```python
+import heapq
+
+# ❌ Lỗi xảy ra nếu 2 task trùng mức ưu tiên:
+task1 = (1, {"noi_dung": "Sửa lỗi login"})
+task2 = (1, {"noi_dung": "Backup database"})
+pq = []
+heapq.heappush(pq, task1)
+# heapq.heappush(pq, task2) # Crash! TypeError: '<' not supported between instances of 'dict'
+```
+
+✅ **Giải pháp chuẩn ngành**: Thêm một biến đếm chỉ mục tăng dần (tie-breaker index) vào giữa: `(độ_ưu_tiên, số_thứ_tự, dữ_liệu_gốc)`. Vì số thứ tự luôn khác nhau (`1 < 2`), Python sẽ không bao giờ phải so sánh tới phần tử thứ 3!
+```python
+import heapq
+import itertools
+
+counter = itertools.count() # Tự tăng 0, 1, 2, 3...
+pq = []
+
+def them_cong_viec(uu_tien: int, task: dict):
+    idx = next(counter)
+    heapq.heappush(pq, (uu_tien, idx, task))
+
+them_cong_viec(1, {"noi_dung": "Sửa lỗi login"})
+them_cong_viec(1, {"noi_dung": "Backup database"}) # An toàn tuyệt đối!
+
+while pq:
+    uu_tien, _, task = heapq.heappop(pq)
+    print("Xử lý:", task["noi_dung"])
+```
+
+### ⚠️ Bẫy 3: Đưa Custom Class vào Heap mà quên cài đặt `__lt__`
+Mặc định các instance của class trong Python không hỗ trợ toán tử so sánh `<`.
+```python
+from dataclasses import dataclass
+
+# Cách 1: Dùng dataclass với order=True
+@dataclass(order=True)
+class BenhNhan:
+    muc_khan_cap: int  # Trường đầu tiên dùng để so sánh (1: Nguy kịch, 5: Nhẹ)
+    ho_ten: str
+
+# Hoặc Cách 2: Tự viết hàm __lt__ (Less Than)
+class NhanVien:
+    def __init__(self, ten: str, luong: float):
+        self.ten = ten
+        self.luong = luong
+        
+    def __lt__(self, other: "NhanVien") -> bool:
+        return self.luong < other.luong # So sánh dựa trên lương
+```
+
+### ⚠️ Bẫy 4: Dùng `bisect` trên mảng chưa được sắp xếp
 Nếu mảng đầu vào của bạn là `[30, 10, 50, 20]` (lộn xộn), hàm `bisect` sẽ trả về kết quả **hoàn toàn sai lệch** mà không báo lỗi!
 - **Khắc phục**: Luôn đảm bảo mảng đã được `ds.sort()` trước khi đưa vào `bisect`.
 
 ---
 
-## 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+## 6. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
 
 ### 📝 Bài tập 1: Tìm K phần tử gần giá trị X nhất
 Cho một mảng đã sắp xếp: `arr = [10, 12, 15, 17, 18, 20, 25]`.
