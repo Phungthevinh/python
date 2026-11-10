@@ -1,154 +1,212 @@
 # 📘 BÀI 02: TỪ ĐIỂN (DICTIONARY), BẢNG BĂM (HASH TABLE) VÀ ĐẠI SỐ TẬP HỢP (SET)
 
----
-
-## 🎯 Giới Thiệu Trọng Tâm Bài Học
-Trong bài này, chúng ta sẽ khám phá cấu trúc dữ liệu được coi là "trái tim và linh hồn" của Python:
-1. **Nguyên lý Bảng băm (Hash Table):** Tại sao Dictionary và Set lại có tốc độ tìm kiếm siêu tốc $O(1)$ dù dữ liệu lên tới 10 triệu phần tử?
-2. **Quy tắc của Khóa (Keys):** Thế nào là đối tượng có thể băm (Hashable)? Tại sao List không thể làm Khóa?
-3. **Các kỹ thuật Dictionary hiện đại:** Phương thức an toàn `.get()`, `.setdefault()` và toán tử gộp từ điển `|` (PEP 584).
-4. **Đại số Tập hợp (Set Operations):** Hội (`|`), Giao (`&`), Hiệu (`-`), và Hiệu đối xứng (`^`).
+> **Góc nhìn người học**: Bạn hãy tưởng tượng mình đang quản lý một **kho hành lý ở sân bay với 100,000 chiếc vali**:
+> - Nếu bạn xếp các vali thành một hàng dài (kiểu `list`), mỗi khi khách đến lấy đồ, bạn phải chạy từ chiếc vali số 1 đến chiếc vali số 100,000 để đọc tên từng người (Độ phức tạp $O(n)$ - Khách sẽ phải chờ cả tiếng đồng hồ!).
+> - Nhưng nếu bạn dùng **Bảng băm (Hash Table) của Dictionary / Set**: Mỗi khách gửi đồ được phát một chiếc vé có mã vạch (Khóa - Key). Khi khách đưa vé, máy quét băm mã vạch đó ra **chính xác tọa độ kệ để đồ số #8492**. Bạn bước đúng 1 bước tới đó và nhấc chiếc vali ra ngay lập tức (Độ phức tạp $O(1)$ - **Chỉ mất 0.000001 giây** dù kho có 10 triệu chiếc vali)!
 
 ---
 
-## 💡 1. Nguyên Lý Bảng Băm (Hash Table) Là Gì?
+## 1. Khái Niệm Là Gì & Nguyên Lý Bảng Băm (Hash Table)?
 
-### 1.1. So sánh List vs Dictionary:
-- Giả sử bạn có 1 triệu người. Bạn muốn tìm xem người tên "Bảo Ngọc" có trong danh sách không:
-  - **Với List**: Python phải đi từ người số 1, người số 2, người số 3... đến tận người số 1,000,000 để so sánh tên (Độ phức tạp $O(n)$ - Rất chậm!).
-  - **Với Dictionary / Set**: Python dùng một hàm toán học gọi là **Hàm băm (Hash Function)** để biến chuỗi `"Bảo Ngọc"` thành một con số địa chỉ ô nhớ ngay tức thì. Sau đó nó nhảy thẳng tới đúng ô nhớ đó để lấy kết quả (Độ phức tạp $O(1)$ - **Mất đúng 0.000001 giây**)!
-
-```text
-Khóa (Key): "Bảo Ngọc"  ──[ Hàm băm hash() ]──>  Địa chỉ ô nhớ: #849204  ──>  Giá trị: 23 tuổi
-```
-
-### 1.2. Tại sao Khóa của Dictionary BẮT BUỘC phải Bất biến (Hashable)?
-Để hàm băm hoạt động chính xác, vị trí ô nhớ của khóa không bao giờ được phép thay đổi:
-- `int`, `float`, `str`, `tuple` ➔ Bất biến ➔ **Làm Khóa được**.
-- `list`, `dict`, `set` ➔ Có thể bị thêm bớt phần tử ➔ **KHÔNG THỂ làm Khóa!**
-
-```python
-# Hợp lệ: Dùng tuple làm khóa
-toa_do = {(21.0, 105.8): "Hà Nội"}  # ✅ Hợp lệ
-
-# Không hợp lệ: Cố dùng List làm khóa
-# toa_do = {[21.0, 105.8]: "Hà Nội"}
-# ❌ LỖI NGAY: TypeError: unhashable type: 'list'
-```
+Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ và phổ biến nhất trong Python:
+1. **Dictionary (`{key: value}`)**: Lưu trữ các cặp **Khóa - Giá trị**. Bạn tra cứu dữ liệu thông qua Khóa chứ không qua chỉ số index `0, 1, 2`.
+2. **Set (`{x, y, z}`)**: Tập hợp các phần tử **độc nhất, không trùng lặp**. Bất kỳ phần tử nào trùng nhau khi đưa vào Set đều tự động bị gộp thành một.
+3. **Tại sao Khóa bắt buộc phải Hashable (Bất biến)?**
+   - Để tìm kiếm với tốc độ $O(1)$, Python dùng hàm `hash(key)` để tính ra địa chỉ ô nhớ. Nếu giá trị của khóa bị thay đổi sau khi tạo, mã băm sẽ bị lệch và Python sẽ không bao giờ tìm lại được món đồ đó nữa!
+   - Do đó: `int`, `float`, `str`, `tuple`, `frozenset` là **Bất biến ➔ Làm Khóa được**.
+   - `list`, `dict`, `set` là **Khả biến (Mutable) ➔ KHÔNG THỂ làm Khóa** (ném lỗi `TypeError: unhashable type`).
 
 ---
 
-## 📖 2. Các Kỹ Thuật Dictionary Hiện Đại
+## 2. Bảng Cú Pháp & Các Phương Thức Cốt Lõi
 
-### 2.1. Truy xuất an toàn với `.get()`
-Đừng bao giờ dùng `dict[key]` nếu bạn không chắc chắn 100% khóa đó tồn tại:
-```python
-cau_hinh = {"theme": "dark", "zoom": 120}
+### Bảng phương thức chuẩn của Dictionary:
+| Phương thức / Cú pháp | Ý nghĩa hoạt động | Độ phức tạp | Ví dụ code |
+| :--- | :--- | :--- | :--- |
+| `d[key]` | Đọc giá trị theo khóa (ném `KeyError` nếu không có) | $O(1)$ | `d["ten"]` |
+| `d.get(key, default)` | Đọc an toàn: trả về `default` nếu không có khóa | $O(1)$ | `d.get("tuoi", 18)` |
+| `d.setdefault(key, default)` | Nếu chưa có thì chèn giá trị mặc định, trả về giá trị | $O(1)$ | `d.setdefault("diem", 0)` |
+| `d.keys()`, `d.values()` | Lấy danh sách toàn bộ khóa / toàn bộ giá trị | $O(1)$ view | `list(d.keys())` |
+| `d.items()` | Lấy cặp `(key, value)` để duyệt vòng lặp `for` | $O(1)$ view | `for k, v in d.items():` |
+| `d.pop(key, default)` | Rút và xóa cặp khóa-giá trị ra khỏi từ điển | $O(1)$ | `val = d.pop("lop")` |
+| `d.popitem()` | Xóa và trả về cặp `(key, value)` chèn cuối cùng (LIFO) | $O(1)$ | `k, v = d.popitem()` |
+| `d.update(other)` | Gộp các cặp khóa từ từ điển khác vào `d` | $O(k)$ | `d.update({"a": 1})` |
+| `d1 \| d2` (PEP 584) | Toán tử hợp nhất tạo từ điển mới (bên phải ghi đè bên trái) | $O(n)$ | `d_moi = d1 \| d2` |
 
-# ❌ Nguy hiểm: Sập chương trình nếu khóa không có
-# print(cau_hinh["language"])  # KeyError: 'language'
+### Bảng đại số tập hợp của Set:
+| Toán tử toán học | Phương thức tương đương | Ý nghĩa toán học | Minh họa |
+| :---: | :---: | :--- | :--- |
+| `A & B` | `A.intersection(B)` | **Phép Giao**: Các phần tử **cả hai bên đều có** | Kỹ năng chung |
+| `A \| B` | `A.union(B)` | **Phép Hội**: Tổng hợp tất cả phần tử (khử trùng lặp) | Toàn bộ kỹ năng |
+| `A - B` | `A.difference(B)` | **Phép Hiệu**: Phần tử **chỉ có ở A mà B không có** | Kỹ năng riêng của A |
+| `A ^ B` | `A.symmetric_difference(B)` | **Hiệu đối xứng**: Phần tử chỉ thuộc về 1 trong 2 bên | Bỏ phần chung |
+| `s.add(x)` | N/A | Thêm 1 phần tử vào tập hợp | `s.add("Python")` |
+| `s.discard(x)` | N/A | Xóa `x` an toàn (không báo lỗi nếu `x` không có) | ✅ Khuyên dùng |
+| `s.remove(x)` | N/A | Xóa `x` (ném lỗi `KeyError` nếu không tìm thấy `x`) | ⚠️ Dễ văng lỗi |
+| `frozenset(iterable)` | N/A | Tập hợp đóng băng **bất biến**, có thể làm khóa Dict | `frozenset([1, 2])` |
 
-# ✅ Chuẩn mực: Dùng .get() với giá trị dự phòng mặc định
-ngon_ngu = cau_hinh.get("language", "vi-VN (mặc định)")
-print(ngon_ngu)  # In ra: vi-VN (mặc định)
-```
+---
 
-### 2.2. Toán tử Hợp nhất Từ điển `|` và `|=` (PEP 584)
-Từ Python 3.9+, bạn có thể gộp 2 từ điển bằng dấu gạch đứng `|`:
+## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
+
+Mã nguồn thực thi hoàn chỉnh nằm tại `02_dictionary_va_set.py`.
+
+### 3.1. Hợp nhất cấu hình hệ thống bằng toán tử `|` (PEP 584)
 ```python
 cau_hinh_mac_dinh = {"theme": "light", "font": 14, "auto_save": True}
 cau_hinh_nguoi_dung = {"theme": "dark", "zoom": 120}
 
-# Bên phải (nguoi_dung) sẽ ghi đè các khóa trùng lặp của bên trái (mac_dinh):
+# Bên phải (người dùng) sẽ ghi đè các giá trị trùng lặp của bên trái:
 cau_hinh_tong_hop = cau_hinh_mac_dinh | cau_hinh_nguoi_dung
-# Kết quả: {'theme': 'dark', 'font': 14, 'auto_save': True, 'zoom': 120}
+print("Cấu hình cuối cùng:", cau_hinh_tong_hop)
+# Output: {'theme': 'dark', 'font': 14, 'auto_save': True, 'zoom': 120}
+```
+
+### 3.2. Lọc danh sách kỹ năng ứng viên bằng đại số tập hợp
+```python
+ky_nang_yeu_cau = {"Python", "SQL", "Docker", "Git"}
+ky_nang_ung_vien = {"Python", "Java", "Git", "HTML"}
+
+# 1. Những kỹ năng ứng viên đã đáp ứng (Giao &)
+da_co = ky_nang_yeu_cau & ky_nang_ung_vien
+print("Kỹ năng phù hợp:", da_co) # {'Python', 'Git'}
+
+# 2. Những kỹ năng còn thiếu cần học thêm (Hiệu -)
+con_thieu = ky_nang_yeu_cau - ky_nang_ung_vien
+print("Kỹ năng cần bổ sung:", con_thieu) # {'SQL', 'Docker'}
 ```
 
 ---
 
-## 🧮 3. Đại Số Tập Hợp (Set Operations) Toàn Tập
+## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
 
-Tập hợp (`set`) đại diện cho các tập hợp trong toán học: **Tự động lọc trùng lặp và hỗ trợ các phép toán Venn cực mạnh**:
-
+### ⚠️ Bẫy 1: Khởi tạo tập hợp rỗng bằng `{}` bị nhầm sang Dictionary
 ```python
-backend = {"Python", "PostgreSQL", "Docker", "Redis"}
-frontend = {"HTML", "CSS", "JavaScript", "Docker"}
+# ❌ LỖI RẤT PHỔ BIẾN:
+tap_hop_rong = {}
+print(type(tap_hop_rong)) # <class 'dict'> ! Đây là TỪ ĐIỂN rỗng, KHÔNG PHẢI SET!
+
+# ✅ CÁCH KHỞI TẠO TẬP HỢP RỖNG ĐÚNG:
+tap_hop_chuan = set()
+print(type(tap_hop_chuan)) # <class 'set'>
 ```
 
-```text
-[Backend: Python, PostgreSQL, Redis] ──( Docker )── [Frontend: HTML, CSS, JavaScript]
+### ⚠️ Bẫy 2: Sửa đổi số lượng phần tử của Dict khi đang duyệt vòng lặp
+```python
+d = {"a": 1, "b": 2, "c": 3}
+# ❌ LỖI SẬP CHƯƠNG TRÌNH:
+for k in d:
+    if d[k] % 2 != 0:
+        del d[k] # RuntimeError: dictionary changed size during iteration!
+
+# ✅ CÁCH SỬA ĐÚNG: Lặp trên bản sao danh sách khóa bằng list(d.keys())
+for k in list(d.keys()):
+    if d[k] % 2 != 0:
+        del d[k]
 ```
 
-1. **Phép Giao (`&` - Intersection)**: Những kỹ năng **cả 2 bên đều có**:
-   ```python
-   backend & frontend  # {'Docker'}
-   ```
-2. **Phép Hội (`|` - Union)**: **Toàn bộ** các kỹ năng gộp lại (không tính trùng):
-   ```python
-   backend | frontend  # {'Python', 'PostgreSQL', 'Docker', 'Redis', 'HTML', 'CSS', 'JavaScript'}
-   ```
-3. **Phép Hiệu (`-` - Difference)**: Kỹ năng **chỉ thuộc về Backend** mà Frontend không hề có:
-   ```python
-   backend - frontend  # {'Python', 'PostgreSQL', 'Redis'}
-   ```
-4. **Phép Hiệu đối xứng (`^` - Symmetric Difference)**: Kỹ năng **chỉ thuộc về riêng 1 trong 2 bên** (loại bỏ phần giao nhau):
-   ```python
-   backend ^ frontend  # {'Python', 'PostgreSQL', 'Redis', 'HTML', 'CSS', 'JavaScript'}
-   ```
+### ⚠️ Bẫy 3: Cố tình dùng List hoặc Set làm Khóa cho Dictionary
+```python
+# ❌ BẮN LỖI:
+ds = [1, 2]
+d = {ds: "dữ liệu"} # TypeError: unhashable type: 'list'
+
+# ✅ CÁCH SỬA: Chuyển List thành Tuple (hoặc Set thành frozenset)
+tp = tuple(ds)
+d = {tp: "dữ liệu"} # Hợp lệ 100%!
+```
 
 ---
 
-## 📥📤 4. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh
+## 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+
+### 📝 Bài tập 1: Đếm tần suất xuất hiện của từng từ trong câu
+Cho một câu văn tiếng Việt: `"học lập trình python cùng antigravity lập trình rất vui và python rất mạnh"`.
+Hãy dùng Dictionary để đếm xem mỗi từ xuất hiện bao nhiêu lần trong câu.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 1</summary>
 
 ```python
-# File: 02_dictionary_va_set.py
+cau = "học lập trình python cùng antigravity lập trình rất vui và python rất mạnh"
+cac_tu = cau.split()
 
-def demo_dictionary_hien_dai() -> None:
-    print("\n--- 1. TỪ ĐIỂN (DICTIONARY): TRA CỨU VÀ HỢP NHẤT ---")
-    cau_hinh_goc = {"theme": "light", "font_size": 14, "auto_save": True}
-    cau_hinh_nguoi_dung = {"theme": "dark", "zoom": 120}
+dem = {}
+for tu in cac_tu:
+    # Nếu từ chưa có thì gán 0, sau đó cộng thêm 1
+    dem[tu] = dem.get(tu, 0) + 1
 
-    print(f"--- INPUT ---:")
-    print(f"  * Gốc : {cau_hinh_goc}")
-    print(f"  * User: {cau_hinh_nguoi_dung}")
-
-    print("--- OUTPUT ---:")
-    # Hợp nhất từ điển với PEP 584
-    cau_hinh_cuoi = cau_hinh_goc | cau_hinh_nguoi_dung
-    print(f"  * Hợp nhất (goc | user) : {cau_hinh_cuoi}")
-
-    # Truy cập an toàn với get()
-    lang = cau_hinh_cuoi.get("language", "vi-VN (mặc định)")
-    print(f"  * Đọc an toàn khóa 'language': {lang}")
-
-
-def demo_tap_hop_set() -> None:
-    print("\n--- 2. TẬP HỢP (SET): PHÉP TOÁN TOÁN HỌC ---")
-    danh_sach_trung = [1, 2, 2, 3, 4, 4, 4, 5]
-    backend = {"Python", "PostgreSQL", "Docker", "Redis"}
-    frontend = {"HTML", "CSS", "JavaScript", "Docker"}
-
-    print(f"--- INPUT ---:")
-    print(f"  * Danh sách trùng lặp : {danh_sach_trung}")
-    print(f"  * Kỹ năng Backend     : {backend}")
-    print(f"  * Kỹ năng Frontend    : {frontend}")
-
-    print("--- OUTPUT ---:")
-    # Khử trùng lặp
-    print(f"  * Khử trùng lặp qua set(): {set(danh_sach_trung)}")
-    print(f"  * Giao (&) - Kỹ năng chung            : {backend & frontend}")
-    print(f"  * Hội (|) - Tổng hợp tất cả           : {backend | frontend}")
-    print(f"  * Hiệu (-) - Chỉ riêng Backend có     : {backend - frontend}")
-    print(f"  * Hiệu đối xứng (^) - Chỉ thuộc 1 bên : {backend ^ frontend}")
-
-
-if __name__ == "__main__":
-    print("=" * 70)
-    print("📘 DEMO BÀI 02: TỪ ĐIỂN (DICT) VÀ TẬP HỢP (SET)")
-    print("=" * 70)
-    demo_dictionary_hien_dai()
-    demo_tap_hop_set()
-    print("\n" + "=" * 70)
-    print("✅ Hoàn tất bài học!")
-    print("=" * 70)
+print("Bảng tần suất xuất hiện:")
+for tu, so_lan in dem.items():
+    print(f"  * {tu:<12}: {so_lan} lần")
 ```
+</details>
+
+---
+
+### 📝 Bài tập 2: Tìm những người bạn chung giữa hai người dùng mạng xã hội
+Cho danh sách bạn bè của An và Bình:
+- Bạn của An: `ban_an = ["Minh", "Hoàng", "Dũng", "Lan", "Hương"]`
+- Bạn của Bình: `ban_binh = ["Lan", "Tuấn", "Hương", "Trang", "Dũng"]`
+Hãy dùng `set` để tìm:
+1. Danh sách bạn chung của cả hai người.
+2. Danh sách những người chỉ là bạn của An mà không phải bạn của Bình.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 2</summary>
+
+```python
+ban_an = ["Minh", "Hoàng", "Dũng", "Lan", "Hương"]
+ban_binh = ["Lan", "Tuấn", "Hương", "Trang", "Dũng"]
+
+set_an = set(ban_an)
+set_binh = set(ban_binh)
+
+# 1. Bạn chung (Phép Giao &)
+ban_chung = set_an & set_binh
+print("Bạn chung của An và Bình :", list(ban_chung)) # ['Dũng', 'Lan', 'Hương']
+
+# 2. Chỉ riêng bạn An (Phép Hiệu -)
+chi_ban_an = set_an - set_binh
+print("Chỉ là bạn của riêng An  :", list(chi_ban_an)) # ['Minh', 'Hoàng']
+```
+</details>
+
+---
+
+### 📝 Bài tập 3: Đảo ngược từ điển (Invert Dictionary)
+Cho một từ điển ánh xạ `Mã số sinh viên -> Tên khoa`:
+```python
+sinh_vien_khoa = {
+    "SV01": "Công nghệ thông tin",
+    "SV02": "Kinh tế",
+    "SV03": "Công nghệ thông tin",
+    "SV04": "Ngoại ngữ",
+    "SV05": "Kinh tế"
+}
+```
+Hãy viết chương trình đảo ngược từ điển trên thành: `Tên khoa -> Danh sách các mã số sinh viên`:
+`{"Công nghệ thông tin": ["SV01", "SV03"], "Kinh tế": ["SV02", "SV05"], "Ngoại ngữ": ["SV04"]}`.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 3</summary>
+
+```python
+sinh_vien_khoa = {
+    "SV01": "Công nghệ thông tin",
+    "SV02": "Kinh tế",
+    "SV03": "Công nghệ thông tin",
+    "SV04": "Ngoại ngữ",
+    "SV05": "Kinh tế"
+}
+
+khoa_sinh_vien = {}
+for sv, khoa in sinh_vien_khoa.items():
+    # Dùng setdefault: Nếu chưa có khoa này thì tạo list rỗng [], rồi append mã SV vào
+    khoa_sinh_vien.setdefault(khoa, []).append(sv)
+
+print("Từ điển sau khi đảo ngược:")
+for khoa, ds_sv in khoa_sinh_vien.items():
+    print(f"  * {khoa:<25}: {ds_sv}")
+```
+</details>

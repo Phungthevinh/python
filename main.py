@@ -1,15 +1,13 @@
-class HocSinh:
-    def __init__(self, ten: str, diem: float):
-        # self.ten: Thuộc tính của riêng học sinh này
-        # ten: Biến tham số người dùng truyền vào
-        self.ten = ten
-        self.diem = diem
+import argparse
 
+parser = argparse.ArgumentParser()
 
+parser.add_argument(
+    "--target",
+    default="example.com",
+    help="Tên miền cần kiểm tra"
+)
 
-hs1 = HocSinh("An", 9.5)
-hs2 = HocSinh("Bình", 7.0)
+args = parser.parse_args()
 
-
-print(hs1.ten, hs1.diem)  # "An"   (Python đọc ô nhớ của hs1)
-print(hs2.ten)  # "Bình" (Python đọc ô nhớ của hs2)
+print(args.target)

@@ -3,86 +3,94 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 02_Cau_Truc_Du_Lieu_Collections
 Bài học: 02_dictionary_va_set.py
-Tags: #dict #set #frozenset #hash_table #dict_merge #set_operations
-Cấp độ: Cơ bản đến Trung cấp
+Tags: #dict #set #frozenset #hash_table #dict_merge #set_operations #collections
+Cấp độ: Toàn diện
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
-1. Hiểu nguyên lý Bảng băm (Hash Table) đằng sau Dictionary và Set (Độ phức tạp tra cứu O(1)).
-2. Sử dụng các phương thức an toàn: `.get()`, `.setdefault()`.
-3. Làm chủ toán tử hợp nhất từ điển `|` và cập nhật `|=` (PEP 584).
-4. Thành thạo các phép toán tập hợp đại số: Hội (|), Giao (&), Hiệu (-), Hiệu đối xứng (^).
+1. Hiểu nguyên lý Bảng băm (Hash Table) đằng sau Dictionary và Set (O(1)).
+2. Nắm trọn bộ phương thức Dictionary: get, keys, values, items, pop, setdefault, update, gộp |.
+3. Làm chủ Set và Frozenset: add, remove vs discard, phép toán đại số tập hợp (&, |, -, ^).
+4. Nhận diện các cạm bẫy kinh điển: {} là dict rỗng, bẫy sửa dict khi đang lặp for.
 """
 
 
-def demo_dictionary_hien_dai() -> None:
-    """
-    Minh họa các kỹ thuật với Dictionary và toán tử gộp từ điển.
-    """
-    print("\n--- 1. TỪ ĐIỂN (DICTIONARY): TRA CỨU VÀ HỢP NHẤT ---")
-    
-    # Input
-    cau_hinh_goc = {"theme": "light", "font_size": 14, "auto_save": True}
-    cau_hinh_nguoi_dung = {"theme": "dark", "zoom": 120}
+def demo_dictionary_toan_dien() -> None:
+    print("\n--- 1. TỪ ĐIỂN (DICTIONARY): PHƯƠNG THỨC VÀ HỢP NHẤT ---")
+    sinh_vien = {"ten": "An", "tuoi": 20, "lop": "12A"}
+    print(f"Từ điển ban đầu: {sinh_vien}")
 
-    print("--- INPUT ---")
-    print(f"cau_hinh_goc        = {cau_hinh_goc}")
-    print(f"cau_hinh_nguoi_dung = {cau_hinh_nguoi_dung}")
+    # 1. Truy xuất an toàn với .get() và .setdefault()
+    print(f"  * .get('diem', 0.0)      : {sinh_vien.get('diem', 0.0)}")
+    # setdefault: Nếu chưa có thì chèn giá trị mặc định, nếu có rồi thì giữ nguyên
+    sinh_vien.setdefault("diem", 8.5)
+    print(f"  * Sau setdefault('diem') : {sinh_vien}")
 
-    print("--- OUTPUT ---")
-    # Toán tử hợp nhất | (PEP 584) - bên phải sẽ ghi đè giá trị trùng lặp của bên trái
-    cau_hinh_cuoi_cung = cau_hinh_goc | cau_hinh_nguoi_dung
-    print(f"Hợp nhất cấu hình (goc | user): {cau_hinh_cuoi_cung}")
+    # 2. Duyệt keys, values, items
+    print("  * Duyệt .items():")
+    for k, v in sinh_vien.items():
+        print(f"      - {k:<6}: {v}")
 
-    # Truy xuất an toàn với .get() tránh lỗi KeyError
-    ngon_ngu = cau_hinh_cuoi_cung.get("language", "vi-VN (mặc định)")
-    print(f"Truy cập khóa 'language' không tồn tại: {ngon_ngu}")
+    # 3. pop(key) và popitem()
+    lop = sinh_vien.pop("lop")
+    print(f"  * Sau pop('lop') lấy ra '{lop}': {sinh_vien}")
+
+    # 4. update() và toán tử gộp | (PEP 584)
+    them = {"que_quan": "Hà Nội", "tuoi": 21}
+    gop = sinh_vien | them # Bên phải ghi đè bên trái
+    print(f"  * Hợp nhất với PEP 584 (|)     : {gop}")
 
 
-def demo_tap_hop_set() -> None:
-    """
-    Minh họa các phép toán tập hợp (Set Operations) và loại bỏ phần tử trùng lặp.
-    """
-    print("\n--- 2. TẬP HỢP (SET): PHÉP TOÁN TOÁN HỌC ---")
-    
-    # Input
-    danh_sach_co_trung = [1, 2, 2, 3, 4, 4, 4, 5]
-    tap_ky_nang_backend = {"Python", "PostgreSQL", "Docker", "Redis"}
-    tap_ky_nang_frontend = {"HTML", "CSS", "JavaScript", "Docker"}
+def demo_tap_hop_va_frozenset() -> None:
+    print("\n--- 2. TẬP HỢP (SET) VÀ FROZENSET BẤT BIẾN ---")
+    # Bẫy khởi tạo tập hợp rỗng
+    rong_la_dict = {}
+    rong_la_set = set()
+    print(f"type({{}})    = {type(rong_la_dict).__name__} (⚠️ Là Dict rỗng!)")
+    print(f"type(set()) = {type(rong_la_set).__name__} (✅ Mới là Set rỗng)")
 
-    print("--- INPUT ---")
-    print(f"danh_sach_co_trung   = {danh_sach_co_trung}")
-    print(f"tap_ky_nang_backend  = {tap_ky_nang_backend}")
-    print(f"tap_ky_nang_frontend = {tap_ky_nang_frontend}")
+    # Thao tác add, discard, remove
+    s = {"Python", "Java", "C++"}
+    s.add("Rust")
+    # discard an toàn: không ném lỗi nếu phần tử không tồn tại
+    s.discard("Golang") # Không bị văng lỗi
+    s.remove("Java")    # Xóa Java
+    print(f"Tập hợp sau chỉnh sửa: {s}")
 
-    print("--- OUTPUT ---")
-    # 1. Khử trùng lặp
-    tap_duy_nhat = set(danh_sach_co_trung)
-    print(f"Khử trùng lặp qua set(): {tap_duy_nhat}")
+    # Phép toán tập hợp
+    backend = {"Python", "PostgreSQL", "Docker", "Redis"}
+    frontend = {"HTML", "CSS", "JavaScript", "Docker"}
+    print(f"  * Giao (&)       : {backend & frontend}")
+    print(f"  * Hội (|)        : {backend | frontend}")
+    print(f"  * Hiệu (-)       : {backend - frontend}")
+    print(f"  * Hiệu đối xứng : {backend ^ frontend}")
 
-    # 2. Phép giao (Intersection: &) - Kỹ năng chung của cả 2 phía
-    ky_nang_chung = tap_ky_nang_backend & tap_ky_nang_frontend
-    print(f"Giao (&) - Kỹ năng chung          : {ky_nang_chung}")
+    # Frozenset: Tập hợp đóng băng bất biến (làm khóa Dict được)
+    fs = frozenset(["read", "write"])
+    phan_quyen = {fs: "Toàn quyền quản trị viên"}
+    print(f"Frozenset làm khóa Dict thành công: {phan_quyen}")
 
-    # 3. Phép hội (Union: |) - Toàn bộ kỹ năng
-    toan_bo_ky_nang = tap_ky_nang_backend | tap_ky_nang_frontend
-    print(f"Hội (|) - Tất cả kỹ năng          : {toan_bo_ky_nang}")
 
-    # 4. Phép hiệu (Difference: -) - Chỉ có ở Backend mà Frontend không có
-    chi_backend = tap_ky_nang_backend - tap_ky_nang_frontend
-    print(f"Hiệu (-) - Kỹ năng chỉ có ở Backend: {chi_backend}")
+def demo_cam_bay_sua_dict_khi_lap() -> None:
+    print("\n--- 3. CẠM BẪY SỬA DICT KHI ĐANG DUYỆT VÒNG LẶP ---")
+    d = {"a": 1, "b": 2, "c": 3, "d": 4}
 
-    # 5. Phép hiệu đối xứng (Symmetric Difference: ^) - Kỹ năng chỉ thuộc 1 bên
-    khong_trung_nhau = tap_ky_nang_backend ^ tap_ky_nang_frontend
-    print(f"Hiệu đối xứng (^)                 : {khong_trung_nhau}")
+    # Bẫy: Nếu duyệt trực tiếp for k in d: d.pop(k) -> RuntimeError: dictionary changed size during iteration
+    # Cách sửa chuẩn: Duyệt trên danh sách khóa sao chép list(d.keys())
+    print(f"Dict gốc trước khi xóa phần tử chẵn: {d}")
+    for k in list(d.keys()):
+        if d[k] % 2 == 0:
+            del d[k]
+    print(f"Dict sau khi xóa an toàn           : {d}")
 
 
 def main() -> None:
     print("=" * 70)
     print("📘 BÀI 02_02: TỪ ĐIỂN (DICT) VÀ TẬP HỢP (SET)")
     print("=" * 70)
-    demo_dictionary_hien_dai()
-    demo_tap_hop_set()
+    demo_dictionary_toan_dien()
+    demo_tap_hop_va_frozenset()
+    demo_cam_bay_sua_dict_khi_lap()
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")
     print("=" * 70)
@@ -90,4 +98,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

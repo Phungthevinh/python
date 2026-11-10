@@ -3,100 +3,117 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 02_Cau_Truc_Du_Lieu_Collections
 Bài học: 01_list_va_tuple.py
-Tags: #list #tuple #slicing #unpacking #mutability #sorting
-Cấp độ: Cơ bản
+Tags: #list #tuple #slicing #unpacking #mutability #sorting #collections
+Cấp độ: Toàn diện
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
 1. Phân biệt sâu sắc giữa List (Khả biến - Mutable) và Tuple (Bất biến - Immutable).
-2. Làm chủ kỹ thuật cắt mảng (Slicing): `[start:stop:step]` và đảo ngược mảng `[::-1]`.
-3. Kỹ thuật Unpacking (giải nén giá trị) với dấu sao `*rest`.
-4. Sắp xếp tùy biến với tham số `key=lambda` trong `sort()` và `sorted()`.
+2. Nắm trọn bộ 11 phương thức của List và các thao tác trên Tuple.
+3. Kỹ thuật cắt lát mảng (Slicing): [start:stop:step] và đảo ngược [::-1].
+4. Kỹ thuật Extended Unpacking với dấu sao *rest.
+5. Nhận diện các cạm bẫy kinh điển: Tuple 1 phần tử, vừa duyệt vừa xóa, Tuple chứa List.
 """
 
 
-def demo_list_thao_tac() -> None:
-    """
-    Minh họa các phương thức cốt lõi và kỹ thuật Slicing trên List.
-    """
-    print("\n--- 1. LIST: KHẢ BIẾN VÀ KỸ THUẬT SLICING ---")
-    
-    # Input
-    ds: list[int] = [10, 20, 30, 40, 50, 60, 70, 80]
-    print("--- INPUT ---")
+def demo_list_toan_dien() -> None:
+    print("\n--- 1. BẢNG PHƯƠNG THỨC TOÀN TẬP CỦA LIST ---")
+    trai_cay = ["táo", "chuối"]
+    print(f"Ban đầu: {trai_cay}")
+
+    # 1. append(x): Thêm 1 phần tử vào cuối
+    trai_cay.append("cam")
+    print(f"Sau append('cam')      : {trai_cay}")
+
+    # 2. extend(iterable): Ghép nhiều phần tử từ danh sách khác
+    trai_cay.extend(["xoài", "ổi"])
+    print(f"Sau extend(['xoài', 'ổi']): {trai_cay}")
+
+    # 3. insert(i, x): Chèn vào vị trí bất kỳ
+    trai_cay.insert(1, "nho")
+    print(f"Sau insert(1, 'nho')   : {trai_cay}")
+
+    # 4. remove(x): Xóa phần tử đầu tiên khớp giá trị
+    trai_cay.remove("chuối")
+    print(f"Sau remove('chuối')    : {trai_cay}")
+
+    # 5. pop(i): Rút và trả về phần tử tại vị trí i (mặc định là cuối)
+    mon_cuoi = trai_cay.pop()
+    print(f"Sau pop() lấy ra '{mon_cuoi}': {trai_cay}")
+
+    # 6. index(x) & count(x)
+    print(f"Vị trí của 'táo'       : {trai_cay.index('táo')}")
+    print(f"Số lần 'nho' xuất hiện : {trai_cay.count('nho')}")
+
+    # 7. reverse(): Đảo ngược tại chỗ
+    trai_cay.reverse()
+    print(f"Sau reverse()          : {trai_cay}")
+
+    # 8. sort(): Sắp xếp tại chỗ (trả về None)
+    trai_cay.sort()
+    print(f"Sau sort() chữ cái     : {trai_cay}")
+
+
+def demo_slicing_va_unpacking() -> None:
+    print("\n--- 2. SLICING VÀ EXTENDED UNPACKING ---")
+    ds = [10, 20, 30, 40, 50, 60, 70, 80]
     print(f"Danh sách gốc ds = {ds}")
+    print(f"  * ds[2:6] (index 2..5)     : {ds[2:6]}")
+    print(f"  * ds[::2] (nhảy cóc 2 bước): {ds[::2]}")
+    print(f"  * ds[::-1] (đảo ngược)     : {ds[::-1]}")
+    print(f"  * ds[-3:] (3 số cuối)      : {ds[-3:]}")
 
-    print("--- OUTPUT ---")
-    print(f"Lấy phần tử đầu (index 0)     : {ds[0]}")
-    print(f"Lấy phần tử cuối (index -1)    : {ds[-1]}")
-    print(f"Cắt từ vị trí 2 đến 5 (ds[2:6]): {ds[2:6]}")
-    print(f"Lấy nhảy cóc bước 2 (ds[::2])  : {ds[::2]}")
-    print(f"Đảo ngược danh sách (ds[::-1]) : {ds[::-1]}")
-
-    # Thao tác làm thay đổi List tại chỗ (In-place mutation)
-    ds.append(90)
-    ds.insert(2, 25)
-    da_lay = ds.pop()
-    print(f"Sau khi append(90), insert(2, 25), pop() -> Lấy ra: {da_lay}")
-    print(f"Danh sách hiện tại: {ds}")
+    # Extended Unpacking
+    diem_so = (10, 9, 8, 7, 6, 9)
+    dau, *giua, cuoi = diem_so
+    print(f"\nUnpacking điểm số: đầu={dau}, giữa={giua}, cuối={cuoi}")
 
 
-def demo_tuple_va_unpacking() -> None:
-    """
-    Minh họa tính bất biến của Tuple và cơ chế Unpacking mạnh mẽ.
-    """
-    print("\n--- 2. TUPLE VÀ KỸ THUẬT UNPACKING HIỆN ĐẠI ---")
-    
-    # Input
-    toa_do: tuple[int, int, str] = (100, 200, "Điểm A")
-    danh_sach_diem = (10, 8, 9, 7, 6, 10, 9)
+def demo_tuple_dac_biet() -> None:
+    print("\n--- 3. TUPLE: ĐẶC TÍNH BẤT BIẾN VÀ BẪY TUPLE 1 PHẦN TỬ ---")
+    # Bẫy tuple 1 phần tử
+    khong_phai_tuple = (5)
+    la_tuple = (5,)
+    print(f"type((5))  = {type(khong_phai_tuple).__name__} (Không có dấu phẩy -> int)")
+    print(f"type((5,)) = {type(la_tuple).__name__} (Có dấu phẩy -> tuple)")
 
-    print("--- INPUT ---")
-    print(f"toa_do = {toa_do}")
-    print(f"danh_sach_diem = {danh_sach_diem}")
-
-    print("--- OUTPUT ---")
-    # Giải nén cơ bản
-    x, y, nhan = toa_do
-    print(f"Giải nén tọa độ: x={x}, y={y}, nhãn='{nhan}'")
-
-    # Giải nén mở rộng với dấu sao * (Extended Unpacking)
-    diem_dau, *diem_giua, diem_cuoi = danh_sach_diem
-    print(f"Điểm đầu tiên  : {diem_dau}")
-    print(f"Các điểm ở giữa: {diem_giua} (Tự động thu gom thành List)")
-    print(f"Điểm cuối cùng : {diem_cuoi}")
+    # Tuple chứa List bên trong (Hiện tượng đặc biệt)
+    t = ([1, 2], "cố định")
+    print(f"\nTuple ban đầu: {t}")
+    t[0].append(3) # Bản thân Tuple bất biến, nhưng List bên trong lại mutable!
+    print(f"Sau khi t[0].append(3): {t}")
 
 
-def demo_sap_xep_tuy_bien() -> None:
-    """
-    Minh họa sắp xếp với hàm key lambda.
-    """
-    print("\n--- 3. SẮP XẾP TÙY BIẾN VỚI SORTED() VÀ KEY ---")
-    sinh_vien = [
-        {"ten": "Minh", "tuoi": 21, "gpa": 3.8},
-        {"ten": "Lan",  "tuoi": 19, "gpa": 3.95},
-        {"ten": "Huy",  "tuoi": 22, "gpa": 3.2},
-    ]
+def demo_cam_bay_vua_duyet_vua_xoa() -> None:
+    print("\n--- 4. CẠM BẪY VỪA DUYỆT VỪA XÓA LIST ---")
+    # Lỗi khi xóa trên list đang duyệt (các số liên tiếp bị bỏ sót):
+    so_sai = [1, 2, 2, 3, 4]
+    for x in so_sai:
+        if x == 2:
+            so_sai.remove(x) # Con trỏ index nhảy cóc!
+    print(f"Cách duyệt xóa SAI (bỏ sót số 2 thứ hai): {so_sai}")
 
-    print("--- INPUT ---")
-    for sv in sinh_vien:
-        print(f"  * {sv}")
+    # Cách sửa chuẩn 1: Duyệt trên bản sao slice [:]
+    so_dung = [1, 2, 2, 3, 4]
+    for x in so_dung[:]:
+        if x == 2:
+            so_dung.remove(x)
+    print(f"Cách sửa chuẩn 1 (duyệt trên so[:])        : {so_dung}")
 
-    print("--- OUTPUT ---")
-    # Sắp xếp theo GPA giảm dần
-    sv_theo_gpa = sorted(sinh_vien, key=lambda s: s["gpa"], reverse=True)
-    print("Danh sách xếp theo GPA giảm dần:")
-    for sv in sv_theo_gpa:
-        print(f"  -> {sv['ten']:<6} | GPA: {sv['gpa']}")
+    # Cách sửa chuẩn 2 (Pythonic nhất): List Comprehension
+    so_goc = [1, 2, 2, 3, 4]
+    so_loc = [x for x in so_goc if x != 2]
+    print(f"Cách sửa chuẩn 2 (dùng Comprehension)     : {so_loc}")
 
 
 def main() -> None:
     print("=" * 70)
-    print("📘 BÀI 02_01: CẤU TRÚC DANH SÁCH (LIST) VÀ BỘ (TUPLE)")
+    print("📘 BÀI 02_01: CẤU TRÚC DANH SÁCH (LIST) VÀ BỘ KHÔNG ĐỔI (TUPLE)")
     print("=" * 70)
-    demo_list_thao_tac()
-    demo_tuple_va_unpacking()
-    demo_sap_xep_tuy_bien()
+    demo_list_toan_dien()
+    demo_slicing_va_unpacking()
+    demo_tuple_dac_biet()
+    demo_cam_bay_vua_duyet_vua_xoa()
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")
     print("=" * 70)
@@ -104,4 +121,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

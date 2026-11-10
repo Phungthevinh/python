@@ -1,106 +1,187 @@
-# 📘 BÀI 03: COMPREHENSIONS (VIẾT CODE GỌN GÀNG ĐẬM CHẤT PYTHON)
+# 📘 BÀI 03: COMPREHENSIONS TOÀN DIỆN (LIST, DICT, SET VÀ GENERATOR EXPRESSION)
+
+> **Góc nhìn người học**: Bạn hãy tưởng tượng mình đang đứng trước một **dây chuyền phân loại cam ở nông trường**:
+> - Cách làm thủ công: Bạn lấy một chiếc sọt rỗng (`dia = []`), cúi xuống nhặt từng quả cam trong thùng to (`for qua in thung:`), ngắm nghía xem quả có chín không (`if qua.chin:`), rồi dùng dao gọt vỏ và thả vào sọt (`dia.append(qua.got_vo())`). Viết mất 5-6 dòng code!
+> - Cách làm với **Comprehension**: Bạn lắp một chiếc **băng chuyền cảm biến tự động**. Trái cây chạy qua băng chuyền, quả nào đạt chuẩn lập tức được robot gọt vỏ và bắn thẳng vào sọt mới chỉ trong **đúng 1 dòng code duy nhất**! Vừa ngắn gọn, vừa thanh lịch, lại vừa chạy nhanh hơn vòng lặp thường vì được tối ưu ở tầng ngôn ngữ C!
 
 ---
 
-## 💡 1. Comprehension Là Gì? (Hình Ảnh Băng Chuyền Tự Động)
+## 1. Khái Niệm Là Gì & Tại Sao Comprehension Được Yêu Thích?
 
-Hãy tưởng tượng bạn có một rổ táo, một số quả xanh, một số quả đỏ. Bạn muốn:
-1. Nhặt riêng những quả **táo đỏ**.
-2. Rửa sạch và **gọt vỏ** chúng rồi bỏ vào đĩa mới.
+Comprehension là cú pháp đặc sản của Python cho phép bạn tạo ra một bộ sưu tập mới từ một bộ sưu tập cũ bằng cách kết hợp: **Duyệt (`for`) + Biến đổi (`map`) + Lọc điều kiện (`filter`)** trên một dòng duy nhất.
 
-- **Cách làm thông thường (viết 5 dòng lặp):**
-  ```python
-  dia_moi = []
-  for qua in ro_tao:
-      if qua.mau == "do":
-          dia_moi.append(qua.got_vo())
-  ```
-- **Cách làm phong cách Python (Comprehension - 1 dòng duy nhất):**
-  ```python
-  dia_moi = [qua.got_vo() for qua in ro_tao if qua.mau == "do"]
-  ```
-
-Comprehension giống như một **băng chuyền tự động** vừa lọc vừa biến đổi dữ liệu siêu tốc và cực kỳ trực quan!
+Lợi ích:
+1. **Ngắn gọn & Dễ đọc**: Giảm từ 5 dòng lệnh lồng nhau xuống còn 1 dòng trong sáng.
+2. **Tốc độ thực thi nhanh hơn**: Vòng lặp Comprehension chạy trực tiếp bằng bytecode C bên dưới của Python, không phải liên tục gọi hàm `list.append()`.
+3. **Đa dạng cấu trúc**: Python hỗ trợ cả 4 biến thể:
+   - **List Comprehension**: Tạo danh sách `[...]`
+   - **Set Comprehension**: Tạo tập hợp khử trùng `{...}`
+   - **Dict Comprehension**: Tạo từ điển `{k: v ...}`
+   - **Generator Expression**: Tạo máy phát lười biếng `(...)` tiết kiệm RAM tối đa.
 
 ---
 
-## 📐 2. Công Thức Thần Thánh Của List Comprehension
+## 2. Bảng Công Thức Thần Thánh Của Comprehensions
 
+### 2.1. Phân biệt vị trí của `if` (Bẫy lớn nhất của người mới học!):
 ```text
-[ <biểu_thức_muốn_lấy>  for  <biến>  in  <danh_sách>  if  <điều_kiện_lọc> ]
+Trường hợp 1: CHỈ CÓ IF (Lọc dữ liệu - Filter) ➔ ĐẶT Ở CUỐI CÙNG BÊN PHẢI:
+[ <biểu_thức>  for <biến> in <danh_sách>  if <điều_kiện> ]
+
+Trường hợp 2: CÓ CẢ IF VÀ ELSE (Toán tử 3 ngôi - Ternary) ➔ ĐẶT Ở ĐẦU TIÊN BÊN TRÁI:
+[ <kết_quả_nếu_đúng> if <điều_kiện> else <kết_quả_nếu_sai>  for <biến> in <danh_sách> ]
 ```
 
-### Ví dụ 1: Tạo danh sách bình phương các số từ 1 đến 5:
-```python
-binh_phuong = [x**2 for x in range(1, 6)]
-# Kết quả: [1, 4, 9, 16, 25]
-```
-
-### Ví dụ 2: Chỉ lấy các số chẵn trong dãy:
-```python
-so_chan = [x for x in range(1, 11) if x % 2 == 0]
-# Kết quả: [2, 4, 6, 8, 10]
-```
+### 2.2. Bảng 4 loại Comprehension:
+| Loại Comprehension | Cú pháp mẫu | Kết quả trả về | Mục đích sử dụng |
+| :--- | :--- | :--- | :--- |
+| **List Comprehension** | `[x**2 for x in ds if x > 0]` | Danh sách `list` | Cần dữ liệu sẵn sàng trong RAM để index `[i]` |
+| **Set Comprehension** | `{x % 3 for x in ds}` | Tập hợp `set` | Lọc trùng lặp tự động trong quá trình biến đổi |
+| **Dict Comprehension** | `{ten: len(ten) for ten in ds}` | Từ điển `dict` | Tạo bảng ánh xạ khóa-giá trị tự động |
+| **Generator Expression** | `(x**2 for x in ds)` | Trình tạo `generator` | **Dữ liệu lớn hàng triệu phần tử** (Chỉ tốn ~200 bytes RAM) |
 
 ---
 
-## 🗂️ 3. Dict Comprehension (Tạo Từ Điển Tự Động)
+## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
 
-Bạn cũng có thể tạo từ điển siêu nhanh:
+Mã nguồn thực thi độc lập nằm tại `03_comprehensions_list_dict_set.py`.
+
+### 3.1. Làm phẳng ma trận 2 chiều (Nested List Comprehension)
+Giả sử bạn có ma trận bảng tính 3x3 và muốn duỗi thẳng nó thành 1 mảng duy nhất:
 ```python
-ten_hoc_sinh = ["an", "binh", "chi"]
-# Tạo từ điển tên viết hoa -> độ dài tên:
-do_dai = {ten.title(): len(ten) for ten in ten_hoc_sinh}
-# Kết quả: {'An': 2, 'Binh': 4, 'Chi': 3}
-```
-
----
-
-## 📥📤 4. Ví Dụ Chạy Thử Hoàn Chỉnh
-
-```python
-# File: 03_comprehensions_list_dict_set.py
-
-# --- INPUT ---
-danh_sach_gia_usd = [10.0, 25.5, 50.0, 100.0, 5.0]
-ty_gia_vnd = 25_000
-
-print("--- INPUT ---")
-print(f"Giá sản phẩm (USD): {danh_sach_gia_usd}")
-print(f"Tỷ giá quy đổi: {ty_gia_vnd:,} VND / 1 USD")
-
-# --- XỬ LÝ: CHUYỂN SANG TIỀN VIỆT VÀ CHỈ LẤY CÁC MÓN TRÊN 500,000 VND ---
-gia_vnd_cao_cap = [
-    gia * ty_gia_vnd 
-    for gia in danh_sach_gia_usd 
-    if (gia * ty_gia_vnd) >= 500_000
+ma_tran = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
 ]
 
-# --- OUTPUT ---
-print("\n--- OUTPUT ---")
-print("Các món hàng cao cấp (trên 500k VND):")
-for gia in gia_vnd_cao_cap:
-    print(f"  * {gia:,.0f} VND")
+# Quy tắc đọc: Đọc theo thứ tự vòng lặp for từ trái sang phải
+# "Với mỗi 'hang' trong 'ma_tran', với mỗi 'o' trong 'hang', lấy giá trị 'o'"
+phang = [o for hang in ma_tran for o in hang]
+print("Mảng phẳng 1D:", phang)
+# Output: [1, 2, 3, 4, 5, 6, 7, 8, 9]
 ```
 
-### Kết quả in ra:
-```text
---- INPUT ---
-Giá sản phẩm (USD): [10.0, 25.5, 50.0, 100.0, 5.0]
-Tỷ giá quy đổi: 25,000 VND / 1 USD
+### 3.2. So sánh bộ nhớ: List Comp vs Generator Expression
+```python
+import sys
 
---- OUTPUT ---
-Các món hàng cao cấp (trên 500k VND):
-  * 637,500 VND
-  * 1,250,000 VND
-  * 2,500,000 VND
+n = 1_000_000 # 1 triệu số
+list_comp = [x for x in range(n)]
+gen_expr = (x for x in range(n))
+
+print(f"List Comp tiêu tốn : {sys.getsizeof(list_comp):>10,} bytes RAM")
+print(f"Generator tiêu tốn : {sys.getsizeof(gen_expr):>10,} bytes RAM")
+# Kết quả:
+# List Comp tiêu tốn :  8,448,728 bytes RAM (Chiếm ~8.5 MB ngay lập tức!)
+# Generator tiêu tốn :        216 bytes RAM (Chỉ tốn 216 bytes!)
 ```
 
 ---
 
-## ⚠️ 5. Lời Khuyên Về Khả Năng Đọc Hiểu Code (Readability)
+## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
 
-> [!TIP]
-> **Đừng lạm dụng Comprehension quá phức tạp!**  
-> Nếu một biểu thức Comprehension có đến 3 vòng for lồng nhau và nhiều điều kiện `if ... else` phức tạp khiến bạn phải mất 2 phút mới đọc hiểu được, hãy quay lại dùng vòng lặp `for` truyền thống. Triết lý của Python là: **Đơn giản và dễ đọc luôn tốt hơn là viết tắt cố tỏ ra thông minh!**
+### ⚠️ Bẫy 1: Đặt nhầm `if...else` ra đằng sau
+```python
+# ❌ LỖI CÚ PHÁP:
+[x for x in range(5) if x % 2 == 0 else -1] # SyntaxError: invalid syntax
 
+# ✅ CÁCH SỬA ĐÚNG: Khi có else, bắt buộc chuyển toàn bộ cụm if-else lên phía trước:
+[x if x % 2 == 0 else -1 for x in range(5)] # [-1, 1, -1, 3, -1]
+```
+
+### ⚠️ Bẫy 2: Lạm dụng Comprehension quá phức tạp (Mất tính dễ đọc)
+Nhiều bạn cố tình viết 3 vòng `for` lồng nhau và 4 điều kiện `if` trên cùng một dòng để "khoe trình độ". Hậu quả là 1 tuần sau quay lại đọc không ai hiểu dòng code đó làm gì!
+- **Quy tắc vàng**: Nếu biểu thức Comprehension vượt quá 2 vòng `for` hoặc phải xuống dòng nhiều lần, **hãy quay lại viết vòng lặp `for` truyền thống**! Triết lý của Python luôn đặt sự rõ ràng lên trên sự ngắn gọn.
+
+---
+
+## 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+
+### 📝 Bài tập 1: Lọc và làm sạch danh sách email
+Cho danh sách email người dùng đăng ký bị lỗi gõ phím:
+`emails = ["  an@gmail.com ", "BINH@YAHOO.COM", "invalid-email", "chi@outlook.com  "]`
+Hãy dùng List Comprehension để:
+1. Cắt bỏ khoảng trắng thừa ở 2 đầu (`strip()`).
+2. Chuyển toàn bộ về chữ thường (`lower()`).
+3. Chỉ giữ lại những email có chứa ký tự `'@'`.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 1</summary>
+
+```python
+emails = ["  an@gmail.com ", "BINH@YAHOO.COM", "invalid-email", "chi@outlook.com  "]
+
+# Viết trong 1 dòng Comprehension:
+email_sach = [e.strip().lower() for e in emails if "@" in e]
+print("Danh sách email sạch:", email_sach)
+# Output: ['an@gmail.com', 'binh@yahoo.com', 'chi@outlook.com']
+```
+</details>
+
+---
+
+### 📝 Bài tập 2: Tạo từ điển đếm số lượng nguyên âm trong từng từ
+Cho danh sách các từ: `cac_tu = ["python", "antigravity", "developer", "data"]`.
+Hãy dùng Dict Comprehension để tạo một từ điển với Khóa là từ đó, Giá trị là **số lượng chữ cái nguyên âm** (`a, e, i, o, u`) có trong từ đó.
+Ví dụ: `"python"` có 1 nguyên âm (`o`), `"developer"` có 4 nguyên âm (`e, e, o, e`).
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 2</summary>
+
+```python
+cac_tu = ["python", "antigravity", "developer", "data"]
+nguyen_am = set("aeiou")
+
+# Kết hợp Dict Comp và hàm sum():
+dem_nguyen_am = {
+    tu: sum(1 for c in tu.lower() if c in nguyen_am)
+    for tu in cac_tu
+}
+
+print("Kết quả:", dem_nguyen_am)
+# Output: {'python': 1, 'antigravity': 4, 'developer': 4, 'data': 2}
+```
+</details>
+
+---
+
+### 📝 Bài tập 3: Chuyển vị ma trận (Transpose Matrix) bằng Comprehension
+Cho một ma trận $2 \times 3$:
+```python
+ma_tran = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+```
+Hãy dùng Nested List Comprehension để chuyển vị ma trận thành kích thước $3 \times 2$:
+```python
+[
+    [1, 4],
+    [2, 5],
+    [3, 6]
+]
+```
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 3</summary>
+
+```python
+ma_tran = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+
+# Số cột ban đầu là len(ma_tran[0]) = 3
+# Lặp qua từng cột i, với mỗi cột lấy phần tử ở hàng hang[i]
+ma_tran_chuyen_vi = [[hang[i] for hang in ma_tran] for i in range(len(ma_tran[0]))]
+
+print("Ma trận chuyển vị:")
+for h in ma_tran_chuyen_vi:
+    print(" ", h)
+# Output:
+#   [1, 4]
+#   [2, 5]
+#   [3, 6]
+```
+</details>
