@@ -103,29 +103,129 @@ class ThanhToan(ABC):
 
 ## 🎭 3. Tính Đa Hình (Polymorphism) & Triết Lý Duck Typing
 
-### 3.1. Phân tích dòng code số 51 trong bài:
+### 3.1. Tính Đa Hình Là Gì? (Giải thích bình dân dễ hiểu nhất)
+
+Từ **"Đa hình" (Polymorphism)** xuất phát từ hai từ gốc Hy Lạp:
+- `Poly` = Nhiều.
+- `Morph` = Hình thái, dạng thể hiện.
+
+👉 **Định nghĩa đơn giản**: Đa hình là khả năng **các đối tượng khác nhau có thể phản ứng với CÙNG MỘT HÀNH ĐỘNG theo CÁCH RIÊNG của mỗi đối tượng**.
+
+#### 🌟 Ẩn dụ thực tế cuộc sống: Chiếc điều khiển từ xa (Remote)
+Hãy tưởng tượng chiếc **nút "BẬT/TẮT" (Power)** trên điều khiển:
+- Bạn chĩa vào **Chiếc TV** và bấm nút: TV sẽ bật màn hình hiển thị hình ảnh và âm thanh.
+- Bạn chĩa vào **Máy điều hòa** và bấm nút: Điều hòa sẽ bật máy nén và phả ra hơi lạnh.
+- Bạn chĩa vào **Chiếc quạt máy** và bấm nút: Quạt sẽ quay cánh tạo gió.
+
+> **Bạn (người bấm nút)** chỉ cần biết duy nhất một hành động: **Bấm nút Power**. Bạn không cần học 3 cách bấm khác nhau, và không cần quan tâm chiếc TV hay máy lạnh hoạt động bo mạch bên trong thế nào. Mỗi thiết bị tự biết cách phản ứng phù hợp nhất!
+> 
+> Trong lập trình, đó chính là **Tính Đa Hình**: Bạn chỉ cần gọi chung một tên phương thức (ví dụ: `.xu_ly()`), và từng đối tượng cụ thể sẽ tự biết mình phải chạy code gì!
+
+---
+
+### 3.2. So Sánh: Nỗi Khổ Khi KHÔNG Dùng Đa Hình vs Lợi Ích Tuyệt Vời Khi CÓ Đa Hình
+
+Giả sử bạn đang xây dựng tính năng thanh toán đơn hàng cho một trang thương mại điện tử:
+
+#### ❌ Cách 1: Khi KHÔNG có Đa hình (Viết một đống `if-elif` ác mộng)
 ```python
-def thanh_toan_hoa_don(cong_thanh_toan: ThanhToan, tong_tien: float) -> str:
+def thanh_toan_hoa_don(phuong_thuc, thong_tin, so_tien):
+    if phuong_thuc == "the_tin_dung":
+        # Xác thực thẻ Visa, mã CVV...
+        print(f"Quẹt thẻ {thong_tin['so_the']} trừ {so_tien:,.0f} VND")
+    elif phuong_thuc == "momo":
+        # Gọi API MoMo, quét mã QR...
+        print(f"Ví MoMo {thong_tin['sdt']} trừ {so_tien:,.0f} VND")
+    elif phuong_thuc == "chuyen_khoan":
+        # Tạo mã VietQR...
+        print(f"Chuyển khoản tài khoản {thong_tin['stk']} trừ {so_tien:,.0f} VND")
+    # ⚠️ NGUY HIỂM: Ngày mai sếp yêu cầu thêm Apple Pay, ZaloPay, ShopeePay...
+    # Bạn lại phải mở hàm này ra, viết thêm 10 câu elif nữa!
+    # Code càng ngày càng dài dòng, phình to và rất dễ làm hỏng code cũ!
+```
+
+#### ✅ Cách 2: KHI CÓ Đa hình (Code ngắn gọn, sạch sẽ, không bao giờ phải sửa lại)
+Tất cả các cổng thanh toán đều cam kết có chung một phương thức: `.xu_ly_giao_dich(so_tien)`.
+
+```python
+# Hàm thanh toán của hệ thống BÂY GIỜ CHỈ CẦN ĐÚNG 2 DÒNG:
+def thanh_toan_hoa_don(cong_thanh_toan, tong_tien: float) -> str:
+    # Bất kể cong_thanh_toan là Thẻ, Ví hay gì đi nữa, chỉ cần gọi hàm này:
     return cong_thanh_toan.xu_ly_giao_dich(tong_tien)
 ```
 
-Hãy nhìn vào tham số: `cong_thanh_toan: ThanhToan`.  
-Hàm `thanh_toan_hoa_don` **không cần quan tâm** đối tượng truyền vào thực chất là Thẻ Visa, Ví MoMo, Tiền Mặt hay ZaloPay!  
-Nó chỉ cần biết: Đối tượng này tuân thủ hợp đồng `ThanhToan`, nghĩa là **chắc chắn có phương thức `.xu_ly_giao_dich()`**.
-
 ```mermaid
-graph TD
-    A["thanh_toan_hoa_don(cong_thanh_toan, 500k)"] --> B{"Gọi: cong_thanh_toan.xu_ly_giao_dich(500k)"}
-    B -->|Nếu là Thẻ Tín Dụng| C["Quẹt thẻ VISA ****8899 -> Trừ 500k"]
-    B -->|Nếu là Ví MoMo| D["Quét mã QR 0987... -> Trừ 500k"]
+flowchart TD
+    A["thanh_toan_hoa_don(cong_thanh_toan, 500k)"] --> B["Gọi: cong_thanh_toan.xu_ly_giao_dich(500k)"]
+    B -->|"Nếu là ThanhToanTheTinDung"| C["💳 Quẹt thẻ VISA, trừ 500.000 VND"]
+    B -->|"Nếu là ThanhToanViDienTu"| D["📱 Trừ ví điện tử MoMo 500.000 VND"]
+    B -->|"Nếu là ApplePay (sau này thêm)"| E["🍎 Xác thực FaceID, trừ 500.000 VND"]
 ```
 
-### 3.2. Duck Typing (Đa hình kiểu vịt trong Python)
-Trong Python:  
-> *"If it walks like a duck and quacks like a duck, it is a duck."*  
-> (Nếu một đối tượng biết đi như vịt và biết kêu như vịt, ta coi nó là con vịt).
+> **Lợi ích to lớn**: Sau này công ty có mở rộng thêm 100 cổng thanh toán mới (Apple Pay, PayPal, Tiền điện tử...), bạn **chỉ việc tạo thêm Class mới**. Bạn **hoàn toàn không cần đụng vào hay sửa đổi một chữ nào trong hàm `thanh_toan_hoa_don` cũ**! (Đây chính là nguyên lý Open/Closed cốt lõi trong kiến trúc phần mềm chuyên nghiệp).
 
-Bạn thậm chí không cần cho class kế thừa từ `ThanhToan`. Chỉ cần bên trong class đó có hàm `xu_ly_giao_dich(so_tien)`, hàm `thanh_toan_hoa_don` vẫn chạy mượt mà không hề phàn nàn!
+---
+
+### 3.3. Hai Cách Hiện Thực Đa Hình Trong Python
+
+Trong lập trình Python, bạn sẽ gặp 2 kiểu Đa hình:
+
+#### Cách 1: Đa hình qua Kế thừa (Inheritance-based Polymorphism)
+Các lớp con cùng kế thừa một **Lớp Trừu Tượng Cha (ABC)** và ghi đè (`override`) lại phương thức của cha:
+
+```python
+from abc import ABC, abstractmethod
+
+class DongVat(ABC):
+    @abstractmethod
+    def phat_tieng_keu(self) -> str:
+        """Hợp đồng: Mọi con vật đều phải biết kêu."""
+        pass
+
+class Cho(DongVat):
+    def phat_tieng_keu(self) -> str:
+        return "Gâu gâu! 🐕"
+
+class Meo(DongVat):
+    def phat_tieng_keu(self) -> str:
+        return "Meo meo! 🐈"
+
+# Hàm đa hình nhận bất kỳ con vật nào thuộc họ DongVat:
+def nghe_tieng_keu(con_vat: DongVat) -> None:
+    print(con_vat.phat_tieng_keu())
+
+nghe_tieng_keu(Cho()) # Output: Gâu gâu! 🐕
+nghe_tieng_keu(Meo()) # Output: Meo meo! 🐈
+```
+
+---
+
+#### Cách 2: Triết Lý "Duck Typing" (Đặc sản tạo nên sức mạnh Python)
+
+Ở các ngôn ngữ như Java hay C++, hai đối tượng muốn đa hình được với nhau **bắt buộc phải cùng gia phả, cùng kế thừa một Lớp Cha**.
+
+Nhưng Python có triết lý cực kỳ linh hoạt và thực dụng mang tên **Duck Typing (Đa hình kiểu vịt)**:
+> *"If it walks like a duck and quacks like a duck, it is a duck."*  
+> *(Nếu nó đi như con vịt và kêu như con vịt, thì đối với tôi nó chính là con vịt!)*
+
+**Ý nghĩa thực tế:**
+Python **không quan tâm** đối tượng sinh ra từ class cha nào, có "giấy khai sinh" hay gia phả gì hay không. Python **chỉ quan tâm tại thời điểm gọi hàm, đối tượng đó CÓ PHƯƠNG THỨC ĐÓ HAY KHÔNG**:
+
+```python
+# Con Robot này KHÔNG HỀ kế thừa từ DongVat!
+class RobotDoChoi:
+    def phat_tieng_keu(self) -> str:
+        return "Bíp bíp! Tôi là robot đồ chơi! 🤖"
+
+# Nhưng vì nó CÓ hàm .phat_tieng_keu(), đưa vào hàm nghe_tieng_keu() VẪN CHẠY HOÀN HẢO!
+robot = RobotDoChoi()
+nghe_tieng_keu(robot) # Output: Bíp bíp! Tôi là robot đồ chơi! 🤖
+```
+
+> [!TIP]
+> **Tóm tắt cốt lõi cho người mới**:
+> - **Đa hình** = Cùng một lời gọi hàm, nhưng các đối tượng khác nhau tự chạy theo cách riêng của mình.
+> - **Duck Typing** = Python không cần xét gia phả lớp cha. Hễ có hàm đúng tên là chạy được ngay!
 
 ---
 

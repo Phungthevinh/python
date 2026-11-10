@@ -41,6 +41,12 @@ class ThanhToanViDienTu(ThanhToan):
         return f"[Ví Điện Tử ({self.so_dien_thoai})] Đã trừ thành công {so_tien:,.0f} VND"
 
 
+# Minh họa Duck Typing: Class này KHÔNG kế thừa từ ThanhToan, nhưng vẫn có hàm xu_ly_giao_dich
+class ThanhToanTienMat:
+    def xu_ly_giao_dich(self, so_tien: float) -> str:
+        return f"[Tiền Mặt] Thu ngân đã nhận đủ {so_tien:,.0f} VND tiền mặt tại quầy"
+
+
 # 2. Đa Kế thừa và Thuật toán MRO
 class Loggable:
     def ghi_nhat_ky(self, noi_dung: str) -> str:
@@ -65,16 +71,18 @@ def main() -> None:
     print("=" * 70)
 
     # 1. Đa hình trong thực tế
-    print("\n--- 1. TÍNH ĐA HÌNH (POLYMORPHISM) ---")
+    print("\n--- 1. TÍNH ĐA HÌNH (POLYMORPHISM) & DUCK TYPING ---")
     phuong_thuc_1 = ThanhToanTheTinDung("4111111111118899")
     phuong_thuc_2 = ThanhToanViDienTu("0987654321")
+    phuong_thuc_3 = ThanhToanTienMat()  # Duck Typing (Không kế thừa từ ThanhToan)
 
     print("--- INPUT ---")
-    print("Chuyển hai hình thức thanh toán khác nhau vào cùng một cổng xử lý chung.")
+    print("Chuyển các hình thức thanh toán khác nhau vào cùng một cổng xử lý chung.")
 
     print("--- OUTPUT ---")
     print(thanh_toan_hoa_don(phuong_thuc_1, 2_500_000))
     print(thanh_toan_hoa_don(phuong_thuc_2, 350_000))
+    print(thanh_toan_hoa_don(phuong_thuc_3, 100_000))  # Vẫn chạy trơn tru nhờ Duck Typing!
 
     # 2. Đa kế thừa và MRO
     print("\n--- 2. ĐA KẾ THỪA VÀ MRO (METHOD RESOLUTION ORDER) ---")
