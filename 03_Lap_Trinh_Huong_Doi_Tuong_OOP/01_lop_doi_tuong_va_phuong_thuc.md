@@ -138,9 +138,16 @@ Trong một Class chuyên nghiệp, bạn sẽ thấy 3 loại hàm khác nhau:
 
 ---
 
-## 🛡️ 5. Bảo Vệ Dữ Liệu: Biến Private `__` và `@property`
+## 🛡️ 5. Tính Đóng Gói (Encapsulation): Phân Biệt Public, Protected `_`, Private `__` và `@property`
 
-### 5.1. Nguy cơ khi để dữ liệu công khai (Public):
+### 5.1. Ẩn dụ đời thực: Căn nhà của bạn
+| Mức độ truy cập | Ký hiệu trong Python | Ẩn dụ đời thực | Ý nghĩa thực tế |
+| :--- | :---: | :--- | :--- |
+| **Public** (Công khai) | `self.ten` | **Sân trước nhà**: Ai đi ngang qua cũng nhìn thấy và bước vào được | Mặc định trong Python. Truy cập tự do từ bất cứ đâu (`obj.ten`). |
+| **Protected** (Bảo vệ) | `self._so_du` (1 dấu `_`) | **Phòng khách**: Dành cho người trong nhà (lớp này và các lớp con kế thừa) | **Quy ước ngầm giữa các lập trình viên**: "Xin đừng chạm vào từ bên ngoài nếu không thực sự hiểu rõ!" (Python không cưỡng chế cấm). |
+| **Private** (Riêng tư) | `self.__mat_khau` (2 dấu `__`) | **Két sắt trong phòng ngủ**: Chỉ chủ nhân mới có chìa khóa mở | **Cơ chế Name Mangling**: Python tự động đổi tên thành `_TenClass__mat_khau` để ngăn ngừa vô tình ghi đè hoặc truy cập ngoài. |
+
+### 5.2. Nguy cơ khi để dữ liệu công khai (Public):
 ```python
 class TaiKhoan:
     def __init__(self, tien):
@@ -151,24 +158,27 @@ tk = TaiKhoan(1_000_000)
 tk.so_du = -999_999_999  # ❌ Tiền biến thành số âm mà không hề có rào chắn nào ngăn chặn!
 ```
 
-### 5.2. Kỹ thuật Private với 2 dấu gạch dưới `__` (Name Mangling):
+### 5.3. Kỹ thuật Private với 2 dấu gạch dưới `__` (Name Mangling):
 Khi bạn đặt tên biến bắt đầu bằng `__so_du`:
-- Python sẽ tự động đổi tên nó thành `_TaiKhoan__so_du`.
-- Từ bên ngoài, không ai có thể gọi trực tiếp `tk.__so_du` được nữa!
+- Python sẽ tự động âm thầm đổi tên nó trong bộ nhớ thành `_TaiKhoan__so_du`.
+- Từ bên ngoài, nếu gọi trực tiếp `tk.__so_du`, Python sẽ ném lỗi `AttributeError: 'TaiKhoan' object has no attribute '__so_du'`.
+- Lưu ý: Dù Python đã đổi tên, nếu cố tình lách luật bằng `tk._TaiKhoan__so_du` thì vẫn xem được. Triết lý của Python là *"We are all consenting adults here"* (Chúng ta đều là người trưởng thành có ý thức), không có sự bảo mật tuyệt đối kiểu đóng băng phần cứng, mà là tạo rào chắn giúp tránh sai sót vô ý.
 
-### 5.3. Dùng `@property` và Setter làm cổng kiểm soát an ninh:
+### 5.4. Dùng `@property` và Setter làm cổng kiểm soát an ninh:
+Thay vì phải viết các hàm rườm rà như `get_so_du()` và `set_so_du()` kiểu Java, Python cung cấp `@property` để bạn vừa kiểm soát tính hợp lệ, vừa giữ cú pháp đọc/ghi tự nhiên như biến thường:
+
 ```python
 class TaiKhoanAnToan:
     def __init__(self, tien: float):
         # Gán qua biến private
         self.__so_du = max(0.0, tien)
 
-    # 1. CỔNG ĐỌC (Getter): Cho phép xem số dư như một biến thông thường
+    # 1. CỔNG ĐỌC (Getter): Cho phép xem số dư như một biến thông thường: tk.so_du
     @property
     def so_du(self) -> float:
         return self.__so_du
 
-    # 2. CỔNG GHI (Setter): Người gác cổng kiểm tra tính hợp lệ trước khi sửa
+    # 2. CỔNG GHI (Setter): Người gác cổng kiểm tra tính hợp lệ khi gán: tk.so_du = 500_000
     @so_du.setter
     def so_du(self, gia_tri_moi: float):
         if gia_tri_moi < 0:

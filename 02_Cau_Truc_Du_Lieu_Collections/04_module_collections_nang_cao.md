@@ -12,9 +12,9 @@
 ## 1. Khái Niệm Là Gì & Tại Sao Cần Module `collections`?
 
 Module `collections` cung cấp các kiểu dữ liệu container thay thế nâng cao cho các kiểu dữ liệu dựng sẵn của Python:
-1. **`Counter`**: Máy đếm tự động siêu tốc, hỗ trợ cộng trừ tần suất và tìm Top $N$ phần tử phổ biến nhất.
+1. **`Counter`**: Máy đếm tự động siêu tốc, hỗ trợ cộng trừ tần suất và tìm Top N phần tử phổ biến nhất.
 2. **`defaultdict`**: Từ điển có nhà máy sản xuất giá trị mặc định, vĩnh viễn không bao giờ phát sinh lỗi `KeyError`.
-3. **`deque` (Double-ended queue)**: Hàng đợi hai đầu siêu tốc $O(1)$, vượt trội hoàn toàn so với List khi cần thêm/xóa phần tử ở đầu mảng.
+3. **`deque` (Double-ended queue)**: Hàng đợi hai đầu siêu tốc O(1), vượt trội hoàn toàn so với List khi cần thêm/xóa phần tử ở đầu mảng.
 4. **`namedtuple`**: Tạo ra các lớp dữ liệu bất biến siêu nhẹ, vừa đọc được bằng tên thuộc tính vừa đọc được bằng chỉ số index, tiết kiệm bộ nhớ gấp nhiều lần so với Class thông thường.
 5. **`ChainMap`**: Xếp chồng nhiều từ điển lên nhau để tra cứu cấu hình theo thứ tự ưu tiên (CLI > File > Mặc định).
 
@@ -26,7 +26,7 @@ Module `collections` cung cấp các kiểu dữ liệu container thay thế nâ
 | :--- | :--- | :--- | :--- |
 | **`Counter`** | Chiếc máy đếm tiền trong ngân hàng | Đếm tần suất, hỗ trợ `c.most_common(n)`, phép toán `+`, `-`, `&`, `\|` | `Counter(["táo", "cam", "táo"])` |
 | **`defaultdict`** | Quầy lễ tân tự động điền đơn hộ khách | Tự động gọi `factory_function` khi gặp khóa chưa từng có | `defaultdict(list)`, `defaultdict(int)` |
-| **`deque`** | Ống nghiệm mở 2 đầu | Thêm và rút ở **cả 2 đầu** đạt tốc độ $O(1)$, hỗ trợ xoay vòng `rotate` | `deque(maxlen=5)` |
+| **`deque`** | Ống nghiệm mở 2 đầu | Thêm và rút ở **cả 2 đầu** đạt tốc độ O(1), hỗ trợ xoay vòng `rotate` | `deque(maxlen=5)` |
 | **`namedtuple`** | Chiếc thẻ căn cước có in rõ tên từng ô | Tuple có tên trường, bất biến, hỗ trợ `_asdict()`, `_replace()` | `Point = namedtuple("Point", ["x", "y"])` |
 | **`ChainMap`** | Xếp chồng các tấm kính trong suốt | Tìm kiếm khóa xuyên qua nhiều từ điển theo thứ tự ưu tiên | `ChainMap(cli, env, default)` |
 

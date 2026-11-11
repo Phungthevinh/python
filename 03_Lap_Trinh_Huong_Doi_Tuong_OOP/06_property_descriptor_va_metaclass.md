@@ -29,6 +29,7 @@ Câu trả lời là: **Python có `@property`!**
 | :--- | :--- | :--- |
 | **Property Getter** | `@property def ten(self):` | Đọc thuộc tính như biến thường, có thể tính toán động (computed) |
 | **Property Setter** | `@ten.setter def ten(self, val):` | Bắt chặn hành vi gán `obj.ten = val` để kiểm tra tính hợp lệ |
+| **Property Deleter** | `@ten.deleter def ten(self):` | Bắt chặn hành vi xóa `del obj.ten` để dọn dẹp hoặc cấm xóa |
 | **Descriptor Protocol** | `__get__`, `__set__`, `__set_name__` | Tái sử dụng logic getter/setter cho nhiều thuộc tính ở nhiều class |
 | **`__init_subclass__`** | `def __init_subclass__(cls, **kwargs):` | Tự động chạy khi có lớp con kế thừa (Plugin registration, validation) |
 | **Metaclass** | `class Meta(type): ...` | Bản thiết kế để tạo ra Class. Chỉ dùng trong các thư viện lớn như Django, Pydantic |
@@ -42,7 +43,7 @@ Câu trả lời là: **Python có `@property`!**
 
 Mã nguồn thực thi hoàn chỉnh nằm trong tệp `06_property_descriptor_va_metaclass.py`.
 
-### 3.1. Đóng gói bảo vệ thuộc tính với `@property`
+### 3.1. Đóng gói bảo vệ thuộc tính với `@property`, `@setter` và `@deleter`
 ```python
 class NhanVien:
     def __init__(self, ten: str, luong_ngay: float):
@@ -58,6 +59,11 @@ class NhanVien:
         if gia_tri <= 0:
             raise ValueError("Lương một ngày phải lớn hơn 0!")
         self._luong_ngay = float(gia_tri)
+
+    @luong_ngay.deleter
+    def luong_ngay(self):
+        # Ngăn chặn hành vi vô tình xóa mất thuộc tính lương
+        raise AttributeError("Cấm xóa thuộc tính lương của nhân viên!")
 
     @property
     def luong_thang_du_kien(self) -> float:

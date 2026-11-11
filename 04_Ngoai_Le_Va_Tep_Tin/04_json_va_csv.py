@@ -143,6 +143,40 @@ def phan_5_dung_chung() -> None:
     print(json.dumps(ket_qua, ensure_ascii=False))
 
 
+def phan_6_nang_cao(thu_muc: Path) -> None:
+    """Xử lý datetime trong JSON và dấu phân cách CSV tùy biến (;)."""
+    print("\n[PHẦN 6: KỸ THUẬT NÂNG CAO - DATETIME TRONG JSON & DELIMITER TUỲ BIẾN CSV]")
+    from datetime import datetime
+
+    # 1. Tuần tự hóa datetime và set với default=str
+    du_lieu_nang_cao = {
+        "khoa_hoc": "Lập trình Python Toàn diện",
+        "thoi_gian_tao": datetime(2026, 11, 20, 19, 30),
+        "ky_nang": {"Pathlib", "JSON", "CSV"}
+    }
+    json_str = json.dumps(du_lieu_nang_cao, default=str, ensure_ascii=False, indent=2)
+    print("--- JSON với kiểu datetime & set (default=str) ---")
+    print(json_str)
+
+    # 2. CSV với dấu phân cách chấm phẩy ';' và tự nhận diện với csv.Sniffer
+    tep_csv_vn = thu_muc / "bang_gia_vn.csv"
+    with open(tep_csv_vn, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["Mã SP", "Tên Hàng", "Đơn Giá"])
+        w.writerow(["CF01", "Cà Phê Sữa Đá", "28,000"])
+        w.writerow(["TR02", "Trà Sen Vàng", "45,000"])
+
+    print("\n--- Đọc CSV dấu chấm phẩy với csv.Sniffer tự động dò tìm ---")
+    with open(tep_csv_vn, "r", encoding="utf-8-sig") as f:
+        sample = f.read(1024)
+        f.seek(0)
+        dialect = csv.Sniffer().sniff(sample)
+        print(f"  * Dấu phân cách do Sniffer phát hiện: '{dialect.delimiter}'")
+        reader = csv.reader(f, dialect)
+        for dong in reader:
+            print(f"     -> {dong}")
+
+
 def main() -> None:
     print("=" * 70)
     print("📦 BÀI 04: LÀM VIỆC VỚI JSON VÀ CSV")
@@ -155,6 +189,7 @@ def main() -> None:
         phan_2_json_tep(thu_muc)
         phan_3_csv_co_ban(thu_muc)
         phan_4_csv_dict(thu_muc)
+        phan_6_nang_cao(thu_muc)
     phan_5_dung_chung()
 
     print("\n" + "=" * 70)

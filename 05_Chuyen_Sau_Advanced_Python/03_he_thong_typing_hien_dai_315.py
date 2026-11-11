@@ -3,28 +3,72 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 05_Chuyen_Sau_Advanced_Python
 Bài học: 03_he_thong_typing_hien_dai_315.py
-Tags: #typing #pep695 #pep649 #pep749 #generics #type_statement #annotationlib
-Cấp độ: Nâng cao
+Tags: #typing #pep695 #pep649 #pep749 #generics #protocols #type_statement #annotationlib
+Cấp độ: Nâng cao (Giải thích từng bước cho người mới chuyển tiếp)
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
-1. Làm chủ cú pháp Type Alias mới với từ khóa `type` (PEP 695).
-2. Xây dựng Generic Class và Generic Function không cần kế thừa `typing.Generic`.
-3. Khám phá cơ chế Deferred Evaluation of Annotations (PEP 649 / PEP 749).
-4. Sử dụng module `annotationlib` được chuẩn hóa trong Python 3.14 - 3.15.
+1. Nắm vững cú pháp Union hiện đại (A | B) và Optional (A | None).
+2. Hiểu bản chất Duck Typing có kiểm tra tĩnh với Protocol (Structural Subtyping).
+3. Làm chủ cú pháp Type Alias mới với từ khóa `type` (PEP 695).
+4. Xây dựng Generic Class và Generic Function không cần kế thừa `typing.Generic`.
+5. Khám phá cơ chế Deferred Evaluation of Annotations (PEP 649 / PEP 749).
+6. Sử dụng module `annotationlib` chuẩn mới trong Python 3.14 - 3.15.
 """
 
 import sys
-from typing import Literal
+from typing import Literal, Protocol, runtime_checkable
 
-# 1. PEP 695: CÚ PHÁP ĐỊNH NGHĨA KIỂU DỮ LIỆU HIỆN ĐẠI
-type MaTran[T] = list[list[T]]
-type TrangThai = Literal["PENDING", "SUCCESS", "FAILED"]
+# ==============================================================================
+# 1. CÚ PHÁP ĐỊNH NGHĨA KIỂU DỮ LIỆU HIỆN ĐẠI (PEP 695)
+# ==============================================================================
+# Định nghĩa Type Alias ngắn gọn bằng từ khóa `type`:
+type MaDinhDanh = int | str
+type ToaDo2D = tuple[float, float]
+type TrangThaiDon = Literal["PENDING", "SHIPPED", "DELIVERED", "CANCELLED"]
 
 
-# 2. GENERIC CLASS HIỆN ĐẠI
+# ==============================================================================
+# 2. STRUCTURAL SUBTYPING VỚI PROTOCOL (DUCK TYPING CÓ TYPE CHECK)
+# ==============================================================================
+@runtime_checkable
+class CoDienTich(Protocol):
+    """
+    Protocol kiểm tra cấu trúc (Duck Typing):
+    Bất kỳ đối tượng nào có phương thức `tinh_dien_tich() -> float`
+    đều tự động thỏa mãn CoDienTich mà KHÔNG CẦN kế thừa từ nó!
+    """
+    def tinh_dien_tich(self) -> float:
+        ...
+
+
+class HinhTron:
+    def __init__(self, ban_kinh: float) -> None:
+        self.ban_kinh = ban_kinh
+
+    def tinh_dien_tich(self) -> float:
+        import math
+        return math.pi * (self.ban_kinh ** 2)
+
+
+class HinhVuong:
+    def __init__(self, canh: float) -> None:
+        self.canh = canh
+
+    def tinh_dien_tich(self) -> float:
+        return self.canh * self.canh
+
+
+def in_dien_tich(hinh: CoDienTich) -> float:
+    """Hàm nhận bất kỳ đối tượng nào tuân theo Protocol CoDienTich."""
+    return hinh.tinh_dien_tich()
+
+
+# ==============================================================================
+# 3. GENERIC CLASS & FUNCTION CHUẨN PEP 695 (PYTHON 3.12+)
+# ==============================================================================
 class NganXep[T]:
-    """Cấu trúc Stack hỗ trợ kiểu Generic thuần túy theo chuẩn PEP 695."""
+    """Cấu trúc Stack Generic thuần túy theo chuẩn PEP 695."""
     def __init__(self) -> None:
         self._items: list[T] = []
 
@@ -43,30 +87,31 @@ class NganXep[T]:
         return len(self._items)
 
 
-# 3. GENERIC FUNCTION VỚI BOUND TYPE
 def hop_nhat_cap[T, U](a: T, b: U) -> tuple[T, U]:
-    """Ghép đôi 2 giá trị với kiểu độc lập."""
+    """Ghép đôi 2 giá trị thuộc 2 kiểu độc lập bất kỳ."""
     return (a, b)
 
 
+# ==============================================================================
+# 4. TRUY XUẤT ANNOTATIONS VỚI ANNOTATIONLIB (PYTHON 3.14 - 3.15)
+# ==============================================================================
 def kiem_tra_annotations_315() -> None:
     """
     Minh họa cơ chế Deferred Evaluation of Annotations.
-    Trong Python 3.14 - 3.15, các annotations được giữ dưới dạng code object
-    hoặc hàm đánh giá hoãn lại, giúp import module nhanh gấp nhiều lần.
+    Trong Python 3.14 - 3.15, annotations được lưu dưới dạng hàm hoãn lại,
+    giúp việc nạp module nhanh hơn và tiết kiệm tài nguyên.
     """
-    print("\n--- 3. CƠ CHẾ ANNOTATION HIỆN ĐẠI PYTHON 3.15 ---")
+    print("\n--- 4. CƠ CHẾ ANNOTATION HIỆN ĐẠI PYTHON 3.15 ---")
     print(f"Phiên bản runtime: {sys.version.split()[0]}")
-    
-    # Kiểm tra sự tồn tại của module annotationlib (chuẩn mới 3.14+)
+
     try:
         import annotationlib
         print("  -> Đã tìm thấy module 'annotationlib' (Chuẩn mới Python 3.14+).")
-        # Kiểm tra xem hàm có annotations
         ann = annotationlib.get_annotations(hop_nhat_cap)
         print(f"  -> Annotations của hàm hop_nhat_cap: {ann}")
     except ImportError:
         print("  -> Đang dùng cơ chế annotations truyền thống __annotations__.")
+        print(f"  -> __annotations__: {hop_nhat_cap.__annotations__}")
 
 
 def main() -> None:
@@ -74,8 +119,25 @@ def main() -> None:
     print("📘 BÀI 05_03: HỆ THỐNG GÕ TĨNH (TYPING) HIỆN ĐẠI TRÊN PYTHON 3.15")
     print("=" * 70)
 
-    # 1. Generic Stack
-    print("\n--- 1. CẤU TRÚC NGĂN XẾP GENERIC NGANXEP[T] ---")
+    # 1. Type Aliases
+    print("\n--- 1. TYPE ALIASES & UNION HIỆN ĐẠI ---")
+    ma_nv: MaDinhDanh = "NV-2026-88"
+    trang_thai: TrangThaiDon = "SHIPPED"
+    print(f"--- INPUT ---: Mã: '{ma_nv}', Trạng thái: '{trang_thai}'")
+    print(f"--- OUTPUT ---: Kiểu mã: {type(ma_nv).__name__}, Trạng thái đơn: {trang_thai}")
+
+    # 2. Protocol Duck Typing
+    print("\n--- 2. PROTOCOL (STRUCTURAL SUBTYPING) ---")
+    tron = HinhTron(3.0)
+    vuong = HinhVuong(4.0)
+    print("--- INPUT ---: Hình tròn (r=3.0) và Hình vuông (c=4.0) không hề kế thừa chung lớp cha")
+    print("--- OUTPUT ---:")
+    print(f"  * Diện tích hình tròn: {in_dien_tich(tron):.2f}")
+    print(f"  * Diện tích hình vuông: {in_dien_tich(vuong):.2f}")
+    print(f"  * Hình tròn thỏa mãn CoDienTich? {isinstance(tron, CoDienTich)}")
+
+    # 3. Generic Stack
+    print("\n--- 3. CẤU TRÚC NGĂN XẾP GENERIC NGANXEP[T] (PEP 695) ---")
     stack_chuoi: NganXep[str] = NganXep()
     print("--- INPUT ---: Đẩy vào các chuỗi: 'A', 'B', 'C'")
     stack_chuoi.day_vao("A")
@@ -88,13 +150,12 @@ def main() -> None:
     print(f"  * Lấy ra (Pop): {stack_chuoi.lay_ra()}")
     print(f"  * Đỉnh mới sau khi Pop: {stack_chuoi.xem_dinh()}")
 
-    # 2. Generic Pair
-    print("\n--- 2. GHÉP CẶP GENERIC HOP_NHAT_CAP[T, U] ---")
+    # 4. Generic Pair & Annotations
+    print("\n--- 4. GHÉP CẶP GENERIC HOP_NHAT_CAP[T, U] ---")
     print("--- INPUT ---: Ghép (id=101, ten='Máy tính xách tay')")
     cap = hop_nhat_cap(101, "Máy tính xách tay")
     print(f"--- OUTPUT ---: {cap} | Kiểu phần tử: ({type(cap[0]).__name__}, {type(cap[1]).__name__})")
 
-    # 3. Annotations
     kiem_tra_annotations_315()
 
     print("\n" + "=" * 70)
@@ -104,4 +165,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

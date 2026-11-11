@@ -2,82 +2,191 @@
 
 ---
 
-## 💡 1. Tại Sao Lại Cần Gõ Tĩnh (Type Hints)?
+## 🎯 Góc Nhìn Người Học: Bản Thiết Kế Kiến Trúc Và Đèn Báo Lỗi
 
-Python là ngôn ngữ kiểu động (Dynamic Typing) - bạn không cần khai báo biến là số hay chữ.  
-Điều này giúp viết code rất nhanh, nhưng khi dự án phình to lên 50,000 dòng code, bạn sẽ gặp ác mộng:  
-- Bạn không biết hàm này nhận vào danh sách số hay chuỗi chữ?  
-- Một lỗi gõ nhầm chữ cái đơn giản cũng phải chờ đến lúc chạy chương trình mới phát hiện ra.
+Khi viết một đoạn code ngắn 10 dòng, kiểu động của Python giúp bạn di chuyển cực nhanh. Nhưng khi bước vào các dự án lớn 50,000 dòng trong doanh nghiệp:
+- **Không có Type Hints**: Giống như bạn đi vào một căn phòng tối mù mịt. Một lỗi gõ nhầm tên biến hay truyền nhầm số thành chuỗi cũng phải chờ đến lúc chạy thật (Run-time) lúc 2 giờ sáng mới phát nổ!
+- **Có Type Hints**: Giống như việc bật đèn sáng rực. Trình soạn thảo (VS Code) và công cụ phân tích tĩnh (`mypy`, `pyright`) sẽ soi lỗi ngay dưới ngón tay bạn đang gõ phím.
 
-**Hệ thống Gõ tĩnh (Type Hints)** giúp bạn:
-1. Trình soạn thảo (VS Code) gợi ý code chuẩn xác 100%.
-2. Bắt lỗi ngay trong lúc bạn đang gõ phím mà không cần chạy chương trình!
+> [!NOTE]
+> **Quan trọng cần nhớ**: Type hints trong Python là **chú thích hỗ trợ (Type Annotations)** chứ Python runtime mặc định không ép buộc kiểu dữ liệu. Truyền sai kiểu code vẫn có thể chạy, trừ khi bạn dùng các công cụ kiểm tra tĩnh (`mypy`) hoặc thư viện validation như `pydantic`.
 
 ---
 
-## 🚀 2. Điểm Mới Đột Phá Trong Python 3.12 - 3.15 (PEP 695)
+## 1. Cú Pháp Gõ Tĩnh Hiện Đại (Từ Python 3.10 Đến 3.15)
 
-Trước đây (Python 3.8 - 3.11), để viết một hàm dùng chung cho nhiều kiểu dữ liệu (Generic), bạn phải import `TypeVar` rất dài dòng.  
-Từ **Python 3.12 và chuẩn hóa trên Python 3.15**, cú pháp đã trở nên thanh thoát và tự nhiên như toán học:
-
-### Cú pháp từ khóa `type`:
-```python
-# Định nghĩa bí danh kiểu mới cực kỳ ngắn gọn:
-type DinhDanh = int | str
-type ToaDo = tuple[float, float]
-```
-
-### Cú pháp Generic với ngoặc vuông `[T]`:
-```python
-# T là biến đại diện cho bất kỳ kiểu dữ liệu nào truyền vào:
-def lay_phan_tu_dau[T](danh_sach: list[T]) -> T | None:
-    return danh_sach[0] if danh_sach else None
-```
+| Cú pháp cũ (Python 3.8-) | Cú pháp hiện đại (Python 3.10+) | Ý nghĩa & Ứng dụng |
+| :--- | :--- | :--- |
+| `Union[int, str]` | `int | str` | Có thể là số nguyên HOẶC chuỗi ký tự |
+| `Optional[str]` | `str | None` | Có thể là chuỗi hoặc không có gì (`None`) |
+| `List[int]`, `Dict[str, int]` | `list[int]`, `dict[str, int]` | Sử dụng trực tiếp kiểu built-in, không cần import |
+| `Tuple[int, ...]` | `tuple[int, ...]` | Tuple có độ dài tùy ý chứa toàn số nguyên |
+| `typing.TypeVar('T')` | `class Box[T]:` | Generic PEP 695 mới từ Python 3.12+ |
 
 ---
 
-## 📥📤 3. Ví Dụ Chạy Thử Hoàn Chỉnh
+## 2. Cuộc Cách Mạng Generics Chuẩn PEP 695 (Python 3.12 - 3.15)
+
+Trước Python 3.12, việc viết một lớp hoặc hàm Generic rất rườm rà. Bạn phải tạo biến kiểu bằng `TypeVar`:
 
 ```python
-# File: 03_he_thong_typing_hien_dai_315.py
+# CÁCH CŨ (RƯỜM RÀ TRƯỚC 3.12):
+from typing import TypeVar, Generic
+T = TypeVar('T')
 
-# 1. Cấu trúc Ngăn xếp Generic Stack[T] chuẩn PEP 695
+class NganXepCu(Generic[T]):
+    ...
+```
+
+Từ Python 3.12 và chuẩn hóa trên 3.15, cú pháp trở nên thanh thoát:
+
+```python
+# CÁCH MỚI PEP 695 (HIỆN ĐẠI 3.12 - 3.15+):
+type MaTran[T] = list[list[T]] # Từ khóa `type` hoàn toàn mới
+
 class NganXep[T]:
     def __init__(self) -> None:
         self._items: list[T] = []
 
-    def them(self, item: T) -> None:
+    def day_vao(self, item: T) -> None:
         self._items.append(item)
 
     def lay_ra(self) -> T:
         return self._items.pop()
-
-    def xem_dinh(self) -> T | None:
-        return self._items[-1] if self._items else None
-
-
-# --- INPUT ---
-stack_so: NganXep[int] = NganXep()
-print("--- INPUT ---: Đẩy các số nguyên 10, 20, 30 vào ngăn xếp")
-stack_so.them(10)
-stack_so.them(20)
-stack_so.them(30)
-
-# --- OUTPUT ---
-print("\n--- OUTPUT ---:")
-print(f"  * Phần tử trên đỉnh ngăn xếp: {stack_so.xem_dinh()}")
-lay = stack_so.lay_ra()
-print(f"  * Lấy ra phần tử: {lay}")
-print(f"  * Đỉnh mới sau khi lấy: {stack_so.xem_dinh()}")
 ```
 
-### Kết quả trên màn hình:
-```text
---- INPUT ---: Đẩy các số nguyên 10, 20, 30 vào ngăn xếp
+---
 
---- OUTPUT ---:
-  * Phần tử trên đỉnh ngăn xếp: 30
-  * Lấy ra phần tử: 30
-  * Đỉnh mới sau khi lấy: 20
+## 3. Structural Subtyping Với `Protocol` (Duck Typing Chuẩn Hoá)
+
+Python nổi tiếng với triết lý **Duck Typing**: *"Nếu nó biết bơi và kêu cạp cạp như một con vịt, thì nó là con vịt"*.
+
+Thay vì ép buộc các class phải kế thừa từ một lớp cha chung (Nominal Subtyping - ABC):
+```mermaid
+flowchart TD
+    subgraph Nominal ["Kế thừa truyền thống (ABC)"]
+    Animal["Lớp cha trừu tượng (ABC)"] --> Dog["Chó (Kế thừa Animal)"]
+    Animal --> Cat["Mèo (Kế thừa Animal)"]
+    end
+    subgraph Structural ["Kiểm tra cấu trúc (Protocol)"]
+    Duck["Con Vịt (có bơi, kêu)"] -.-> Pro["Protocol: BiếtBơi & BiếtKêu"]
+    RobotDuck["Vịt Robot (có bơi, kêu)"] -.-> Pro
+    end
 ```
 
+Với **`Protocol`**, chỉ cần class có đủ các phương thức được yêu cầu là tự động thỏa mãn kiểu dữ liệu, không cần kế thừa cha con:
+
+```python
+from typing import Protocol
+
+class CoDienTich(Protocol):
+    def tinh_dien_tich(self) -> float: ...
+
+class HinhTron:
+    def __init__(self, r: float): self.r = r
+    def tinh_dien_tich(self) -> float: return 3.14 * self.r ** 2
+
+class HinhVuong:
+    def __init__(self, a: float): self.a = a
+    def tinh_dien_tich(self) -> float: return self.a ** 2
+
+# Cả HinhTron và HinhVuong đều hợp lệ cho hàm này mà không cần chung lớp cha!
+def in_dt(hinh: CoDienTich) -> None:
+    print(hinh.tinh_dien_tich())
+```
+
+---
+
+## 4. Deferred Evaluation & Module `annotationlib` (PEP 649 / PEP 749)
+
+Trong các phiên bản Python cũ, khi bạn import một module, Python lập tức đánh giá toàn bộ các chú thích kiểu. Điều này gây tốn RAM và làm chậm quá trình khởi động máy chủ (Cold start).
+
+Từ Python 3.14 và 3.15:
+- Python áp dụng **Đánh giá hoãn lại (Deferred Evaluation)** cho chú thích kiểu.
+- Bổ sung module chuẩn **`annotationlib`** cho phép lập trình viên đọc chú thích theo 3 định dạng:
+  - `annotationlib.Format.VALUE`: Đánh giá ra lớp kiểu dữ liệu thực tế.
+  - `annotationlib.Format.FORWARDREF`: Trả về đối tượng ForwardRef nếu chưa import.
+  - `annotationlib.Format.SOURCE`: Trả về chuỗi mã nguồn thô của annotation.
+
+```python
+import annotationlib
+
+def tinh_toan(x: int) -> str:
+    return str(x)
+
+# Lấy annotations một cách an toàn và tối ưu:
+ann = annotationlib.get_annotations(tinh_toan, format=annotationlib.Format.VALUE)
+print(ann) # {'x': <class 'int'>, 'return': <class 'str'>}
+```
+
+---
+
+## 5. Cạm Bẫy Phổ Biến & Cách Phòng Tránh
+
+### ⚠️ Bẫy 1: Nghĩ rằng Type Hints sẽ tự ép kiểu lúc runtime
+```python
+def nhan_doi(x: int) -> int:
+    return x * 2
+
+nhan_doi("abc")  # VẪN CHẠY ĐƯỢC và trả về 'abcabc'! Không hề báo TypeError!
+```
+- **Khắc phục**: Type hints là dành cho linter (`mypy`) và IDE. Nếu muốn ép kiểu lúc chạy trong các ứng dụng web/API, hãy sử dụng **Pydantic**!
+
+### ⚠️ Bẫy 2: Dùng `type = ...` làm tên biến
+Trong Python 3.12+, `type` là một soft-keyword để khai báo kiểu dữ liệu mới (`type DiemSo = float`). Đừng đặt tên biến là `type`, hãy dùng `loai` hoặc `kieu_du_lieu`.
+
+---
+
+## 6. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+
+### 📝 Bài tập 1: Xây dựng Cache Generic với PEP 695
+Tạo một lớp Generic tên là `BoNhoDem[K, V]` chuẩn PEP 695 có 2 phương thức:
+- `luu(khoa: K, gia_tri: V) -> None`
+- `lay(khoa: K) -> V | None`
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 1</summary>
+
+```python
+class BoNhoDem[K, V]:
+    def __init__(self) -> None:
+        self._kho: dict[K, V] = {}
+
+    def luu(self, khoa: K, gia_tri: V) -> None:
+        self._kho[khoa] = gia_tri
+
+    def lay(self, khoa: K) -> V | None:
+        return self._kho.get(khoa, None)
+
+# Thử nghiệm với kiểm tra kiểu chặt chẽ:
+cache: BoNhoDem[str, int] = BoNhoDem()
+cache.luu("tuoi", 25)
+print(cache.lay("tuoi"))  # 25
+print(cache.lay("diem"))  # None
+```
+</details>
+
+---
+
+### 📝 Bài tập 2: Định nghĩa cấu trúc JSON bằng TypedDict
+Sử dụng `TypedDict` để định nghĩa kiểu dữ liệu cho một bản ghi người dùng gồm các trường: `id` (int), `email` (str), `la_admin` (bool).
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 2</summary>
+
+```python
+from typing import TypedDict
+
+class HoSoNguoiDung(TypedDict):
+    id: int
+    email: str
+    la_admin: bool
+
+user: HoSoNguoiDung = {
+    "id": 1001,
+    "email": "dev@python.org",
+    "la_admin": True
+}
+print(user["email"])
+```
+</details>

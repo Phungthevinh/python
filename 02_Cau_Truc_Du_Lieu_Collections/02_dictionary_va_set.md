@@ -1,8 +1,8 @@
 # 📘 BÀI 02: TỪ ĐIỂN (DICTIONARY), BẢNG BĂM (HASH TABLE) VÀ ĐẠI SỐ TẬP HỢP (SET)
 
 > **Góc nhìn người học**: Bạn hãy tưởng tượng mình đang quản lý một **kho hành lý ở sân bay với 100,000 chiếc vali**:
-> - Nếu bạn xếp các vali thành một hàng dài (kiểu `list`), mỗi khi khách đến lấy đồ, bạn phải chạy từ chiếc vali số 1 đến chiếc vali số 100,000 để đọc tên từng người (Độ phức tạp $O(n)$ - Khách sẽ phải chờ cả tiếng đồng hồ!).
-> - Nhưng nếu bạn dùng **Bảng băm (Hash Table) của Dictionary / Set**: Mỗi khách gửi đồ được phát một chiếc vé có mã vạch (Khóa - Key). Khi khách đưa vé, máy quét băm mã vạch đó ra **chính xác tọa độ kệ để đồ số #8492**. Bạn bước đúng 1 bước tới đó và nhấc chiếc vali ra ngay lập tức (Độ phức tạp $O(1)$ - **Chỉ mất 0.000001 giây** dù kho có 10 triệu chiếc vali)!
+> - Nếu bạn xếp các vali thành một hàng dài (kiểu `list`), mỗi khi khách đến lấy đồ, bạn phải chạy từ chiếc vali số 1 đến chiếc vali số 100,000 để đọc tên từng người (Độ phức tạp O(n) - Khách sẽ phải chờ cả tiếng đồng hồ!).
+> - Nhưng nếu bạn dùng **Bảng băm (Hash Table) của Dictionary / Set**: Mỗi khách gửi đồ được phát một chiếc vé có mã vạch (Khóa - Key). Khi khách đưa vé, máy quét băm mã vạch đó ra **chính xác tọa độ kệ để đồ số #8492**. Bạn bước đúng 1 bước tới đó và nhấc chiếc vali ra ngay lập tức (Độ phức tạp O(1) - **Chỉ mất 0.000001 giây** dù kho có 10 triệu chiếc vali)!
 
 ---
 
@@ -12,7 +12,7 @@ Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ 
 1. **Dictionary (`{key: value}`)**: Lưu trữ các cặp **Khóa - Giá trị**. Bạn tra cứu dữ liệu thông qua Khóa chứ không qua chỉ số index `0, 1, 2`.
 2. **Set (`{x, y, z}`)**: Tập hợp các phần tử **độc nhất, không trùng lặp**. Bất kỳ phần tử nào trùng nhau khi đưa vào Set đều tự động bị gộp thành một.
 3. **Tại sao Khóa bắt buộc phải Hashable (Bất biến)?**
-   - Để tìm kiếm với tốc độ $O(1)$, Python dùng hàm `hash(key)` để tính ra địa chỉ ô nhớ. Nếu giá trị của khóa bị thay đổi sau khi tạo, mã băm sẽ bị lệch và Python sẽ không bao giờ tìm lại được món đồ đó nữa!
+   - Để tìm kiếm với tốc độ O(1), Python dùng hàm `hash(key)` để tính ra địa chỉ ô nhớ. Nếu giá trị của khóa bị thay đổi sau khi tạo, mã băm sẽ bị lệch và Python sẽ không bao giờ tìm lại được món đồ đó nữa!
    - Do đó: `int`, `float`, `str`, `tuple`, `frozenset` là **Bất biến ➔ Làm Khóa được**.
    - `list`, `dict`, `set` là **Khả biến (Mutable) ➔ KHÔNG THỂ làm Khóa** (ném lỗi `TypeError: unhashable type`).
 
@@ -23,15 +23,15 @@ Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ 
 ### Bảng phương thức chuẩn của Dictionary:
 | Phương thức / Cú pháp | Ý nghĩa hoạt động | Độ phức tạp | Ví dụ code |
 | :--- | :--- | :--- | :--- |
-| `d[key]` | Đọc giá trị theo khóa (ném `KeyError` nếu không có) | $O(1)$ | `d["ten"]` |
-| `d.get(key, default)` | Đọc an toàn: trả về `default` nếu không có khóa | $O(1)$ | `d.get("tuoi", 18)` |
-| `d.setdefault(key, default)` | Nếu chưa có thì chèn giá trị mặc định, trả về giá trị | $O(1)$ | `d.setdefault("diem", 0)` |
-| `d.keys()`, `d.values()` | Lấy danh sách toàn bộ khóa / toàn bộ giá trị | $O(1)$ view | `list(d.keys())` |
-| `d.items()` | Lấy cặp `(key, value)` để duyệt vòng lặp `for` | $O(1)$ view | `for k, v in d.items():` |
-| `d.pop(key, default)` | Rút và xóa cặp khóa-giá trị ra khỏi từ điển | $O(1)$ | `val = d.pop("lop")` |
-| `d.popitem()` | Xóa và trả về cặp `(key, value)` chèn cuối cùng (LIFO) | $O(1)$ | `k, v = d.popitem()` |
-| `d.update(other)` | Gộp các cặp khóa từ từ điển khác vào `d` | $O(k)$ | `d.update({"a": 1})` |
-| `d1 \| d2` (PEP 584) | Toán tử hợp nhất tạo từ điển mới (bên phải ghi đè bên trái) | $O(n)$ | `d_moi = d1 \| d2` |
+| `d[key]` | Đọc giá trị theo khóa (ném `KeyError` nếu không có) | O(1) | `d["ten"]` |
+| `d.get(key, default)` | Đọc an toàn: trả về `default` nếu không có khóa | O(1) | `d.get("tuoi", 18)` |
+| `d.setdefault(key, default)` | Nếu chưa có thì chèn giá trị mặc định, trả về giá trị | O(1) | `d.setdefault("diem", 0)` |
+| `d.keys()`, `d.values()` | Lấy danh sách toàn bộ khóa / toàn bộ giá trị | O(1) view | `list(d.keys())` |
+| `d.items()` | Lấy cặp `(key, value)` để duyệt vòng lặp `for` | O(1) view | `for k, v in d.items():` |
+| `d.pop(key, default)` | Rút và xóa cặp khóa-giá trị ra khỏi từ điển | O(1) | `val = d.pop("lop")` |
+| `d.popitem()` | Xóa và trả về cặp `(key, value)` chèn cuối cùng (LIFO) | O(1) | `k, v = d.popitem()` |
+| `d.update(other)` | Gộp các cặp khóa từ từ điển khác vào `d` | O(k) | `d.update({"a": 1})` |
+| `d1 \| d2` (PEP 584) | Toán tử hợp nhất tạo từ điển mới (bên phải ghi đè bên trái) | O(n) | `d_moi = d1 \| d2` |
 
 ### Bảng đại số tập hợp của Set:
 | Toán tử toán học | Phương thức tương đương | Ý nghĩa toán học | Minh họa |

@@ -33,10 +33,31 @@ Trong Python, chuỗi thuộc kiểu `str`. Điểm đặc biệt nhất cần k
 | `s.endswith(sub)` | Kiểm tra chuỗi có kết thúc bằng hậu tố `sub` không | `"anh.png".endswith(".png")` | `True` |
 | `s[start:stop:step]` | Cắt lát chuỗi (Slicing) từ `start` tới trước `stop` | `"PYTHON"[0:3]` | `'PYT'` |
 | `s[::-1]` | Mẹo đảo ngược chuỗi cực nhanh | `"HELLO"[::-1]` | `'OLLEH'` |
-| `f"{val:>10}"` | Căn lề phải độ rộng 10 ký tự bằng f-string | `f"{'45,000':>10}"` | `'    45,000'` |
-| `f"{val:<10}"` | Căn lề trái độ rộng 10 ký tự | `f"{'Táo':<10}"` | `'Táo       '` |
-| `f"{val:^10}"` | Căn lề giữa tâm | `f"{'Sale':^10}"` | `'   Sale   '` |
 | `r"..."` | Raw string (giữ nguyên dấu gạch chéo ngược `\`) | `r"C:\new_folder"` | `'C:\\new_folder'` |
+
+### Sơ đồ trực quan chỉ số Index & Cắt lát (Slicing):
+```text
+Chỉ số dương (trái qua phải):   0    1    2    3    4    5
+Ký tự trong chuỗi           :   P    Y    T    H    O    N
+Chỉ số âm (phải qua trái)   :  -6   -5   -4   -3   -2   -1
+
+- Lấy ký tự cuối cùng : s[-1]     -> 'N'
+- Cắt từ đầu đến trước 3: s[:3]    -> 'PYT'
+- Nhảy cóc bước 2     : s[::2]    -> 'PTO'
+- Đảo ngược toàn chuỗi: s[::-1]   -> 'NOHTYP'
+```
+
+### Bảng các cờ định dạng F-String phổ biến nhất (Format Specifiers):
+| Cú pháp F-String | Ý nghĩa định dạng | Ví dụ code | Kết quả hiển thị |
+| :--- | :--- | :--- | :--- |
+| `f"{val:.2f}"` | Làm tròn 2 số sau dấu phẩy thập phân | `f"{3.14159:.2f}"` | `'3.14'` |
+| `f"{val:,}"` | Phân cách hàng nghìn bằng dấu phẩy | `f"{1500000:,}"` | `'1,500,000'` |
+| `f"{val:05d}"` | Đệm số 0 ở đầu cho đủ 5 chữ số | `f"{42:05d}"` | `'00042'` |
+| `f"{val:.1%}"` | Hiển thị dạng phần trăm với 1 số thập phân | `f"{0.856:.1%}"` | `'85.6%'` |
+| `f"{val:>10}"` | Căn lề phải độ rộng 10 ký tự | `f"{'45,000':>10}"` | `'    45,000'` |
+| `f"{val:<10}"` | Căn lề trái độ rộng 10 ký tự | `f"{'Táo':<10}"` | `'Táo       '` |
+| `f"{val:^10}"` | Căn lề giữa tâm độ rộng 10 ký tự | `f"{'Sale':^10}"` | `'   Sale   '` |
+| `f"{val=}"` | In cả tên biến và giá trị (dành cho Debug) | `x = 10; f"{x=}"` | `'x=10'` |
 
 ---
 

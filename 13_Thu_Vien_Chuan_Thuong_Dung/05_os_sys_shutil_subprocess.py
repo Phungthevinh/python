@@ -113,6 +113,27 @@ def phan_subprocess() -> None:
     print(f"  * Đối số lạ được in nguyên văn (không bị chạy): {kq3.stdout.strip()}")
 
 
+def phan_safe_file_operations() -> None:
+    print("\n[PHẦN 4: THAO TÁC TỆP AN TOÀN (SAFE FILE OPERATIONS & ATOMIC WRITE)]")
+    with tempfile.TemporaryDirectory() as tmp:
+        tep_dich = Path(tmp) / "du_lieu_quan_trong.json"
+        tep_dich.write_text('{"phien_ban": 1, "trang_thai": "goc"}', encoding="utf-8")
+        print(f"  * Dữ liệu ban đầu: {tep_dich.read_text(encoding='utf-8')}")
+
+        # Ghi nguyên tử (Atomic Write): Ghi ra file tạm rồi dùng os.replace để tráo đổi tức thì trong 1 thao tác cấp OS
+        tep_tam = Path(tmp) / "du_lieu_quan_trong.tmp"
+        du_lieu_moi = '{"phien_ban": 2, "trang_thai": "cap_nhat_an_toan"}'
+        tep_tam.write_text(du_lieu_moi, encoding="utf-8")
+        os.replace(tep_tam, tep_dich)  # Nguyên tử (Atomic) - không bao giờ để lại file hỏng nếu sập nguồn!
+
+        print(f"  * Dữ liệu sau Atomic Write: {tep_dich.read_text(encoding='utf-8')}")
+
+        # Kiểm tra dung lượng đĩa khả dụng trước khi ghi file lớn
+        dung_luong = shutil.disk_usage(tmp)
+        trong_gb = dung_luong.free / (1024 ** 3)
+        print(f"  * Dung lượng ổ đĩa còn trống: {trong_gb:.1f} GB")
+
+
 def main() -> None:
     print("=" * 70)
     print("🚀 BÀI 05: OS, SYS, SHUTIL, SUBPROCESS")
@@ -120,6 +141,7 @@ def main() -> None:
     phan_os_sys()
     phan_shutil()
     phan_subprocess()
+    phan_safe_file_operations()
     print("\n" + "=" * 70)
     print("✅ HOÀN TẤT BÀI HỌC 05!")
     print("=" * 70)

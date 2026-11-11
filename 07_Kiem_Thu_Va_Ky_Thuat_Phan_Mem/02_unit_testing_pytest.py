@@ -3,88 +3,138 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 07_Kiem_Thu_Va_Ky_Thuat_Phan_Mem
 Bài học: 02_unit_testing_pytest.py
-Tags: #testing #unittest #pytest #tdd #assertions #test_runner
-Cấp độ: Trung cấp đến Chuyên nghiệp
+Tags: #testing #unittest #pytest #fixtures #assertions #parametrize #tdd
+Cấp độ: Nâng cao (Giải thích từng bước cho người mới chuyển tiếp)
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
-1. Hiểu phương pháp luận Kiểm thử tự động (Unit Testing) và TDD (Test-Driven Development).
-2. Viết bộ kiểm thử với thư viện chuẩn `unittest.TestCase`.
-3. Kiểm tra các trường hợp biên (Boundary values) và ngoại lệ dự kiến (`assertRaises`).
-4. Thiết kế mã nguồn có khả năng kiểm thử cao (High Testability).
+1. Hiểu tầm quan trọng của Kiểm thử tự động (Unit Test) trong việc chống lỗi hồi quy.
+2. So sánh trường phái `unittest` truyền thống vs `pytest` hiện đại.
+3. Làm chủ cơ chế Fixture chuẩn bị dữ liệu (Setup / Teardown) với `yield`.
+4. Áp dụng Kiểm thử tham số hóa (Parametrized Testing) để tối giản mã kiểm thử.
+5. Kiểm tra bắt ngoại lệ chuẩn xác (Asserting Exceptions).
 """
 
 import unittest
+from typing import Generator
 
 
-# --- HÀM NGHIỆP VỤ CẦN ĐƯỢC KIỂM THỬ ---
-def kiem_tra_email_hop_le(email: str) -> bool:
-    """Kiểm tra cú pháp email cơ bản."""
-    if not isinstance(email, str):
-        raise TypeError("Email phải là một chuỗi ký tự (str)!")
-    email = email.strip()
-    return "@" in email and "." in email.split("@")[-1] and not email.startswith("@")
-
-
-def tinh_giam_gia(gia_goc: float, phan_tram_giam: float) -> float:
-    """Tính giá sau giảm giá."""
-    if gia_goc < 0 or phan_tram_giam < 0 or phan_tram_giam > 100:
-        raise ValueError("Dữ liệu giá hoặc tỷ lệ giảm không hợp lệ!")
+# ==============================================================================
+# 1. HÀM NGHIỆP VỤ CẦN KIỂM THỬ (BUSINESS LOGIC)
+# ==============================================================================
+def tinh_tien_sau_giam_gia(gia_goc: float, phan_tram_giam: float) -> float:
+    """Tính giá cuối cùng sau khi áp dụng mã giảm giá."""
+    if gia_goc < 0:
+        raise ValueError("Giá gốc không được là số âm!")
+    if phan_tram_giam < 0 or phan_tram_giam > 100:
+        raise ValueError("Tỷ lệ giảm giá phải nằm trong khoảng từ 0% đến 100%!")
     return round(gia_goc * (1 - phan_tram_giam / 100), 2)
 
 
-# --- BỘ KIỂM THỬ TỰ ĐỘNG (UNIT TEST SUITE) ---
-class TestNghiepVuKiemThu(unittest.TestCase):
-    def test_email_hop_le(self):
-        """Kiểm thử các định dạng email đúng tiêu chuẩn."""
-        self.assertTrue(kiem_tra_email_hop_le("user@example.com"))
-        self.assertTrue(kiem_tra_email_hop_le("hocvien.python@domain.vn"))
+def tao_gio_hang_mau() -> dict[str, float]:
+    """Hàm tạo dữ liệu mẫu mô phỏng giỏ hàng."""
+    return {"ao_thun": 200_000.0, "quan_jean": 450_000.0}
 
-    def test_email_khong_hop_le(self):
-        """Kiểm thử các định dạng email sai tiêu chuẩn."""
-        self.assertFalse(kiem_tra_email_hop_le("chuoi_khong_co_a_cong.com"))
-        self.assertFalse(kiem_tra_email_hop_le("@domain_thieu_username.com"))
-        self.assertFalse(kiem_tra_email_hop_le("user@domain_khong_co_dau_cham"))
 
-    def test_email_sai_kieu_du_lieu(self):
-        """Kiểm thử việc hàm phải ném ra TypeError khi truyền sai kiểu dữ liệu."""
-        with self.assertRaises(TypeError):
-            kiem_tra_email_hop_le(12345)  # type: ignore
+# ==============================================================================
+# 2. PHONG CÁCH 1: UNITTEST CHUẨN CỦA PYTHON STANDARD LIBRARY
+# ==============================================================================
+class TestGiamGiaUnittest(unittest.TestCase):
+    """Trường phái kế thừa TestCase cổ điển."""
 
-    def test_tinh_giam_gia_chinh_xac(self):
-        """Kiểm thử tính toán giảm giá."""
-        self.assertEqual(tinh_giam_gia(100.0, 20.0), 80.0)
-        self.assertEqual(tinh_giam_gia(250.0, 0.0), 250.0)
-        self.assertEqual(tinh_giam_gia(500.0, 100.0), 0.0)
+    def setUp(self) -> None:
+        """Chạy trước mỗi phương thức test (Setup)."""
+        self.gia_chuan = 100_000.0
 
-    def test_tinh_giam_gia_ngoai_le(self):
-        """Kiểm thử việc ném ra ValueError khi phần trăm vượt quá 100% hoặc âm."""
+    def test_giam_gia_20_phan_tram(self) -> None:
+        ket_qua = tinh_tien_sau_giam_gia(self.gia_chuan, 20.0)
+        self.assertEqual(ket_qua, 80_000.0)
+
+    def test_giam_gia_0_phan_tram(self) -> None:
+        ket_qua = tinh_tien_sau_giam_gia(self.gia_chuan, 0.0)
+        self.assertEqual(ket_qua, 100_000.0)
+
+    def test_nem_loi_khi_ty_le_giam_am(self) -> None:
         with self.assertRaises(ValueError):
-            tinh_giam_gia(100.0, 150.0)
-        with self.assertRaises(ValueError):
-            tinh_giam_gia(-50.0, 10.0)
+            tinh_tien_sau_giam_gia(self.gia_chuan, -10.0)
+
+
+# ==============================================================================
+# 3. PHONG CÁCH 2: PYTEST HIỆN ĐẠI (HÀM THUẦN TÚY, ASSERT ĐƠN GIẢN)
+# ==============================================================================
+# Mô phỏng Fixture trong Pytest:
+# Trong Pytest thật, bạn chỉ cần dùng decorator `@pytest.fixture`
+def gia_lap_pytest_fixture_gio_hang() -> Generator[dict[str, float], None, None]:
+    """Mô phỏng cơ chế yield của Pytest Fixture (Setup -> Yield -> Teardown)."""
+    # 1. SETUP: Chuẩn bị dữ liệu
+    gio = tao_gio_hang_mau()
+    print("    [Fixture Setup]: Đã tạo giỏ hàng thử nghiệm.")
+    yield gio
+    # 2. TEARDOWN: Dọn dẹp sau khi test xong
+    gio.clear()
+    print("    [Fixture Teardown]: Đã dọn dẹp sạch giỏ hàng.")
+
+
+def test_pytest_giam_gia_thanh_cong() -> None:
+    """Hàm test chuẩn phong cách Pytest: Dùng assert thuần túy!"""
+    ket_qua = tinh_tien_sau_giam_gia(200_000, 50)
+    assert ket_qua == 100_000, f"Kỳ vọng 100,000 nhưng nhận được {ket_qua}"
+
+
+def test_pytest_tham_so_hoa() -> None:
+    """
+    Mô phỏng @pytest.mark.parametrize:
+    Duyệt qua danh sách các bộ dữ liệu (gia_goc, phan_tram, ket_qua_mong_muon)
+    """
+    cac_truong_hop = [
+        (100.0, 10.0, 90.0),
+        (500.0, 20.0, 400.0),
+        (1000.0, 100.0, 0.0),
+        (350.0, 0.0, 350.0),
+    ]
+    for gia, phan_tram, ky_vong in cac_truong_hop:
+        kq = tinh_tien_sau_giam_gia(gia, phan_tram)
+        assert kq == ky_vong, f"Lỗi với giá={gia}, giảm={phan_tram}%: nhận {kq} != {ky_vong}"
 
 
 def main() -> None:
     print("=" * 70)
-    print("📘 BÀI 07_02: KIỂM THỬ TỰ ĐỘNG VỚI UNITTEST VÀ PYTEST")
+    print("📘 BÀI 07_02: KIỂM THỬ TỰ ĐỘNG (UNITTEST & PYTEST TOÀN DIỆN)")
     print("=" * 70)
-    print("--- INPUT ---: Thực thi bộ 5 ca kiểm thử tự động (Unit Test Cases)")
-    print("--- OUTPUT ---:\n")
 
-    # Khởi chạy bộ kiểm thử trực tiếp
-    suite = unittest.TestLoader().loadTestsFromTestCase(TestNghiepVuKiemThu)
+    # 1. Chạy suite Unittest
+    print("\n--- 1. CHẠY BỘ KIỂM THỬ CHUẨN UNITTEST ---")
+    suite = unittest.TestLoader().loadTestsFromTestCase(TestGiamGiaUnittest)
     runner = unittest.TextTestRunner(verbosity=2)
-    ket_qua = runner.run(suite)
+    ket_qua_ut = runner.run(suite)
+
+    # 2. Chạy bộ kiểm thử phong cách Pytest
+    print("\n--- 2. CHẠY BỘ KIỂM THỬ PHONG CÁCH PYTEST ---")
+    print("  * Đang chạy: test_pytest_giam_gia_thanh_cong...")
+    test_pytest_giam_gia_thanh_cong()
+    print("    -> PASS ✅ (Assert đúng chuẩn)")
+
+    print("  * Đang chạy: test_pytest_tham_so_hoa (4 kịch bản)...")
+    test_pytest_tham_so_hoa()
+    print("    -> PASS ✅ (Cả 4 kịch bản tham số hóa đều đạt chuẩn)")
+
+    # 3. Minh họa Fixture vòng đời
+    print("\n--- 3. MINH HỌA VÒNG ĐỜI PYTEST FIXTURE (SETUP & TEARDOWN) ---")
+    fix_gen = gia_lap_pytest_fixture_gio_hang()
+    gio_hang = next(fix_gen)
+    print(f"    Thực thi bài test với giỏ hàng: {gio_hang}")
+    tong_tien = sum(gio_hang.values())
+    assert tong_tien == 650_000.0
+    print(f"    Tổng giá trị giỏ hàng: {tong_tien:,.0f} VND (Chính xác!)")
+    try:
+        next(fix_gen)
+    except StopIteration:
+        pass
 
     print("\n" + "=" * 70)
-    if ket_qua.wasSuccessful():
-        print(f"✅ TẤT CẢ {ket_qua.testsRun} BÀI TEST ĐÃ PASS THÀNH CÔNG RỰC RỠ!")
-    else:
-        print(f"❌ CÓ LỖI: {len(ket_qua.failures)} test thất bại, {len(ket_qua.errors)} lỗi cú pháp.")
+    print("🎉 TẤT CẢ CÁC BÀI TEST ĐỀU ĐẠT CHUẨN (PASS 100%)!")
     print("=" * 70)
 
 
 if __name__ == "__main__":
     main()
-

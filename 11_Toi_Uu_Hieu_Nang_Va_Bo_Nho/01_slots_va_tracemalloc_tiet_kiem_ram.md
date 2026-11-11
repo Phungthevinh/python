@@ -4,94 +4,209 @@
 
 ## 💡 1. Bí Mật Đằng Sau Các Đối Tượng Python: `__dict__`
 
-Mặc định trong Python, mỗi khi bạn tạo ra một đối tượng từ Class:
+Mặc định trong Python, mỗi khi bạn định nghĩa và khởi tạo một đối tượng từ Class:
 ```python
 class NguoiDung:
-    def __init__(self, ten, tuoi):
+    def __init__(self, ten: str, tuoi: int):
         self.ten = ten
         self.tuoi = tuoi
 ```
-Python sẽ **bí mật tạo một Dictionary nội bộ (`__dict__`)** bên trong mỗi đối tượng để bạn có thể tùy tiện thêm bớt thuộc tính bất cứ lúc nào.  
-- Dictionary rất linh hoạt, nhưng nó **cực kỳ tốn RAM**!
-- Nếu bạn tạo 1 đối tượng, không sao cả. Nhưng nếu bạn tạo **1,000,000 đối tượng**, ứng dụng của bạn sẽ ngốn hàng Gigabyte RAM một cách vô ích!
+Python sẽ **ngầm tạo một cuốn từ điển nội bộ (`__dict__`)** bên trong từng đối tượng để lưu trữ các thuộc tính. Nhờ đó, bạn có thể tự do gán thêm bất kỳ thuộc tính mới nào vào bất cứ lúc nào (`user.dia_chi = "Hà Nội"`).
+
+> 🧠 **Ẩn dụ đời thực:**
+> - **Lớp thông thường (`__dict__`)**: Giống như bạn mua cho mỗi nhân viên một **chiếc ba lô du lịch khổng lồ có 50 ngăn kéo**. Nhân viên muốn nhét thêm bao nhiêu đồ đạc tùy ý. Nếu công ty chỉ có 5 nhân viên thì không sao, nhưng nếu công ty có **1,000,000 nhân viên**, bạn sẽ phá sản vì tiền mua 1 triệu chiếc ba lô cồng kềnh ngốn sạch diện tích văn phòng (bộ nhớ RAM)!
+> - **Lớp tối ưu (`__slots__`)**: Giống như **khuôn đồ nghề đúc sẵn cố định đúng 2 vị trí**: chỉ để vừa đúng chiếc thẻ tên và chiếc đồng hồ. Không nhét thêm đồ linh tinh được, nhưng kích thước siêu nhẹ và gọn gàng, tiết kiệm ngay 60% diện tích văn phòng!
 
 ---
 
-## 🚀 2. Phép Màu Tiết Kiệm 60% RAM: `__slots__`
+## 🛠️ 2. Cú Pháp & Bảng So Sánh Chi Phí Bộ Nhớ
 
-Nếu bạn biết chắc rằng đối tượng của mình chỉ có đúng các thuộc tính cố định (`ten`, `tuoi`), hãy khai báo **`__slots__`**:
+### 2.1. Khai báo `__slots__`
+Chỉ cần khai báo một Tuple chứa tên các thuộc tính cố định ở đầu Class:
 ```python
 class NguoiDungToiUu:
     __slots__ = ("ten", "tuoi")  # Cố định thuộc tính, loại bỏ hoàn toàn __dict__!
 
-    def __init__(self, ten, tuoi):
+    def __init__(self, ten: str, tuoi: int):
         self.ten = ten
         self.tuoi = tuoi
 ```
-Chỉ đúng 1 dòng khai báo `__slots__`, đối tượng của bạn sẽ:
-1. **Giảm 50% - 70% dung lượng RAM**!
-2. Tốc độ đọc ghi thuộc tính nhanh hơn 20%!
+> [!TIP]
+> Trong Python hiện đại (3.10+), bạn có thể kết hợp cực kỳ đẹp mắt với `@dataclass`:
+> ```python
+> from dataclasses import dataclass
+> 
+> @dataclass(slots=True)
+> class NguoiDungDataclass:
+>     ten: str
+>     tuoi: int
+> ```
+
+### 2.2. Bảng so sánh Lớp Thường vs Lớp có `__slots__`
+
+| Tiêu chí | Lớp thông thường (`__dict__`) | Lớp tối ưu (`__slots__`) |
+| :--- | :--- | :--- |
+| **Cơ chế lưu trữ** | Dictionary băm linh hoạt | Mảng con trỏ C cố định (C-level Array) |
+| **Tiêu tốn RAM / đối tượng** | ~150 - 200 Bytes | ~48 - 64 Bytes (**Giảm tới ~60% - 70% RAM**) |
+| **Tốc độ truy cập thuộc tính** | Nhanh | **Nhanh hơn 15% - 20%** vì truy cập chỉ số trực tiếp |
+| **Thêm thuộc tính linh hoạt** | Thoải mái gán thuộc tính mới | Bị chặn, chỉ được dùng các trường đã định nghĩa |
+
+### 2.3. Thư viện chuẩn `tracemalloc`
+`tracemalloc` là "chiếc máy ảnh X-quang" tích hợp sẵn trong Python giúp đo lường bộ nhớ RAM:
+- `tracemalloc.start()`: Bắt đầu theo dõi cấp phát bộ nhớ.
+- `tracemalloc.get_traced_memory()`: Trả về `(current, peak)` - bộ nhớ hiện tại và bộ nhớ đỉnh điểm (tính bằng byte).
+- `tracemalloc.take_snapshot()`: Chụp một bức ảnh chi tiết từng dòng code đang ngốn bao nhiêu RAM.
+- `tracemalloc.stop()`: Dừng theo dõi và giải phóng tài nguyên.
 
 ---
 
-## 📸 3. Thư Viện Chụp Ảnh Bộ Nhớ: `tracemalloc`
+## 💻 3. Ví Dụ Chạy Thử Hoàn Chỉnh
 
-Python có sẵn thư viện **`tracemalloc`** giúp bạn:
-- Bật máy ảnh chụp lại dung lượng RAM đang dùng (`tracemalloc.start()`).
-- Đo chính xác xem dòng code nào đang ngốn bao nhiêu Megabyte RAM.
-- Phát hiện rò rỉ bộ nhớ (Memory Leak) một cách dễ dàng.
-
----
-
-## 📥📤 4. Ví Dụ Chạy Thử Hoàn Chỉnh
+Mã nguồn triển khai hoàn chỉnh trong file [01_slots_va_tracemalloc_tiet_kiem_ram.py](01_slots_va_tracemalloc_tiet_kiem_ram.py):
 
 ```python
-# File: 01_slots_va_tracemalloc_tiet_kiem_ram.py
 import tracemalloc
 
-class Thuong:
-    def __init__(self, x, y):
+class DiemToaDoThuong:
+    def __init__(self, x: float, y: float, z: float) -> None:
         self.x = x
         self.y = y
+        self.z = z
 
-class ToiUu:
-    __slots__ = ("x", "y")
-    def __init__(self, x, y):
+class DiemToaDoToiUu:
+    __slots__ = ("x", "y", "z")
+
+    def __init__(self, x: float, y: float, z: float) -> None:
         self.x = x
         self.y = y
+        self.z = z
 
-# --- INPUT ---
-so_luong = 50_000
-print(f"--- INPUT ---: Khởi tạo {so_luong:,} đối tượng")
+def so_sanh_bo_nho(so_luong: int = 100_000):
+    # Đo lớp thường
+    tracemalloc.start()
+    ds_thuong = [DiemToaDoThuong(1.0, 2.0, 3.0) for _ in range(so_luong)]
+    ram_thuong, _ = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    del ds_thuong
 
-# --- OUTPUT ---
-print("\n--- OUTPUT ---:")
+    # Đo lớp có __slots__
+    tracemalloc.start()
+    ds_toiuu = [DiemToaDoToiUu(1.0, 2.0, 3.0) for _ in range(so_luong)]
+    ram_toiuu, _ = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    del ds_toiuu
 
-# Đo lớp thường
-tracemalloc.start()
-ds_thuong = [Thuong(1, 2) for _ in range(so_luong)]
-ram_thuong, _ = tracemalloc.get_traced_memory()
-tracemalloc.stop()
-
-# Đo lớp tối ưu
-tracemalloc.start()
-ds_toiuu = [ToiUu(1, 2) for _ in range(so_luong)]
-ram_toiuu, _ = tracemalloc.get_traced_memory()
-tracemalloc.stop()
-
-print(f"  * Lớp thông thường tiêu tốn : {ram_thuong / 1024:.1f} KB RAM")
-print(f"  * Lớp có __slots__ tiêu tốn  : {ram_toiuu / 1024:.1f} KB RAM")
-tiet_kiem = (1 - ram_toiuu / ram_thuong) * 100
-print(f"  🚀 Tiết kiệm được: {tiet_kiem:.1f}% RAM!")
+    return ram_thuong, ram_toiuu
 ```
 
-### Kết quả trên màn hình:
+### Chạy file thực thi:
+```bash
+python 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/01_slots_va_tracemalloc_tiet_kiem_ram.py
+```
+
+### Kết quả hiển thị thực tế:
 ```text
---- INPUT ---: Khởi tạo 50,000 đối tượng
+======================================================================
+📘 BÀI 11_01: TỐI ƯU HÓA BỘ NHỚ RAM VỚI __SLOTS__ VÀ TRACEMALLOC
+======================================================================
 
+--- 1. ĐO ĐẠC BỘ NHỚ VỚI TRACEMALLOC VÀ __SLOTS__ ---
+--- INPUT ---: Khởi tạo 100,000 đối tượng DiemToaDo
 --- OUTPUT ---:
-  * Lớp thông thường tiêu tốn : 7234.5 KB RAM
-  * Lớp có __slots__ tiêu tốn  : 2850.2 KB RAM
-  🚀 Tiết kiệm được: 60.6% RAM!
+  * Bộ nhớ DiemToaDoThuong: 15.26 MB
+  * Bộ nhớ DiemToaDoToiUu : 5.72 MB
+  🚀 Tiết kiệm được: 62.5% RAM nhờ __slots__!
+
+======================================================================
+✅ Hoàn tất bài học!
+======================================================================
 ```
 
+---
+
+## ⚠️ 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
+
+### ⚠️ Bẫy 1: Cố tình gán thuộc tính mới không có trong `__slots__`
+```python
+p = DiemToaDoToiUu(1.0, 2.0, 3.0)
+p.mau_sac = "do"  
+# ❌ LẬP TỨC VĂNG LỖI: AttributeError: 'DiemToaDoToiUu' object has no attribute 'mau_sac'
+```
+*Lưu ý:* Nếu bắt buộc muốn đối tượng vừa tiết kiệm RAM cho các trường chính, vừa có thể gán linh hoạt một vài thuộc tính động, bạn phải khai báo thêm `"__dict__"` vào tuple `__slots__ = ("x", "y", "z", "__dict__")`.
+
+### ⚠️ Bẫy 2: Bẫy Kế thừa (Inheritance) làm mất tác dụng của `__slots__`
+Nếu lớp cha có `__slots__`, nhưng lớp con kế thừa lại **không khai báo `__slots__`**, Python sẽ **tự động cấp phát lại `__dict__` cho lớp con**!
+```python
+class Cha:
+    __slots__ = ("x",)
+
+class Con(Cha):
+    pass  # ❌ Nguy hiểm: Con vẫn sinh ra __dict__, làm mất sạch lợi ích tiết kiệm RAM của Cha!
+
+class ConToiUu(Cha):
+    __slots__ = ("y",)  # ✅ ĐÚNG: Lớp con khai báo thêm trường của riêng nó
+```
+
+### ⚠️ Bẫy 3: Quên gọi `tracemalloc.stop()`
+Nếu bật `tracemalloc.start()` rồi quên gọi `stop()`, Python sẽ liên tục ghi nhật ký toàn bộ các dòng code cấp phát RAM trong suốt vòng đời của chương trình, gây chậm hiệu năng ứng dụng.
+
+---
+
+## 📝 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+
+### 📌 Bài tập 1: Kết hợp `@dataclass(slots=True)` để quản lý 500,000 giao dịch ngân hàng
+Hãy tạo một lớp `GiaoDich` bằng `@dataclass(slots=True)` gồm: `ma_gd: str`, `so_tien: float`, `thoi_gian: str`. Tạo 500,000 giao dịch và đo đạc bộ nhớ bằng `tracemalloc`.
+
+<details>
+<summary>👉 Bấm vào đây để xem lời giải chi tiết</summary>
+
+```python
+from dataclasses import dataclass
+import tracemalloc
+
+@dataclass(slots=True)
+class GiaoDich:
+    ma_gd: str
+    so_tien: float
+    thoi_gian: str
+
+# Chạy thử đo bộ nhớ:
+tracemalloc.start()
+danh_sach_gd = [
+    GiaoDich(f"TXN_{i}", 150_000.0, "2026-11-10 10:00:00") 
+    for i in range(500_000)
+]
+ram_dung, _ = tracemalloc.get_traced_memory()
+tracemalloc.stop()
+
+print(f"500k giao dịch Dataclass slots=True chỉ tốn: {ram_dung / (1024*1024):.2f} MB RAM")
+```
+</details>
+
+---
+
+### 📌 Bài tập 2: Dùng `take_snapshot()` để chỉ điểm Top 3 dòng code ngốn nhiều RAM nhất
+Hãy viết hàm chụp snapshot của `tracemalloc` và in ra 3 dòng code cấp phát nhiều bộ nhớ nhất theo file và số dòng (`lineno`).
+
+<details>
+<summary>👉 Bấm vào đây để xem lời giải chi tiết</summary>
+
+```python
+import tracemalloc
+
+tracemalloc.start()
+
+# Đoạn code mô phỏng cấp phát bộ nhớ
+danh_sach_lon = [f"du_lieu_{i}" for i in range(200_000)]
+tu_dien_lon = {i: i * 2 for i in range(100_000)}
+
+snapshot = tracemalloc.take_snapshot()
+top_stats = snapshot.statistics("lineno")
+
+print("Top 3 dòng code chiếm RAM nhiều nhất:")
+for stat in top_stats[:3]:
+    print(f"  * {stat}")
+
+tracemalloc.stop()
+```
+</details>

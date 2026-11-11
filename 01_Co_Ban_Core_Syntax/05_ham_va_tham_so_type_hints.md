@@ -397,3 +397,72 @@ if __name__ == "__main__":
     print("✅ Hoàn tất bài học!")
     print("=" * 70)
 ```
+
+---
+
+## 📝 7. Bài Tập Thực Hành Tự Luyện
+
+### 📝 Bài tập 1: Hàm tính hóa đơn với Positional-Only và Keyword-Only
+Viết hàm `tinh_hoa_don(gia_goc: float, so_luong: int, /, *, chiet_khau_phan_tram: float = 0.0, thue_vat: float = 0.08) -> float`:
+1. `gia_goc` và `so_luong` là tham số **Positional-Only** (bắt buộc truyền theo vị trí trước `/`).
+2. `chiet_khau_phan_tram` và `thue_vat` là tham số **Keyword-Only** (bắt buộc đặt tên sau `*`).
+3. Công thức: `thanh_tien = (gia_goc * so_luong) * (1 - chiet_khau_phan_tram / 100) * (1 + thue_vat)`.
+4. Làm tròn kết quả 2 chữ số thập phân.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 1</summary>
+
+```python
+def tinh_hoa_don(
+    gia_goc: float,
+    so_luong: int,
+    /,
+    *,
+    chiet_khau_phan_tram: float = 0.0,
+    thue_vat: float = 0.08
+) -> float:
+    tien_hang = gia_goc * so_luong
+    sau_chiet_khau = tien_hang * (1 - chiet_khau_phan_tram / 100)
+    tong_cong = sau_chiet_khau * (1 + thue_vat)
+    return round(tong_cong, 2)
+
+# Gọi hàm chuẩn:
+# 2 tham số đầu truyền theo vị trí, các tham số sau bắt buộc ghi rõ tên
+kq = tinh_hoa_don(100_000, 2, chiet_khau_phan_tram=10, thue_vat=0.08)
+print("Tổng hóa đơn thanh toán:", kq) # Output: 194400.0
+```
+</details>
+
+---
+
+### 📝 Bài tập 2: Khắc phục triệt để bẫy Mutable Default Argument
+Cho hàm bị lỗi sau:
+```python
+def them_ghi_chu(noi_dung: str, danh_sach_ghi_chu: list[str] = []) -> list[str]:
+    danh_sach_ghi_chu.append(noi_dung)
+    return danh_sach_ghi_chu
+```
+Hãy viết lại hàm này với quy chuẩn chuyên nghiệp (dùng `None` làm giá trị mặc định) để các lần gọi hàm không bị dính chùm dữ liệu của nhau.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 2</summary>
+
+```python
+def them_ghi_chu(
+    noi_dung: str,
+    danh_sach_ghi_chu: list[str] | None = None
+) -> list[str]:
+    if danh_sach_ghi_chu is None:
+        danh_sach_ghi_chu = []  # Tạo list mới độc lập cho mỗi lần gọi
+    danh_sach_ghi_chu.append(noi_dung)
+    return danh_sach_ghi_chu
+
+# Thử nghiệm 2 lần gọi riêng biệt:
+lan_1 = them_ghi_chu("Học Python")
+lan_2 = them_ghi_chu("Làm bài tập")
+
+print("Lần 1:", lan_1)  # ['Học Python']
+print("Lần 2:", lan_2)  # ['Làm bài tập'] (Đã độc lập hoàn toàn!)
+```
+</details>
+

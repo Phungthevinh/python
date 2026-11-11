@@ -10,9 +10,9 @@
 ## 1. Khái Niệm Là Gì & Tại Sao Lập Trình Viên Chuyên Nghiệp Cần `heapq` & `bisect`?
 
 Trong mọi kỳ phỏng vấn lập trình viên (LeetCode) và hệ thống backend lớn:
-1. **Tìm Top K phần tử lớn nhất/nhỏ nhất**: Nếu bạn có 1 triệu sản phẩm và muốn tìm Top 10 sản phẩm bán chạy nhất, việc sắp xếp toàn bộ danh sách `sorted()` sẽ tốn $O(n \log n)$ và tốn rất nhiều RAM. Trong khi đó, `heapq.nlargest(10, ds)` chỉ tốn $O(n \log k)$ - chạy nhanh gấp hàng chục lần!
-2. **Cây đống Min-Heap (`heapq`)**: Đảm bảo phần tử nhỏ nhất luôn nằm ở vị trí đỉnh `h[0]`. Mỗi lần thêm (`heappush`) hoặc lấy ra (`heappop`), cây đống tự động cân bằng lại chỉ mất thời gian $O(\log n)$.
-3. **Tìm kiếm nhị phân (`bisect`)**: Thay vì duyệt từ đầu đến cuối $O(n)$, thuật toán chia đôi tìm kiếm (Binary Search) giúp tìm vị trí chèn trong mảng $1,000,000$ phần tử chỉ sau tối đa **20 lần so sánh** ($O(\log n)$)!
+1. **Tìm Top K phần tử lớn nhất/nhỏ nhất**: Nếu bạn có 1 triệu sản phẩm và muốn tìm Top 10 sản phẩm bán chạy nhất, việc sắp xếp toàn bộ danh sách `sorted()` sẽ tốn O(n log n) và tốn rất nhiều RAM. Trong khi đó, `heapq.nlargest(10, ds)` chỉ tốn O(n log k) - chạy nhanh gấp hàng chục lần!
+2. **Cây đống Min-Heap (`heapq`)**: Đảm bảo phần tử nhỏ nhất luôn nằm ở vị trí đỉnh `h[0]`. Mỗi lần thêm (`heappush`) hoặc lấy ra (`heappop`), cây đống tự động cân bằng lại chỉ mất thời gian O(log n).
+3. **Tìm kiếm nhị phân (`bisect`)**: Thay vì duyệt từ đầu đến cuối O(n), thuật toán chia đôi tìm kiếm (Binary Search) giúp tìm vị trí chèn trong mảng 1,000,000 phần tử chỉ sau tối đa **20 lần so sánh** (O(log n))!
 
 ---
 
@@ -25,7 +25,7 @@ Rất nhiều người mới học gặp lỗi `TypeError` khi dùng `heapq` ho�
 | :--- | :--- | :--- | :--- |
 | **`heapq`** | `heapify`, `heappush`, `heappop` | `list` (Python standard list) | ⚠️ **Không thể** dùng `tuple`, `set`, `dict`, hay `collections.deque` vì `heapq` thao tác hoán đổi vị trí trực tiếp trên mảng động (in-place list mutation). |
 | **`heapq`** | `nlargest`, `nsmallest`, `merge` | Mọi `Iterable` (list, tuple, generator, set...) | Các hàm này chỉ đọc dữ liệu và xây dựng kết quả trả về. |
-| **`bisect`** | `bisect_left`, `bisect_right` | `Sequence` có chỉ mục: `list`, `tuple` | ⚠️ Không dùng được cho `set`, `dict` hay linked list vì cần truy cập ngẫu nhiên $O(1)$ qua index `arr[mid]`. |
+| **`bisect`** | `bisect_left`, `bisect_right` | `Sequence` có chỉ mục: `list`, `tuple` | ⚠️ Không dùng được cho `set`, `dict` hay linked list vì cần truy cập ngẫu nhiên O(1) qua index `arr[mid]`. |
 | **`bisect`** | `insort_left`, `insort_right` | `list` có thể thay đổi (mutable sequence) | Vì hàm cần gọi phương thức `.insert()` bên dưới. |
 
 ### 2.2. Quy định về Phần tử bên trong (Element Types & Comparability)
@@ -54,20 +54,20 @@ Cả `heapq` và `bisect` đều hoạt động dựa trên **phép so sánh "nh
 ### Bảng các hàm trong module `heapq`:
 | Hàm / Cú pháp | Kiểu tham số | Độ phức tạp | Ý nghĩa hành động |
 | :--- | :--- | :--- | :--- |
-| `heapq.heapify(ds)` | `ds: list` | $O(n)$ cực nhanh | Biến đổi một danh sách `list` thường thành Min-Heap tại chỗ |
-| `heapq.heappush(h, x)` | `h: list, x: Any (so sánh được)` | $O(\log n)$ | Đẩy phần tử `x` vào đống và tự động nổi về đúng vị trí |
-| `heapq.heappop(h)` | `h: list` | $O(\log n)$ | Rút và trả về phần tử nhỏ nhất ở đỉnh đống |
-| `heapq.heappushpop(h, x)` | `h: list, x: Any` | $O(\log n)$ | Đẩy `x` vào rồi rút phần tử nhỏ nhất ra (nhanh hơn gọi lẻ 2 hàm) |
-| `heapq.nlargest(k, ds, key=...)` | `k: int, ds: Iterable, key: Callable` | $O(n \log k)$ | Trả về danh sách $k$ phần tử lớn nhất |
-| `heapq.nsmallest(k, ds, key=...)` | `k: int, ds: Iterable, key: Callable` | $O(n \log k)$ | Trả về danh sách $k$ phần tử nhỏ nhất |
+| `heapq.heapify(ds)` | `ds: list` | O(n) cực nhanh | Biến đổi một danh sách `list` thường thành Min-Heap tại chỗ |
+| `heapq.heappush(h, x)` | `h: list, x: Any (so sánh được)` | O(log n) | Đẩy phần tử `x` vào đống và tự động nổi về đúng vị trí |
+| `heapq.heappop(h)` | `h: list` | O(log n) | Rút và trả về phần tử nhỏ nhất ở đỉnh đống |
+| `heapq.heappushpop(h, x)` | `h: list, x: Any` | O(log n) | Đẩy `x` vào rồi rút phần tử nhỏ nhất ra (nhanh hơn gọi lẻ 2 hàm) |
+| `heapq.nlargest(k, ds, key=...)` | `k: int, ds: Iterable, key: Callable` | O(n log k) | Trả về danh sách k phần tử lớn nhất |
+| `heapq.nsmallest(k, ds, key=...)` | `k: int, ds: Iterable, key: Callable` | O(n log k) | Trả về danh sách k phần tử nhỏ nhất |
 
 ### Bảng các hàm trong module `bisect`:
 *(⚠️ Điều kiện tiên quyết: Mảng bắt buộc phải được sắp xếp tăng dần từ trước!)*
 | Hàm / Cú pháp | Kiểu tham số | Độ phức tạp | Ý nghĩa hành động |
 | :--- | :--- | :--- | :--- |
-| `bisect.bisect_left(ds, x, key=...)` | `ds: Sequence, x: Any, key: Optional` | $O(\log n)$ | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng trước phần tử trùng) |
-| `bisect.bisect_right(ds, x, key=...)` | `ds: Sequence, x: Any, key: Optional` | $O(\log n)$ | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng sau phần tử trùng) |
-| `bisect.insort_left(ds, x, key=...)` | `ds: list, x: Any, key: Optional` | $O(n)$ chèn mảng | Tìm vị trí nhị phân và chèn `x` vào `ds`, giữ mảng luôn sắp xếp |
+| `bisect.bisect_left(ds, x, key=...)` | `ds: Sequence, x: Any, key: Optional` | O(log n) | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng trước phần tử trùng) |
+| `bisect.bisect_right(ds, x, key=...)` | `ds: Sequence, x: Any, key: Optional` | O(log n) | Tìm vị trí index chèn `x` (nếu có phần tử trùng, đứng sau phần tử trùng) |
+| `bisect.insort_left(ds, x, key=...)` | `ds: list, x: Any, key: Optional` | O(n) chèn mảng | Tìm vị trí nhị phân và chèn `x` vào `ds`, giữ mảng luôn sắp xếp |
 *(Lưu ý: Tham số `key` trong `bisect` được hỗ trợ chính thức từ Python 3.10+).*
 
 ---

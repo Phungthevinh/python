@@ -33,6 +33,7 @@ class ISanPhamRepository(Protocol):
     def them(self, sp: SanPhamEntity) -> SanPhamEntity: ...
     def tim_theo_id(self, sp_id: int) -> SanPhamEntity | None: ...
     def cap_nhat_gia(self, sp_id: int, gia_moi: float) -> bool: ...
+    def xoa(self, sp_id: int) -> bool: ...
     def lay_tat_ca(self) -> list[SanPhamEntity]: ...
 
 
@@ -81,6 +82,13 @@ class SQLiteSanPhamRepository:
             conn.commit()
             return cursor.rowcount > 0
 
+    def xoa(self, sp_id: int) -> bool:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM san_pham WHERE id = ?", (sp_id,))
+            conn.commit()
+            return cursor.rowcount > 0
+
     def lay_tat_ca(self) -> list[SanPhamEntity]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
@@ -126,6 +134,14 @@ def main() -> None:
     print("--- OUTPUT ---:")
     for sp in danh_sach:
         print(f"  -> [{sp.id}] {sp.ten:<28} | Giá: {sp.gia:>12,.0f} VND | Tồn: {sp.so_luong}")
+
+    # 4. DELETE
+    print("\n--- 4. XÓA BẢN GHI (DELETE) ---")
+    print(f"--- INPUT ---: Xóa sản phẩm #{sp_b.id} khỏi cơ sở dữ liệu")
+    da_xoa = repo.xoa(sp_b.id)  # type: ignore
+    print("--- OUTPUT ---:")
+    print(f"  * Xóa thành công: {da_xoa}")
+    print(f"  * Số lượng sản phẩm còn lại: {len(repo.lay_tat_ca())}")
 
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")

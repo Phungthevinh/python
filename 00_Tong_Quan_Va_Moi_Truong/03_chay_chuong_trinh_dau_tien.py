@@ -3,15 +3,16 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 00_Tong_Quan_Va_Moi_Truong
 Bài học: 03_chay_chuong_trinh_dau_tien.py
-Tags: #hello_world #sys_info #environment #input_output #standard_io
+Tags: #hello_world #sys_info #environment #input_output #standard_io #sep_end
 Cấp độ: Cơ bản
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
 1. Hiểu cách một file mã nguồn Python được biên dịch sang bytecode và thực thi.
 2. Nắm vững luồng xuất nhập dữ liệu cơ bản (Standard Input / Standard Output).
-3. Đọc hiểu thông tin môi trường hệ thống (Python Version, OS, Path).
-4. Chuẩn hóa phong cách viết code có hàm main và cấu trúc if __name__ == '__main__'.
+3. Làm chủ các tham số hữu ích của print: sep (phân cách) và end (kết thúc dòng).
+4. Đọc hiểu thông tin môi trường hệ thống (Python Version, OS, Path).
+5. Chuẩn hóa phong cách viết code có hàm main và cấu trúc if __name__ == '__main__'.
 """
 
 import sys
@@ -43,14 +44,35 @@ def xu_ly_chao_mung(ho_ten: str, nam_sinh: int) -> str:
     
     === BÀI TOÁN MINH HỌA ===
     INPUT:
-        - ho_ten: "Nguyễn Văn A" (str)
-        - nam_sinh: 2002 (int)
+        - ho_ten: "Lê Bảo Ngọc" (str)
+        - nam_sinh: 2003 (int)
     OUTPUT:
-        - "Chào mừng Nguyễn Văn A (24 tuổi) đến với thế giới Python 3.15!" (str)
+        - "Chào mừng Lê Bảo Ngọc (23 tuổi) đến với thế giới Python 3.15!" (str)
     """
     nam_hien_tai = datetime.datetime.now().year
     tuoi = nam_hien_tai - nam_sinh
     return f"Chào mừng {ho_ten} ({tuoi} tuổi) đến với thế giới Python {sys.version_info.major}.{sys.version_info.minor}!"
+
+
+def demo_tuy_bien_print() -> None:
+    """
+    Minh họa các tham số nâng cao của hàm print(): sep và end.
+    """
+    print("\n[PHẦN 3: TÙY BIẾN HÀM PRINT VỚI SEP VÀ END]")
+    
+    print("--- INPUT ---")
+    print("In các thành phần ngày tháng với sep='-' và tiến trình tải với end=''")
+    
+    print("--- OUTPUT ---")
+    # Sử dụng sep để phân tách các đối số
+    print("  * Ngày tháng năm (sep='-') : ", end="")
+    print("2026", "11", "11", sep="-")
+
+    # Sử dụng end để không xuống dòng
+    print("  * Mô phỏng tải dữ liệu (end=''): ", end="")
+    print("[10%]", end="...")
+    print("[50%]", end="...")
+    print("[100%] -> Hoàn tất!")
 
 
 def main():
@@ -67,7 +89,7 @@ def main():
     # 2. Minh họa Input / Output chuẩn
     print("\n[PHẦN 2: MINH HỌA INPUT VÀ OUTPUT TRONG PYTHON]")
     
-    # Kịch bản 1: Dữ liệu mẫu (Static simulation)
+    # Kịch bản dữ liệu mẫu (Static simulation)
     test_name = "Lê Bảo Ngọc"
     test_birth_year = 2003
 
@@ -80,8 +102,11 @@ def main():
     print("\n--- OUTPUT (KẾT QUẢ XUẤT RA) ---")
     print(f"  * Kết quả xử lý: {ket_qua}")
 
-    # 3. Kịch bản minh họa tương tác tùy chọn
-    print("\n[PHẦN 3: ĐỐI CHIẾU PHIÊN BẢN PYTHON 3.15]")
+    # 3. Tùy biến hàm print
+    demo_tuy_bien_print()
+
+    # 4. Kịch bản minh họa tương tác tùy chọn
+    print("\n[PHẦN 4: ĐỐI CHIẾU PHIÊN BẢN PYTHON 3.15]")
     major, minor, micro = sys.version_info.major, sys.version_info.minor, sys.version_info.micro
     print(f"  * Phiên bản bạn đang chạy: {major}.{minor}.{micro}")
     if (major, minor) >= (3, 15):
@@ -96,4 +121,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

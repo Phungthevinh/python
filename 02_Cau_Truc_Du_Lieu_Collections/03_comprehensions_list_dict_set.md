@@ -147,14 +147,14 @@ print("Kết quả:", dem_nguyen_am)
 ---
 
 ### 📝 Bài tập 3: Chuyển vị ma trận (Transpose Matrix) bằng Comprehension
-Cho một ma trận $2 \times 3$:
+Cho một ma trận 2 x 3:
 ```python
 ma_tran = [
     [1, 2, 3],
     [4, 5, 6]
 ]
 ```
-Hãy dùng Nested List Comprehension để chuyển vị ma trận thành kích thước $3 \times 2$:
+Hãy dùng Nested List Comprehension để chuyển vị ma trận thành kích thước 3 x 2:
 ```python
 [
     [1, 4],

@@ -95,6 +95,15 @@ def main() -> None:
     for cls in DonHang.__mro__:
         print(f"     -> {cls.__name__}")
 
+    # 3. Phân biệt isinstance() vs type() và issubclass()
+    print("\n--- 3. KIỂM TRA QUAN HỆ KIỂU: isinstance() VS type() VS issubclass() ---")
+    print("--- INPUT ---: Kiểm tra visa (ThanhToanTheTinDung) với ThanhToan (ABC cha)")
+    print("--- OUTPUT ---:")
+    print(f"  * type(phuong_thuc_1) is ThanhToan         : {type(phuong_thuc_1) is ThanhToan} (Bỏ qua kế thừa!)")
+    print(f"  * isinstance(phuong_thuc_1, ThanhToan)     : {isinstance(phuong_thuc_1, ThanhToan)} (Chuẩn mực đa hình!)")
+    print(f"  * issubclass(ThanhToanTheTinDung, ThanhToan): {issubclass(ThanhToanTheTinDung, ThanhToan)}")
+    print(f"  * issubclass(DonHang, Loggable)            : {issubclass(DonHang, Loggable)}")
+
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")
     print("=" * 70)

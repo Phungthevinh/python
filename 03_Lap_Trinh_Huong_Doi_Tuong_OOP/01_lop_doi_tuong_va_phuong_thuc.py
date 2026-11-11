@@ -110,8 +110,27 @@ def main() -> None:
     print(f"Kiểm tra định dạng STK '{stk_test1}' hợp lệ: {TaiKhoanNganHang.la_so_tai_khoan_hop_le(stk_test1)}")
     print(f"Kiểm tra định dạng STK '{stk_test2}' hợp lệ: {TaiKhoanNganHang.la_so_tai_khoan_hop_le(stk_test2)}")
 
+    # 4. Thao tác Tính đóng gói (Encapsulation, Property và Name Mangling)
+    print("\n--- 4. TÍNH ĐÓNG GÓI, PROPERTY VÀ NAME MANGLING ---")
+    print("--- INPUT ---: Gán số dư hợp lệ qua setter: tk1.so_du = 3_000_000")
+    tk1.so_du = 3_000_000
+    print(f"--- OUTPUT ---: Số dư mới qua property: {tk1.so_du:,.0f} VND")
+
+    print("\n--- INPUT ---: Cố tình gán số dư âm: tk1.so_du = -500_000")
+    try:
+        tk1.so_du = -500_000
+    except ValueError as e:
+        print(f"--- OUTPUT ---: [Chặn thành công]: {e}")
+
+    print("\n--- INPUT ---: Truy cập trực tiếp biến private tk1.__so_du")
+    try:
+        _ = tk1.__so_du  # type: ignore[attr-defined]
+    except AttributeError as e:
+        print(f"--- OUTPUT ---: [Bị chặn bởi Name Mangling]: {e}")
+        print(f"  Thực chất Python đã đổi tên thành: '_TaiKhoanNganHang__so_du' (Giá trị: {getattr(tk1, '_TaiKhoanNganHang__so_du'):,.0f} VND)")
+
     print("\n" + "=" * 75)
-    print("✅ BÀI HỌC HOÀN THÀNH: Bạn đã nắm vững 100% bản chất của __init__ và self!")
+    print("✅ BÀI HỌC HOÀN THÀNH: Bạn đã nắm vững 100% bản chất của __init__, self và Encapsulation!")
     print("=" * 75)
 
 

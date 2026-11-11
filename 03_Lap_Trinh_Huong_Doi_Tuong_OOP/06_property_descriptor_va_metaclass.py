@@ -35,6 +35,11 @@ class TaiKhoanNganHang:
             raise ValueError(f"Số dư không thể là số âm! Bạn đã truyền: {gia_tri_moi}")
         self._so_du = float(gia_tri_moi)
 
+    @so_du.deleter
+    def so_du(self):
+        """Deleter: Chặn hành vi xóa thuộc tính nhạy cảm hoặc dọn dẹp tài nguyên"""
+        raise AttributeError("Bảo mật: Không được phép xóa thuộc tính số dư tài khoản!")
+
     @property
     def thong_tin(self) -> str:
         """Thuộc tính tính toán (Computed property)"""
@@ -137,6 +142,10 @@ def main():
         tk.so_du = -200000
     except ValueError as e:
         print("Bắt lỗi khi gán số dư âm:", e)
+    try:
+        del tk.so_du
+    except AttributeError as e:
+        print("Bắt lỗi khi cố tình xóa số dư (Deleter):", e)
 
     # 2. Thử nghiệm @classmethod & @staticmethod
     print("\n[PHẦN 2: @classmethod & @staticmethod]")

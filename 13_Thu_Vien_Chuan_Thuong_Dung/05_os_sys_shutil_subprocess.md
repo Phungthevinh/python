@@ -69,6 +69,32 @@ duong_dan_git = shutil.which("git")
 print("Đường dẫn Git:", duong_dan_git)
 ```
 
+### 3.3. Thao tác tệp tin an toàn tuyệt đối (Safe File Operations: Atomic Write & `os.replace`)
+Khi ứng dụng ghi dữ liệu quan trọng (cấu hình, database, tiến trình công việc), việc dùng `open(file, "w")` trực tiếp tiềm ẩn rủi ro: nếu mất điện hoặc chương trình bị crash ngay lúc đang ghi, tệp cũ bị xóa trắng nhưng tệp mới chưa kịp ghi xong -> **dữ liệu bị hỏng hoàn toàn (0 byte)!**
+
+**Giải pháp Ghi nguyên tử (Atomic Write):**
+1. Ghi dữ liệu ra một tệp tạm thời `.tmp` trong cùng thư mục.
+2. Dùng `os.replace(tep_tam, tep_that)`: Ở cấp hệ điều hành (POSIX & Windows), đây là một thao tác tráo đổi nguyên tử (Atomic). File cũ chỉ bị thay thế khi file mới đã ghi thành công 100%!
+
+```python
+import os
+import shutil
+from pathlib import Path
+
+def ghi_tep_an_toan(duong_dan: Path, noi_dung: str) -> None:
+    # 1. Kiểm tra dung lượng đĩa trước khi ghi
+    dung_luong = shutil.disk_usage(duong_dan.parent)
+    if dung_luong.free < len(noi_dung.encode("utf-8")) + 1024 * 1024:
+        raise OSError("Ổ đĩa không đủ dung lượng trống!")
+
+    # 2. Ghi ra tệp tạm cùng thư mục
+    tep_tam = duong_dan.with_suffix(".tmp")
+    tep_tam.write_text(noi_dung, encoding="utf-8")
+
+    # 3. Tráo đổi nguyên tử (Atomic Replace)
+    os.replace(tep_tam, duong_dan)
+```
+
 ---
 
 ## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
@@ -86,6 +112,9 @@ subprocess.run(["cat", ten_file]) # Python xử lý ten_file như 1 đối số 
 ### ⚠️ Bẫy 2: Dùng `os.environ["KEY"]` bị văng lỗi KeyError
 Nếu biến môi trường chưa được cài đặt trong máy, `os.environ["KEY"]` sẽ ném ra `KeyError`.
 - **Cách viết an toàn**: Luôn dùng `os.environ.get("KEY", "gia_tri_mac_dinh")`.
+
+### ⚠️ Bẫy 3: Ghi đè file trực tiếp làm rỗng tệp khi mất điện
+Dùng `with open("data.json", "w")` sẽ lập tức xóa sạch nội dung cũ ngay khi mở file. Nếu đúng tích tắc đó hệ thống bị mất điện, file trở thành 0 bytes và không thể cứu vãn. Luôn sử dụng kỹ thuật Atomic Write với `os.replace()`.
 
 ---
 

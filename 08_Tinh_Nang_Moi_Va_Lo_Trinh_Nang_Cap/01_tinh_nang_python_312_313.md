@@ -2,77 +2,104 @@
 
 ---
 
-## 💡 1. F-Strings Không Còn Bị Giới Hạn (PEP 701)
+## 🎯 Góc Nhìn Người Học: Cuộc Lột Xác Kỷ Nguyên Mới Của Python
 
-Trước phiên bản Python 3.12, việc viết F-String (chuỗi định dạng `f"..."`) rất hay làm người mới ức chế vì quy tắc dấu nháy kép / nháy đơn:
-- Nếu bạn mở chuỗi bằng nháy kép `f"..."`, thì bên trong dấu ngoặc nhọn `{...}` bạn **tuyệt đối không được dùng nháy kép nữa**, nếu không sẽ bị báo lỗi cú pháp `SyntaxError`!
-- Bạn không được dùng dấu gạch chéo ngược `\` hoặc viết chú thích bên trong `{...}`.
+Nếu các phiên bản Python trước 3.12 tập trung vào việc tinh chỉnh nội tại, thì **Python 3.12 và 3.13** đánh dấu hai bước chuyển mình lịch sử:
+1. **Python 3.12**: Xóa bỏ những ức chế cú pháp tồn tại hàng chục năm (F-Strings không còn bị cấm dùng chung dấu nháy kép, Generics thanh thoát không cần `TypeVar`, và thông báo lỗi thông minh đến mức tự chỉ ra từ bạn gõ sai chính tả!).
+2. **Python 3.13**: Bước vào kỷ nguyên hiệu năng cao thực thụ:
+   - Thử nghiệm trình dịch động **JIT (Just-In-Time Compiler)**.
+   - Bản dựng **Free-threaded CPython (PEP 703)** chính thức loại bỏ hoàn toàn khóa GIL!
+   - Giao diện dòng lệnh **REPL tương tác mới** đẹp mắt và thông minh như một code editor.
 
-**Từ Python 3.12 trở đi (PEP 701):**
-Python đã giải phóng hoàn toàn F-String! Bạn có thể thoải mái dùng cùng loại dấu nháy lồng nhau bao nhiêu tầng tùy thích:
+---
 
+## 1. Chi Tiết Đột Phá Trên Python 3.12
+
+### 1.1. PEP 701: Giải Phóng Sức Mạnh Của F-Strings
+Trước Python 3.12, quy tắc viết f-string rất cứng nhắc:
+- Nếu chuỗi bao ngoài dùng nháy kép `f"..."`, thì bên trong `{...}` bạn tuyệt đối không được dùng lại nháy kép.
+- Không được dùng dấu gạch chéo ngược `\` hoặc ghi chú comment bên trong `{}`.
+
+**Từ Python 3.12 trở đi:** Mọi giới hạn bị xóa bỏ hoàn toàn!
 ```python
 danh_sach = ["cam", "táo", "xoài"]
 
-# Trước 3.12: LỖI NGAY LẬP TỨC!
-# Từ 3.12+: CHẠY MƯỢT MÀ HOÀN HẢO!
-tin_nhan = f"Danh sách: {", ".join([f"#{item.upper()}" for item in danh_sach])}"
+# Hợp lệ 100% trên Python 3.12+: Dùng lại nháy kép lồng nhau thoải mái!
+thong_bao = f"Trái cây: {", ".join([f"#{item.upper()}" for item in danh_sach])}"
 ```
+
+### 1.2. PEP 695: Cú Pháp Type Parameter Mới Tinh Giản
+Thay vì phải import `TypeVar` và kế thừa `Generic[T]` dài dòng:
+```python
+# Cú pháp PEP 695 mới:
+type MaDinhDanh = int | str
+
+def tim_max[T](a: T, b: T) -> T:
+    return a if a > b else b
+```
+
+### 1.3. Thông Báo Lỗi Thấu Hiểu Người Dùng (Better Error Messages)
+- Gõ nhầm `import requsts` ➔ Python hỏi: *"Did you mean 'requests'?"*.
+- Quên `import sys` mà đã dùng `sys.version` ➔ Python nhắc: *"NameError: name 'sys' is not defined. Did you forget to import 'sys'?"*.
+- Gõ nhầm cú pháp `import a from b` (quen tay từ JavaScript) ➔ Python chỉ dẫn: *"Did you mean 'from b import a'?"*.
 
 ---
 
-## ⚠️ 2. Đánh Dấu Hàm Cũ Sắp Bị Xóa: `@warnings.deprecated` (PEP 702)
+## 2. Chi Tiết Đột Phá Trên Python 3.13
 
-Khi bạn nâng cấp mã nguồn phần mềm, bạn có những hàm cũ không muốn người khác dùng nữa. Python 3.13 cung cấp decorator chuẩn **`@warnings.deprecated`**:
+### 2.1. PEP 703: Kỷ Nguyên Free-Threaded (Không GIL)
+- Lần đầu tiên trong lịch sử, bạn có thể chạy đa luồng CPU-bound thực sự song song trên nhiều nhân mà không cần dùng `multiprocessing`.
+- Kiểm tra trạng thái bằng `sys._is_gil_enabled()`.
 
+### 2.2. Trình Dịch Động Copy-and-Patch JIT (PEP 744)
+- Python 3.13 bổ sung trình dịch JIT Tier 2 thử nghiệm: Tự động phát hiện các đoạn code lặp đi lặp lại nhiều lần (Hot code) và biên dịch chúng trực tiếp sang mã máy của chip CPU (Machine Code), giúp tăng tốc các vòng lặp tính toán nặng từ 10% đến 25% mà không cần sửa một dòng code nào!
+
+### 2.3. Trải Nghiệm REPL Dòng Lệnh Mới Hiện Đại
+Khi bạn gõ lệnh `python` trên Terminal của Python 3.13:
+- Có màu sắc nổi bật cú pháp (Syntax Highlighting).
+- Bấm phím **F1** để xem tài liệu, phím **F2** để xem lịch sử lệnh không có prompt `>>>`.
+- Hỗ trợ dán (paste) nhiều khối code dài một lúc mà không bị lỗi thụt lề (IndentationError).
+- Dùng các phím mũi tên Lên/Xuống/Trái/Phải để chỉnh sửa code nhiều dòng một cách tự nhiên.
+
+### 2.4. PEP 702: Đánh Dấu Hàm Cũ Bằng `@warnings.deprecated`
 ```python
 from warnings import deprecated
 
-@deprecated("Hàm 'tinh_tong_cu' này cũ rồi! Hãy dùng hàm sum() thay thế nhé.")
-def tinh_tong_cu(a, b):
-    return a + b
+@deprecated("Hàm này cũ rồi! Hãy dùng tinh_toan_moi() nhé.")
+def tinh_toan_cu(x):
+    return x * 2
 ```
-Khi ai đó gọi hàm này, Python vẫn chạy nhưng sẽ hiện ra một cảnh báo nhắc nhở nhẹ nhàng để họ cập nhật code!
+Khi người khác gọi hàm này, Python phát cảnh báo `DeprecationWarning` và các công cụ linter như Mypy hay Ruff sẽ tự động gạch ngang tên hàm trong VS Code!
 
 ---
 
-## 📥📤 3. Ví Dụ Chạy Thử Hoàn Chỉnh
+## 3. Bảng Tóm Tắt Nhanh
+
+| Tính năng | Phiên bản | Mã PEP | Lợi ích cho lập trình viên |
+| :--- | :---: | :---: | :--- |
+| F-strings lồng nhau không giới hạn | 3.12 | PEP 701 | Viết chuỗi định dạng phức tạp dễ dàng hơn |
+| Cú pháp từ khóa `type` & Generic `[T]` | 3.12 | PEP 695 | Code gọn gàng, bỏ qua `TypeVar` |
+| Bỏ khóa GIL (Free-threaded) | 3.13 | PEP 703 | Đa luồng CPU chạy song song đa nhân thật sự |
+| Decorator `@deprecated` | 3.13 | PEP 702 | Quản lý nâng cấp mã nguồn chuẩn hóa |
+| Copy-and-Patch JIT Compiler | 3.13 | PEP 744 | Tăng tốc độ thực thi tự động |
+| REPL tương tác đa dòng | 3.13 | - | Trải nghiệm thử nghiệm code dòng lệnh mượt mà |
+
+---
+
+## 4. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+
+### 📝 Bài tập 1: Viết hàm f-string lồng nhau với Python 3.12+
+Cho một từ điển chứa giỏ hàng `{"Sách": 120000, "Bút": 15000, "Vở": 25000}`. Sử dụng tính năng mới của F-String (PEP 701) để in ra danh sách các món hàng định dạng `[Tên: Giá VND]` cách nhau bởi dấu phẩy chỉ trong đúng **một biểu thức f-string duy nhất**.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 1</summary>
 
 ```python
-# File: 01_tinh_nang_python_312_313.py
-import warnings
-from warnings import deprecated
+gio_hang = {"Sách": 120000, "Bút": 15000, "Vở": 25000}
 
-@deprecated("Hàm tinh_cu() đã lỗi thời, hãy chuyển sang tính năng mới!")
-def tinh_cu(x, y):
-    return x + y
-
-# --- INPUT ---
-ngon_ngu = ["Python", "Rust", "Golang"]
-print("--- INPUT ---: danh_sach = ['Python', 'Rust', 'Golang']")
-
-# --- OUTPUT ---
-print("\n--- OUTPUT ---:")
-# 1. F-String lồng nhau thoải mái dấu nháy kép
-ket_qua_fstring = f"Các ngôn ngữ: {", ".join([f"[{lang}]" for lang in ngon_ngu])}"
-print(f"  * F-String hiện đại: {ket_qua_fstring}")
-
-# 2. Cảnh báo Deprecation
-with warnings.catch_warnings(record=True) as canhan:
-    warnings.simplefilter("always")
-    kq = tinh_cu(10, 20)
-    print(f"  * Kết quả hàm cũ: {kq}")
-    if canhan:
-        print(f"  * Cảnh báo bắt được: {canhan[-1].message}")
+# Nhờ PEP 701, dùng nháy kép lồng nhau thoải mái:
+chuoi_in = f"Giỏ hàng của bạn gồm: {", ".join([f"[{ten}: {gia:,} VND]" for ten, gia in gio_hang.items()])}"
+print(chuoi_in)
+# Kết quả: Giỏ hàng của bạn gồm: [Sách: 120,000 VND], [Bút: 15,000 VND], [Vở: 25,000 VND]
 ```
-
-### Kết quả trên màn hình:
-```text
---- INPUT ---: danh_sach = ['Python', 'Rust', 'Golang']
-
---- OUTPUT ---:
-  * F-String hiện đại: Các ngôn ngữ: [Python], [Rust], [Golang]
-  * Kết quả hàm cũ: 30
-  * Cảnh báo bắt được: Hàm tinh_cu() đã lỗi thời, hãy chuyển sang tính năng mới!
-```
-
+</details>

@@ -3,23 +3,26 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 05_Chuyen_Sau_Advanced_Python
 Bài học: 02_decorator_va_closure.py
-Tags: #closure #decorator #functools_wraps #retry_decorator #metaprogramming
-Cấp độ: Nâng cao
+Tags: #closure #decorator #nonlocal #functools_wraps #retry_decorator #stacking
+Cấp độ: Nâng cao (Giải thích từng bước cho người mới chuyển tiếp)
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
 1. Hiểu nguyên lý Hàm hạng nhất (First-class Function) và Vùng bao đóng (Closure).
-2. Xây dựng hàm Decorator chuẩn mực với `functools.wraps` bảo toàn metadata.
-3. Tạo Decorator nhận tham số cấu hình (ví dụ: `@thu_lai_khi_loi(so_lan=3)`).
-4. Áp dụng Decorator ghi nhật ký và kiểm soát quyền truy cập.
+2. Nắm vững từ khóa `nonlocal` để lưu trữ và cập nhật trạng thái trong closure.
+3. Xây dựng Decorator 2 lớp chuẩn mực với `functools.wraps` bảo toàn metadata.
+4. Xây dựng Decorator 3 lớp nhận tham số cấu hình (ví dụ: `@thu_lai_khi_loi(so_lan=3)`).
+5. Hiểu cơ chế Xếp chồng Decorator (Stacking Decorators) và thứ tự thực thi.
 """
 
-import time
 import functools
-from typing import Callable, Any
+import time
+from typing import Any, Callable
 
 
-# 1. CLOSURE (VÙNG BAO ĐÓNG)
+# ==============================================================================
+# 1. CLOSURE (VÙNG BAO ĐÓNG) VÀ TỪ KHÓA NONLOCAL
+# ==============================================================================
 def tao_ham_tinh_luy_thua(so_mu: int) -> Callable[[int], int]:
     """Hàm tạo đóng gói biến `so_mu` vào không gian tên của hàm con bên trong."""
     def tinh(co_so: int) -> int:
@@ -27,9 +30,28 @@ def tao_ham_tinh_luy_thua(so_mu: int) -> Callable[[int], int]:
     return tinh
 
 
+def tao_bo_dem(bat_dau: int = 0) -> Callable[[], int]:
+    """
+    Minh họa từ khóa nonlocal trong Closure.
+    Nếu không có nonlocal, phép gán `gia_tri += 1` sẽ bị lỗi UnboundLocalError
+    vì Python tưởng đây là biến cục bộ mới chưa được gán giá trị!
+    """
+    gia_tri = bat_dau
+
+    def tang_dem() -> int:
+        nonlocal gia_tri
+        gia_tri += 1
+        return gia_tri
+
+    return tang_dem
+
+
+# ==============================================================================
 # 2. DECORATOR ĐO THỜI GIAN THỰC THI (BENCHMARK)
+# ==============================================================================
 def do_thoi_gian(func: Callable[..., Any]) -> Callable[..., Any]:
-    @functools.wraps(func)  # Giữ lại __name__, __doc__ của hàm gốc
+    """Decorator 2 lớp chuẩn mực đo thời gian thực thi của bất kỳ hàm nào."""
+    @functools.wraps(func)  # Cực kỳ quan trọng: bảo toàn __name__, __doc__ của hàm gốc
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         bat_dau = time.perf_counter()
         ket_qua = func(*args, **kwargs)
@@ -39,8 +61,11 @@ def do_thoi_gian(func: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 
-# 3. DECORATOR CÓ THAM SỐ CẤU HÌNH (@thu_lai_khi_loi)
+# ==============================================================================
+# 3. DECORATOR CÓ THAM SỐ CẤU HÌNH (DECORATOR 3 LỚP)
+# ==============================================================================
 def thu_lai_khi_loi(so_lan: int = 3) -> Callable[..., Any]:
+    """Decorator 3 lớp: Lớp 1 nhận tham số, Lớp 2 nhận func, Lớp 3 wrapper."""
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -53,6 +78,27 @@ def thu_lai_khi_loi(so_lan: int = 3) -> Callable[..., Any]:
                     print(f"  ⚠️ Lần thử {lan_thu}/{so_lan} thất bại ({e}). Thử lại...")
                     if lan_thu >= so_lan:
                         raise e
+        return wrapper
+    return decorator
+
+
+# ==============================================================================
+# 4. XẾP CHỒNG NHIỀU DECORATOR (STACKING DECORATORS)
+# ==============================================================================
+def in_hoa(func: Callable[..., str]) -> Callable[..., str]:
+    @functools.wraps(func)
+    def wrapper(*args: Any, **kwargs: Any) -> str:
+        ket_qua = func(*args, **kwargs)
+        return ket_qua.upper()
+    return wrapper
+
+
+def boc_the_html(tag: str) -> Callable[..., Any]:
+    def decorator(func: Callable[..., str]) -> Callable[..., Any]:
+        @functools.wraps(func)
+        def wrapper(*args: Any, **kwargs: Any) -> str:
+            noi_dung = func(*args, **kwargs)
+            return f"<{tag}>{noi_dung}</{tag}>"
         return wrapper
     return decorator
 
@@ -79,13 +125,21 @@ def ket_noi_dich_vu_khong_on_dinh() -> str:
     return "Đã kết nối máy chủ thành công!"
 
 
+# Xếp chồng 2 decorator:
+# Thứ tự thực thi: boc_the_html("strong") chạy trước -> in_hoa chạy bọc ngoài cùng!
+@in_hoa
+@boc_the_html("strong")
+def xin_chao(ten: str) -> str:
+    return f"chào mừng {ten}"
+
+
 def main() -> None:
     print("=" * 70)
     print("📘 BÀI 05_02: CLOSURES VÀ DECORATORS NÂNG CAO")
     print("=" * 70)
 
-    # 1. Demo Closure
-    print("\n--- 1. CLOSURE (BAO ĐÓNG HÀM) ---")
+    # 1. Demo Closure & nonlocal
+    print("\n--- 1. CLOSURE (BAO ĐÓNG HÀM) VÀ TỪ KHÓA NONLOCAL ---")
     binh_phuong = tao_ham_tinh_luy_thua(2)
     lap_phuong = tao_ham_tinh_luy_thua(3)
 
@@ -93,6 +147,12 @@ def main() -> None:
     print("--- OUTPUT ---:")
     print(f"  * 5^2 (Bình phương): {binh_phuong(5)}")
     print(f"  * 5^3 (Lập phương) : {lap_phuong(5)}")
+
+    print("\nBộ đếm độc lập duy trì trạng thái nhờ nonlocal:")
+    dem_ve = tao_bo_dem(bat_dau=100)
+    print(f"  * Vé phát số: #{dem_ve()}")
+    print(f"  * Vé phát số: #{dem_ve()}")
+    print(f"  * Vé phát số: #{dem_ve()}")
 
     # 2. Demo Decorator đo thời gian
     print("\n--- 2. DECORATOR ĐO THỜI GIAN CHẠY CODE ---")
@@ -109,6 +169,12 @@ def main() -> None:
     thong_bao = ket_noi_dich_vu_khong_on_dinh()
     print(f"  * Kết quả cuối: {thong_bao}")
 
+    # 4. Demo Xếp chồng Decorator
+    print("\n--- 4. XẾP CHỒNG NHIỀU DECORATOR (STACKING) ---")
+    print("--- INPUT ---: xin_chao('Python') được bọc bởi @in_hoa và @boc_the_html('strong')")
+    loi_chao = xin_chao("Python")
+    print(f"--- OUTPUT ---: {loi_chao}")
+
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")
     print("=" * 70)
@@ -116,4 +182,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

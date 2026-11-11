@@ -63,15 +63,28 @@ Các ký hiệu khuôn hay dùng:
 | `%S` | giây | `45` |
 | `%Z` | tên múi giờ | `EST` |
 
-### 2.4. Múi giờ
+### 2.4. Múi giờ & Chuyển đổi qua lại giữa các múi giờ quốc tế
 ```python
 from zoneinfo import ZoneInfo
 vn = ZoneInfo("Asia/Ho_Chi_Minh")
-luc = datetime(2026, 1, 10, 20, 0, tzinfo=vn)   # 20:00 giờ VN
-luc_utc = luc.astimezone(timezone.utc)           # đổi sang giờ quốc tế UTC
+ny = ZoneInfo("America/New_York")
+tokyo = ZoneInfo("Asia/Tokyo")
+
+# 1. Tạo mốc giờ có nhãn múi giờ (Aware Datetime)
+luc_vn = datetime(2026, 1, 10, 20, 0, tzinfo=vn)   # 20:00 tối tại Hà Nội
+
+# 2. Chuyển đổi sang các múi giờ khác bằng .astimezone()
+luc_utc = luc_vn.astimezone(timezone.utc)          # 13:00 chiều UTC
+luc_ny = luc_vn.astimezone(ny)                     # 08:00 sáng New York
+luc_tokyo = luc_vn.astimezone(tokyo)               # 22:00 đêm Tokyo
 ```
-- `tzinfo=` gắn nhãn múi giờ cho giờ.
-- `astimezone(...)` **đổi** giờ sang múi giờ khác (cùng một khoảnh khắc, đồng hồ hiển thị khác).
+- `tzinfo=` gắn nhãn múi giờ ban đầu cho đối tượng ngày giờ.
+- `astimezone(...)` **chuyển đổi** sang múi giờ khác (cùng một khoảnh khắc trên trái đất, nhưng mặt đồng hồ ở từng quốc gia hiển thị khác nhau).
+
+| Khái niệm | Đặc điểm | Ví dụ | Nguy cơ |
+| :--- | :--- | :--- | :--- |
+| **Naive datetime** (Ngây thơ) | Không có thông tin múi giờ (`tzinfo=None`) | `datetime(2026, 1, 10, 20, 0)` | Dễ gây nhầm lẫn khi người dùng ở nước khác |
+| **Aware datetime** (Tỉnh táo) | Có thông tin múi giờ chuẩn xác | `datetime(2026, 1, 10, 20, 0, tzinfo=vn)` | So sánh, chuyển đổi an toàn trên toàn cầu |
 
 ### 2.5. Timestamp
 Timestamp là **số giây kể từ 00:00:00 ngày 01/01/1970 (UTC)**. Máy tính rất thích con số này vì dễ lưu, dễ so sánh.

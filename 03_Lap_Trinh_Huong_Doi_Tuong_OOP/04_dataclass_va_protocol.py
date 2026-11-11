@@ -14,7 +14,7 @@ MỤC TIÊU BÀI HỌC:
 4. Phân biệt Kế thừa danh nghĩa (Nominal Subtyping) và Tương thích cấu trúc (Structural Subtyping).
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict, astuple
 from typing import Protocol, runtime_checkable
 
 
@@ -30,6 +30,14 @@ class SanPham:
     def __post_init__(self) -> None:
         # Trong dataclass frozen=True, gán giá trị biến khởi tạo qua object.__setattr__
         object.__setattr__(self, "sort_index", self.gia)
+
+
+@dataclass
+class GioHang:
+    """Minh họa default_factory tránh lỗi mutable default trap."""
+    chu_so_huu: str
+    danh_sach_mon: list[str] = field(default_factory=list)
+    tags: set[str] = field(default_factory=set)
 
 
 # 2. PROTOCOL: STRUCTURAL SUBTYPING
@@ -76,7 +84,18 @@ def main() -> None:
     danh_sach_da_sap_xep = sorted(danh_sach_sp)
     print("Danh sách sau khi sắp xếp tự động theo giá tiền (order=True):")
     for sp in danh_sach_da_sap_xep:
-        print(f"  * {sp.ten:<18} : ${sp.gia}")
+        print(f"  * {sp.ten:<18} : {sp.gia} USD")
+
+    # Demo asdict và default_factory
+    print("\n--- 1.2. DEFAULT_FACTORY VÀ TIỆN ÍCH ASDICT/ASTUPLE ---")
+    gio1 = GioHang("Nguyễn Văn An")
+    gio1.danh_sach_mon.append("Laptop ThinkPad")
+    gio1.tags.add("VIP")
+
+    gio2 = GioHang("Trần Thị Bình")  # Không bị dính chung list với gio1!
+    print(f"  * Gio 1: {asdict(gio1)}")
+    print(f"  * Gio 2 (list rỗng độc lập): {asdict(gio2)}")
+    print(f"  * Chuyển sp1 sang tuple: {astuple(sp1)}")
 
     # 2. Demo Protocol
     print("\n--- 2. PROTOCOL (STRUCTURAL DUCK TYPING) ---")

@@ -41,6 +41,18 @@ Mô-đun `re` là thư viện chuẩn tích hợp sẵn trong Python, chuyên cu
 | `re.findall(pat, s)` | Tìm TẤT CẢ các đoạn khớp | Danh sách `list` các chuỗi |
 | `re.sub(pat, repl, s)` | Tìm và thay thế tất cả các đoạn khớp bằng `repl` | Chuỗi `str` mới đã được thay thế |
 
+### 📋 Bảng tra cứu các mẫu Regex thực chiến phổ biến (Common Patterns Cheatsheet):
+| Mục đích | Mẫu Regex chuẩn (Raw String) | Ví dụ chuỗi khớp | Ghi chú thực tế |
+| :--- | :--- | :--- | :--- |
+| **Email** | `r"^[\w\.-]+@[\w\.-]+\.\w+$"` | `user.name_01@gmail.com` | Chấp nhận chữ, số, chấm, gạch dưới |
+| **SĐT Việt Nam** | `r"^(?:0|\+84)(?:3|5|7|8|9)\d{8}$"` | `0912345678`, `+84987654321` | Đầu số 10 chữ số chuẩn nhà mạng VN |
+| **Ngày (YYYY-MM-DD)**| `r"^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$"` | `2026-11-20` | Kiểm tra đúng tháng 01-12, ngày 01-31 |
+| **IPv4 Address** | `r"^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$"` | `192.168.1.1` | Khớp từng octet từ 0 đến 255 |
+| **URL Web (HTTP/S)** | `r"^https?://[a-zA-Z0-9.-]+(?::\d+)?(?:/[^\s]*)?$"` | `https://python.org/doc` | Hỗ trợ cổng port tùy chọn |
+| **Slug URL (SEO)** | `r"^[a-z0-9]+(?:-[a-z0-9]+)*$"` | `hoc-lap-trinh-python-315` | Chữ thường nối nhau bằng gạch ngang |
+| **Mã màu Hex CSS** | `r"^#(?:[0-9a-fA-F]{3}){1,2}$"` | `#FFF`, `#1a2b3c` | Hỗ trợ mã màu 3 ký tự hoặc 6 ký tự |
+| **Username hợp lệ** | `r"^[a-zA-Z0-9_]{3,20}$"` | `coder_pro_99` | Từ 3-20 ký tự, không chứa ký tự lạ |
+
 ---
 
 ## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết

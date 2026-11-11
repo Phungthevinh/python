@@ -29,17 +29,17 @@ Trong lập trình Python, 90% dữ liệu tuần tự bạn gặp sẽ nằm �
 ### Toàn bộ 11 phương thức của List cần thuộc lòng:
 | Phương thức | Ý nghĩa hành động | Độ phức tạp thời gian | Ví dụ code |
 | :--- | :--- | :--- | :--- |
-| `ds.append(x)` | Thêm phần tử `x` vào cuối danh sách | $O(1)$ chớp mắt | `[1, 2].append(3) -> [1, 2, 3]` |
-| `ds.extend(iterable)` | Ghép toàn bộ phần tử của danh sách khác vào | $O(k)$ với $k$ là số phần tử ghép | `[1].extend([2, 3]) -> [1, 2, 3]` |
-| `ds.insert(i, x)` | Chèn `x` vào vị trí chỉ số `i` | $O(n)$ *(chậm nếu chèn ở đầu mảng)* | `[1, 3].insert(1, 2) -> [1, 2, 3]` |
-| `ds.remove(x)` | Xóa phần tử đầu tiên khớp giá trị `x` | $O(n)$ (phải quét tìm) | Ném lỗi `ValueError` nếu không có `x` |
-| `ds.pop(i=-1)` | Rút và trả về phần tử tại vị trí `i` (mặc định là cuối) | $O(1)$ ở cuối, $O(n)$ ở đầu | `x = ds.pop()` |
-| `ds.clear()` | Xóa sạch toàn bộ phần tử, đưa về danh sách rỗng `[]` | $O(n)$ | `ds.clear()` |
-| `ds.index(x)` | Trả về vị trí (index) đầu tiên của `x` | $O(n)$ | Ném lỗi `ValueError` nếu không tìm thấy |
-| `ds.count(x)` | Đếm số lần xuất hiện của `x` | $O(n)$ | `[1, 2, 2, 3].count(2) -> 2` |
-| `ds.sort(key=..., reverse=...)` | Sắp xếp mảng **trực tiếp tại chỗ** (trả về `None`) | $O(n \log n)$ (Timsort) | `ds.sort(reverse=True)` |
-| `ds.reverse()` | Đảo ngược mảng **trực tiếp tại chỗ** (trả về `None`) | $O(n)$ | `ds.reverse()` |
-| `ds.copy()` | Tạo bản sao nông (Shallow Copy) tương đương `ds[:]` | $O(n)$ | `ds_moi = ds.copy()` |
+| `ds.append(x)` | Thêm phần tử `x` vào cuối danh sách | O(1) chớp mắt | `[1, 2].append(3) -> [1, 2, 3]` |
+| `ds.extend(iterable)` | Ghép toàn bộ phần tử của danh sách khác vào | O(k) với k là số phần tử ghép | `[1].extend([2, 3]) -> [1, 2, 3]` |
+| `ds.insert(i, x)` | Chèn `x` vào vị trí chỉ số `i` | O(n) *(chậm nếu chèn ở đầu mảng)* | `[1, 3].insert(1, 2) -> [1, 2, 3]` |
+| `ds.remove(x)` | Xóa phần tử đầu tiên khớp giá trị `x` | O(n) (phải quét tìm) | Ném lỗi `ValueError` nếu không có `x` |
+| `ds.pop(i=-1)` | Rút và trả về phần tử tại vị trí `i` (mặc định là cuối) | O(1) ở cuối, O(n) ở đầu | `x = ds.pop()` |
+| `ds.clear()` | Xóa sạch toàn bộ phần tử, đưa về danh sách rỗng `[]` | O(n) | `ds.clear()` |
+| `ds.index(x)` | Trả về vị trí (index) đầu tiên của `x` | O(n) | Ném lỗi `ValueError` nếu không tìm thấy |
+| `ds.count(x)` | Đếm số lần xuất hiện của `x` | O(n) | `[1, 2, 2, 3].count(2) -> 2` |
+| `ds.sort(key=..., reverse=...)` | Sắp xếp mảng **trực tiếp tại chỗ** (trả về `None`) | O(n log n) (Timsort) | `ds.sort(reverse=True)` |
+| `ds.reverse()` | Đảo ngược mảng **trực tiếp tại chỗ** (trả về `None`) | O(n) | `ds.reverse()` |
+| `ds.copy()` | Tạo bản sao nông (Shallow Copy) tương đương `ds[:]` | O(n) | `ds_moi = ds.copy()` |
 
 ### Phương thức của Tuple:
 Tuple chỉ có duy nhất 2 phương thức:

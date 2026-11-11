@@ -94,6 +94,46 @@ with tempfile.TemporaryDirectory() as tmp:    # tạo thư mục nháp
 ```
 Giống như bạn mượn bàn nháp: dùng xong, dọn đi, không để lại rác.
 
+### 2.8. Tuần tự hóa kiểu dữ liệu nâng cao trong JSON (`default=str` / `JSONEncoder`)
+JSON gốc chỉ hiểu các kiểu cơ bản (`dict`, `list`, `str`, `int`, `float`, `bool`, `None`). Nếu bạn cố tình nhét `datetime`, `set`, hay một đối tượng Class vào JSON, Python sẽ ném lỗi:
+`TypeError: Object of type datetime is not JSON serializable`!
+
+**Giải pháp đơn giản và hiệu quả nhất:**
+Dùng tham số `default=str` hoặc truyền một hàm xử lý kiểu tùy biến:
+```python
+from datetime import datetime
+import json
+
+du_lieu = {
+    "su_kien": "Khai giảng Python 3.15",
+    "thoi_gian": datetime(2026, 11, 20, 19, 30),
+    "tags": {"python", "ai", "backend"}
+}
+
+# default=str sẽ tự động biến datetime hoặc set thành chuỗi:
+chuoi_json = json.dumps(du_lieu, default=str, ensure_ascii=False, indent=2)
+print(chuoi_json)
+```
+
+### 2.9. Dấu phân cách CSV tùy biến (`delimiter=';'`) và `csv.Sniffer`
+Tại Việt Nam và châu Âu, người ta dùng dấu phẩy `,` làm dấu thập phân của số (`10,5 kg`). Vì vậy, phần mềm Excel tại các khu vực này thường xuất file CSV với dấu chấm phẩy `;` thay vì dấu phẩy `,`!
+```python
+# Ghi và đọc file CSV ngăn cách bằng dấu chấm phẩy ';'
+with open("du_lieu_vn.csv", "w", newline="", encoding="utf-8-sig") as f:
+    writer = csv.writer(f, delimiter=";")
+    writer.writerow(["Mã", "Tên", "Giá"])
+    writer.writerow(["SP01", "Cà phê", "25,000"])
+
+# Tự động nhận diện dấu phân cách bằng csv.Sniffer:
+with open("du_lieu_vn.csv", "r", encoding="utf-8-sig") as f:
+    sample = f.read(1024)
+    f.seek(0)
+    dialect = csv.Sniffer().sniff(sample)
+    reader = csv.reader(f, dialect)
+    for hang in reader:
+        print(hang)
+```
+
 ---
 
 ## 📥📤 3. Ví Dụ Thực Tế Minh Họa Đầy Đủ

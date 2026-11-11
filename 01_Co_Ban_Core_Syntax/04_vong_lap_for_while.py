@@ -73,12 +73,14 @@ def demo_for_else_tim_kiem(so_can_tim: int, danh_sach: list[int]) -> str:
     INPUT: so_can_tim = 7, danh_sach = [2, 4, 6, 8, 10]
     OUTPUT: Thông báo không tìm thấy.
     """
+    thong_bao = ""
     for vi_tri, phan_tu in enumerate(danh_sach):
         if phan_tu == so_can_tim:
-            return f"Tìm thấy số {so_can_tim} tại chỉ số (index) {vi_tri}!"
+            thong_bao = f"Tìm thấy số {so_can_tim} tại chỉ số (index) {vi_tri}!"
             break
     else:
-        return f"Đã duyệt hết danh sách nhưng KHÔNG tìm thấy số {so_can_tim}!"
+        thong_bao = f"Đã duyệt hết danh sách nhưng KHÔNG tìm thấy số {so_can_tim}!"
+    return thong_bao
 
 
 def main() -> None:
@@ -109,4 +111,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

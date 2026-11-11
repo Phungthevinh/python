@@ -186,9 +186,26 @@ def main() -> None:
             print(f"  Ghi chú bổ sung (add_note): {e.__notes__}")
 
     # --------------------------------------------------------------------------
-    # DEMO 5: ExceptionGroup và except* (PEP 654)
+    # DEMO 5: Thứ tự bắt lỗi trong Cây phả hệ Ngoại lệ (Exception Hierarchy)
     # --------------------------------------------------------------------------
-    print("\n--- 5. NÉM CHÙM NHIỀU LỖI ĐỒNG THỜI VỚI EXCEPTIONGROUP (PEP 654) ---")
+    print("\n--- 5. CÂY PHẢ HỆ NGOẠI LỆ & THỨ TỰ BẮT LỖI (SPECIFIC -> GENERIC) ---")
+    print("--- INPUT ---: Truy cập khóa không tồn tại trong từ điển cấu hình")
+    cau_hinh = {"ip": "127.0.0.1", "port": 8080}
+    try:
+        _ = cau_hinh["mat_khau"]
+    except KeyError as ke:
+        print(f"--- OUTPUT ---: [Bắt chính xác KeyError]: Không tìm thấy khóa '{ke}'!")
+        print(f"  Quan hệ gia phả: issubclass(KeyError, LookupError) = {issubclass(KeyError, LookupError)}")
+        print(f"  Quan hệ gia phả: issubclass(LookupError, Exception) = {issubclass(LookupError, Exception)}")
+    except LookupError:
+        print("  [Khối này sẽ bị bỏ qua vì KeyError đã bắt ở trên]")
+    except Exception as e:
+        print(f"  [Bắt lỗi chung]: {e}")
+
+    # --------------------------------------------------------------------------
+    # DEMO 6: ExceptionGroup và except* (PEP 654)
+    # --------------------------------------------------------------------------
+    print("\n--- 6. NÉM CHÙM NHIỀU LỖI ĐỒNG THỜI VỚI EXCEPTIONGROUP (PEP 654) ---")
     print("--- INPUT ---: Phát sinh ExceptionGroup chứa 2 lỗi ValueError và 1 lỗi TypeError")
     print("--- OUTPUT ---:")
     nhom_loi = ExceptionGroup(

@@ -117,6 +117,30 @@ Từng bước:
 3. Lớp con viết lại đúng tên hàm đó.
 4. Chỉ lớp con **đủ hàm** mới tạo được đối tượng.
 
+### 2.7. Hai Kỹ Thuật Nâng Cao Rất Cần Thiết:
+1. **Decorator `@unique` chống trùng lặp giá trị trong Enum**:
+   Mặc định trong Python, 2 thành viên Enum có cùng giá trị thì cái thứ hai sẽ trở thành *alias* (bí danh) của cái thứ nhất mà không báo lỗi. Để bắt buộc mỗi thành viên phải có 1 giá trị duy nhất, hãy dùng `@unique`:
+   ```python
+   from enum import Enum, unique
+
+   @unique
+   class MaLoi(Enum):
+       NOT_FOUND = 404
+       BAD_REQUEST = 400
+       # TRUNG_LAP = 404  # ❌ ValueError: duplicate values found in <enum 'MaLoi'>: TRUNG_LAP -> NOT_FOUND
+   ```
+
+2. **Thuộc tính trừu tượng (Abstract Property)**:
+   Khi muốn ép buộc mọi lớp con phải có một thuộc tính cụ thể (chứ không chỉ phương thức), ta xếp chồng `@property` lên trên `@abstractmethod`:
+   ```python
+   class PhuongThucThanhToan(ABC):
+       @property
+       @abstractmethod
+       def phi_dich_vu(self) -> float:
+           """Bắt buộc lớp con phải định nghĩa mức phí dịch vụ."""
+           pass
+   ```
+
 ---
 
 ## 📥📤 3. Ví Dụ Thực Tế Minh Họa Đầy Đủ

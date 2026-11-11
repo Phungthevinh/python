@@ -45,6 +45,60 @@ finally:
 
 ---
 
+## 🌳 2.1. Cây Phả Hệ Ngoại Lệ (Exception Hierarchy) & Thứ Tự Bắt Lỗi Đúng Chuẩn
+
+Trong Python, mọi lỗi đều là **Lớp Đối Tượng (Class)** và được sắp xếp theo một cây gia phả kế thừa rõ ràng:
+
+```text
+BaseException (Cấp cao nhất hệ thống - KHÔNG ĐƯỢC kế thừa lớp này cho lỗi ứng dụng)
+ ├── KeyboardInterrupt (Người dùng bấm Ctrl + C để dừng chương trình)
+ ├── SystemExit (Khi gọi lệnh sys.exit())
+ ├── GeneratorExit
+ └── Exception (Lớp Cha Gốc của TẤT CẢ các lỗi phần mềm thông thường)
+      ├── ArithmeticError
+      │    └── ZeroDivisionError (Lỗi chia cho 0)
+      ├── LookupError
+      │    ├── IndexError (Truy cập vị trí mảng ngoài phạm vi)
+      │    └── KeyError (Truy vấn khóa không tồn tại trong Dict)
+      ├── OSError
+      │    ├── FileNotFoundError (Không tìm thấy tệp)
+      │    └── PermissionError (Không đủ quyền đọc/ghi)
+      ├── TypeError (Sai kiểu dữ liệu: ví dụ cộng chuỗi với số)
+      ├── ValueError (Đúng kiểu nhưng giá trị sai: ví dụ int("abc"))
+      └── ExceptionGroup (Chùm nhiều lỗi cùng lúc - PEP 654)
+```
+
+### ⚠️ Ba Quy Tắc Vàng Về Thứ Tự Bắt Lỗi (Exception Handling Rules):
+
+1. **Bắt lỗi cụ thể trước, lỗi chung chung sau:**
+   Python kiểm tra các khối `except` từ trên xuống dưới. Nếu bạn đặt lớp cha (`Exception` hoặc `LookupError`) ở phía trên lớp con (`KeyError`), thì lớp con sẽ **không bao giờ được chạy** (Dead code)!
+   ```python
+   # ✅ ĐÚNG: Cụ thể trước, tổng quát sau
+   try:
+       du_lieu = bang_gia["ca_phe"]
+   except KeyError:
+       print("Chưa có giá cà phê!")  # Bắt đúng lỗi cụ thể này
+   except Exception as e:
+       print(f"Lỗi khác: {e}")        # Dự phòng cho các lỗi không ngờ tới
+   ```
+
+2. **Tuyệt đối KHÔNG dùng bare `except:` trơ trọi:**
+   ```python
+   # ❌ CỰC KỲ NGUY HIỂM:
+   try:
+       chay_chuong_trinh()
+   except:   # Bắt luôn cả BaseException!
+       pass
+   ```
+   *Hậu quả:* Người dùng bấm `Ctrl + C` trên bàn phím (`KeyboardInterrupt`) chương trình cũng nuốt chửng không cho dừng, khiến ứng dụng bị treo cứng vĩnh viễn! Luôn luôn viết rõ: `except Exception:`.
+
+3. **Luôn kế thừa từ `Exception`, không bao giờ kế thừa `BaseException`:**
+   Khi tạo Custom Exception cho dự án của bạn:
+   - ✅ `class MyCustomError(Exception): pass` (Đúng chuẩn PEP 8).
+   - ❌ `class MyCustomError(BaseException): pass` (Sai nghiêm trọng).
+
+---
+
 ## 🚀 3. Cẩm Nang Chi Tiết Về Lệnh `raise` (Từ Cơ Bản Đến Nâng Cao)
 
 Lệnh `raise` trong Python có 5 cấp độ sử dụng từ cơ bản đến trình độ kỹ sư chuyên nghiệp:

@@ -33,29 +33,94 @@ Ví dụ: `__init__`, `__str__`, `__repr__`, `__add__`, `__getitem__`.
 
 ---
 
-## 🎩 2. Mổ Xẻ 3 Nhóm Dunder Methods Phổ Biến Nhất
+## 🎩 2. Mổ Xẻ Các Nhóm Dunder Methods Quan Trọng Nhất
 
-### Nhóm 1: Hiển thị chuỗi (`__str__` vs `__repr__`)
+### Nhóm 1: Hiển thị chuỗi (`__str__` vs `__repr__`) - So Sánh Toàn Diện
 Đây là câu hỏi phỏng vấn kinh điển: `__str__` khác gì `__repr__`?
-- **`__str__` (String for Humans)**: Định dạng thân thiện, dễ đọc cho người dùng cuối khi in qua lệnh `print()`.
-- **`__repr__` (Representation for Developers)**: Định dạng chi tiết, chính xác, không mập mờ, thường dùng trong nhật ký gỡ lỗi (debugging) để lập trình viên biết chính xác kiểu dữ liệu và tham số khởi tạo.
+
+| Tiêu chí | `__str__` (String for Humans) | `__repr__` (Representation for Developers) |
+| :--- | :--- | :--- |
+| **Đối tượng hướng tới** | Người dùng cuối (End-user) | Lập trình viên (Developer, Debugger, Logger) |
+| **Mục đích** | Đọc dễ chịu, ngắn gọn, thân thiện | Chính xác 100%, không mập mờ kiểu dữ liệu |
+| **Khi nào được gọi?** | `print(obj)`, `str(obj)`, `f"{obj}"` | Nhập biến vào Python REPL, `repr(obj)`, `f"{obj!r}"`, nhật ký lỗi (logging) |
+| **Hành vi trong Collection** | **KHÔNG ĐƯỢC DÙNG** khi in bên trong List/Dict! | **LUÔN LUÔN ĐƯỢC DÙNG** khi in List/Dict: `print([obj])` |
+| **Quy ước lý tưởng** | Chuỗi giới thiệu tự nhiên: `"An (25 tuổi)"` | Đoạn code Python hợp lệ có thể chạy lại: `Nguoi(ten='An', tuoi=25)` sao cho `eval(repr(obj)) == obj` |
+
+#### ⚠️ Cạm bẫy 1: Tại sao in một List lại hiển thị `<Nguoi object at 0x...>` dù đã viết `__str__`?
+Khi bạn in một danh sách các đối tượng `print([p1, p2])`, Python **không gọi `__str__` của từng phần tử**, mà gọi **`__repr__`**!
+Nếu bạn chỉ viết `__str__` mà quên viết `__repr__`, danh sách của bạn sẽ biến thành một đống địa chỉ RAM khó hiểu:
+```python
+class NguoiChiCoStr:
+    def __init__(self, ten): self.ten = ten
+    def __str__(self): return self.ten
+
+ds = [NguoiChiCoStr("An"), NguoiChiCoStr("Bình")]
+print(ds)  # ❌ In ra: [<__main__.NguoiChiCoStr object at 0x...>, <__main__.NguoiChiCoStr object at 0x...>]
+```
+
+#### 💡 Cơ chế Fallback (Dự phòng ngầm):
+- Nếu bạn **chỉ viết `__repr__`**: Python sẽ tự động dùng `__repr__` cho cả hai trường hợp (khi gọi `str(obj)` lẫn `repr(obj)`).
+- Nhưng nếu bạn **chỉ viết `__str__`**: Python **KHÔNG BAO GIỜ** dùng ngược lại cho `__repr__`.
+- 👉 **Quy tắc vàng của chuyên gia**: Luôn luôn viết `__repr__` đầu tiên! Nếu cần giao diện thân thiện cho người dùng, hãy viết thêm `__str__`.
 
 ```python
 class Nguoi:
-    def __init__(self, ten, tuoi):
+    def __init__(self, ten: str, tuoi: int):
         self.ten = ten
         self.tuoi = tuoi
 
-    def __str__(self):
+    # Cho người dùng cuối
+    def __str__(self) -> str:
         return f"{self.ten} ({self.tuoi} tuổi)"
 
-    def __repr__(self):
+    # Cho lập trình viên và in trong List/Dict
+    def __repr__(self) -> str:
         return f"Nguoi(ten='{self.ten}', tuoi={self.tuoi})"
 
 p = Nguoi("Hoàng", 25)
-print(str(p))   # In ra: Hoàng (25 tuổi)
-print(repr(p))  # In ra: Nguoi(ten='Hoàng', tuoi=25)
+print(str(p))     # In ra: Hoàng (25 tuổi)
+print(repr(p))    # In ra: Nguoi(ten='Hoàng', tuoi=25)
+print([p])        # In ra: [Nguoi(ten='Hoàng', tuoi=25)] (Gọi __repr__ sạch đẹp!)
 ```
+
+---
+
+### Nhóm 2: Nạp chồng toán tử so sánh & `@functools.total_ordering`
+Trong Python, để so sánh hai đối tượng với nhau:
+- `__eq__`: Bằng nhau (`==`)
+- `__lt__`: Nhỏ hơn (`<`)
+- `__le__`: Nhỏ hơn hoặc bằng (`<=`)
+- `__gt__`: Lớn hơn (`>`)
+- `__ge__`: Lớn hơn hoặc bằng (`>=`)
+
+Thay vì phải tự viết cả 5 phương thức, decorator `@total_ordering` từ module `functools` cho phép bạn chỉ cần viết **`__eq__`** và **`__lt__`**, Python sẽ **tự động sinh ra toàn bộ các phép so sánh còn lại** (`<=`, `>`, `>=`)!
+
+```python
+from functools import total_ordering
+
+@total_ordering
+class SanPham:
+    def __init__(self, ten: str, gia: float):
+        self.ten = ten
+        self.gia = gia
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, SanPham): return False
+        return self.gia == other.gia
+
+    def __lt__(self, other: "SanPham") -> bool:
+        if not isinstance(other, SanPham): return NotImplemented
+        return self.gia < other.gia
+    # Nhờ @total_ordering, các phép sp1 > sp2, sp1 <= sp2, sp1 >= sp2 tự động hoạt động!
+```
+
+---
+
+### Nhóm 3: Giá trị đúng/sai Logic với `__bool__`
+Khi bạn viết `if gio_hang:`, Python sẽ kích hoạt phương thức ma thuật **`__bool__`**:
+- Nếu `__bool__` trả về `True`: đối tượng được coi là có dữ liệu (Truthy).
+- Nếu `__bool__` trả về `False`: đối tượng được coi là rỗng (Falsy).
+- Nếu lớp không có `__bool__`, Python sẽ tìm tới `__len__`: nếu độ dài `> 0` là `True`, `= 0` là `False`.
 
 ---
 

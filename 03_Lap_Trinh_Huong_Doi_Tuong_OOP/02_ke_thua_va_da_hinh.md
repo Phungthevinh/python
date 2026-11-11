@@ -229,6 +229,32 @@ nghe_tieng_keu(robot) # Output: Bíp bíp! Tôi là robot đồ chơi! 🤖
 
 ---
 
+### 3.4. Cạm Bẫy Người Mới: `isinstance()` vs `type()` và `issubclass()`
+
+Người mới học OOP rất hay dùng `type(obj) is LopCha` để kiểm tra kiểu đối tượng. Đây là một sai lầm nghiêm trọng phá vỡ hoàn toàn tính Đa hình:
+
+```python
+class DongVat: pass
+class Cho(DongVat): pass
+
+c = Cho()
+
+# ❌ SAI LẦM: Kiểm tra bằng type()
+print(type(c) is DongVat)  # False! (Vì type(c) chỉ đúng là Cho, bỏ qua quan hệ kế thừa)
+
+# ✅ CHUẨN MỰC: Dùng isinstance()
+print(isinstance(c, DongVat))  # True! (Tôn trọng quan hệ gia phả: Chó là một Động vật)
+
+# ✅ Kiểm tra quan hệ giữa 2 Lớp với issubclass():
+print(issubclass(Cho, DongVat))    # True
+print(issubclass(DongVat, Cho))    # False
+```
+
+> [!WARNING]
+> **Quy tắc vàng**: Không bao giờ dùng `type(obj) is Class` khi viết code hướng đối tượng. Luôn luôn dùng `isinstance(obj, Class)` để hỗ trợ tính đa hình của các lớp con!
+
+---
+
 ## 🧬 4. Đa Kế Thừa (Multiple Inheritance) & Thứ Tự MRO
 
 ### 4.1. Đa kế thừa là gì?
@@ -367,3 +393,9 @@ if __name__ == "__main__":
 
 ### Câu 2: Trong hàm `super().__init__()`, tại sao không truyền `self` vào?
 > **Trả lời:** Vì bản thân hàm `super()` đã tự động gắn con trỏ `self` của đối tượng hiện tại vào lớp cha rồi! Nếu bạn viết `super().__init__(self, ...)` thì sẽ bị lỗi truyền thừa tham số.
+
+### Câu 3: Khi nào nên dùng Kế thừa (Inheritance) và khi nào dùng Kết hợp (Composition)?
+> **Trả lời:** Hãy dùng quy tắc "IS-A" (Là một) vs "HAS-A" (Có một):
+> - **Kế thừa (IS-A)**: Khi lớp con thực sự là một dạng đặc biệt của lớp cha (ví dụ: Chó *là một* Động vật, Giám đốc *là một* Nhân viên).
+> - **Kết hợp (HAS-A)**: Khi đối tượng này sở hữu hoặc sử dụng đối tượng khác (ví dụ: Chiếc xe *có một* Động cơ, Điện thoại *có một* Pin).
+> - Triết lý thiết kế hiện đại luôn khuyên: *"Ưu tiên Composition hơn Inheritance"* (Favor composition over inheritance) để tránh tạo ra các cây phả hệ kế thừa quá sâu và cứng nhắc!

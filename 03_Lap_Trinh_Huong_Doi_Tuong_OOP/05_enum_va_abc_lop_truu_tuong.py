@@ -14,12 +14,13 @@ MỤC TIÊU BÀI HỌC:
 """
 
 from abc import ABC, abstractmethod
-from enum import Enum, IntEnum, StrEnum, Flag, auto
+from enum import Enum, IntEnum, StrEnum, Flag, auto, unique
 
 
 # ---------------------------------------------------------------- PHẦN 1: Enum
+@unique
 class TrangThaiDon(Enum):
-    """Trạng thái đơn hàng - chỉ có đúng 3 giá trị hợp lệ."""
+    """Trạng thái đơn hàng - dùng @unique để cấm tuyệt đối giá trị trùng nhau."""
     CHO_XAC_NHAN = 1
     DANG_GIAO = 2
     DA_GIAO = 3
@@ -80,7 +81,13 @@ def phan_2_flag():
 
 # ---------------------------------------------------------------- PHẦN 3: ABC
 class PhuongThucThanhToan(ABC):
-    """Bản thiết kế chung: mọi cách thanh toán PHẢI có hàm thanh_toan."""
+    """Bản thiết kế chung: mọi cách thanh toán PHẢI có thuộc tính tên và hàm thanh_toan."""
+
+    @property
+    @abstractmethod
+    def ten_phuong_thuc(self) -> str:
+        """Thuộc tính trừu tượng: lớp con bắt buộc phải cung cấp tên."""
+        pass
 
     @abstractmethod
     def thanh_toan(self, so_tien: int) -> str:
@@ -88,10 +95,14 @@ class PhuongThucThanhToan(ABC):
 
     def in_hoa_don(self, so_tien: int) -> str:
         """Hàm thường: dùng chung, lớp con được dùng miễn phí."""
-        return f"HÓA ĐƠN: {self.thanh_toan(so_tien)}"
+        return f"HÓA ĐƠN [{self.ten_phuong_thuc}]: {self.thanh_toan(so_tien)}"
 
 
 class TienMat(PhuongThucThanhToan):
+    @property
+    def ten_phuong_thuc(self) -> str:
+        return "Tiền Mặt"
+
     def thanh_toan(self, so_tien: int) -> str:
         return f"Trả tiền mặt {so_tien:,}đ"
 
@@ -99,6 +110,10 @@ class TienMat(PhuongThucThanhToan):
 class TheNganHang(PhuongThucThanhToan):
     def __init__(self, so_the: str):
         self.so_the = so_the
+
+    @property
+    def ten_phuong_thuc(self) -> str:
+        return "Thẻ Ngân Hàng"
 
     def thanh_toan(self, so_tien: int) -> str:
         return f"Quẹt thẻ ***{self.so_the[-4:]} số tiền {so_tien:,}đ"

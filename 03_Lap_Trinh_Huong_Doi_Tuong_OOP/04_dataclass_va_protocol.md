@@ -70,6 +70,41 @@ class SanPhamNangCao:
         object.__setattr__(self, "sort_index", self.gia)
 ```
 
+### 1.3. Cạm Bẫy Chết Người Của Người Mới: Giá Trị Mặc Định Có Thể Thay Đổi & `default_factory`
+
+> [!CAUTION]
+> **Cạm bẫy danh sách mặc định trong Dataclass:**
+> Khi muốn một trường mặc định là danh sách rỗng `[]` hoặc từ điển rỗng `{}`:
+> ```python
+> # ❌ SAI LẦM: Gán trực tiếp list rỗng
+> @dataclass
+> class GioHang:
+>     khach: str
+>     mon_hang: list = []  
+> # Ném lỗi ngay khi biên dịch: ValueError: mutable default <class 'list'> for field mon_hang is not allowed: use default_factory
+> ```
+> **Vì sao Python cấm?** Vì nếu gán `[]`, tất cả các đối tượng `GioHang` tạo ra sẽ **dùng chung một danh sách duy nhất trong RAM**! Người này thêm hàng sẽ làm xuất hiện hàng trong giỏ của người kia!
+> 
+> **Cách sửa chuẩn xác 100%**: Dùng `field(default_factory=list)` hoặc `field(default_factory=dict)`:
+> ```python
+> from dataclasses import dataclass, field
+> 
+> @dataclass
+> class GioHang:
+>     khach: str
+>     mon_hang: list[str] = field(default_factory=list)  # ✅ Mỗi đối tượng sinh ra một list mới toanh!
+> ```
+
+### 1.4. Chuyển Đổi Siêu Tốc Sang Dict và Tuple: `asdict()` & `astuple()`
+Để gửi dữ liệu qua API hoặc lưu vào file JSON, thư viện `dataclasses` cung cấp 2 hàm tiện ích cực mạnh:
+```python
+from dataclasses import asdict, astuple
+
+sp = SanPhamMoi("Chuột Không Dây", 250_000)
+thong_tin_dict = asdict(sp)    # {'ten': 'Chuột Không Dây', 'gia': 250000, 'the_loai': 'Chung'}
+thong_tin_tuple = astuple(sp)  # ('Chuột Không Dây', 250000, 'Chung')
+```
+
 ---
 
 ## 📜 2. Protocol (PEP 544) Là Gì? Vì Sao Lại Cần Nó Khi Đã Có `ABC`?

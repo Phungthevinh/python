@@ -3,78 +3,152 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 04_Ngoai_Le_Va_Tep_Tin
 Bài học: 03_context_managers_with_statement.py
-Tags: #context_manager #with_statement #enter_exit #contextlib #resource_management
-Cấp độ: Trung cấp đến Nâng cao
+Tags: #context_manager #with_statement #enter_exit #contextlib #suppress #redirect_stdout
+Cấp độ: Trung cấp đến Chuyên sâu
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
-1. Hiểu bản chất câu lệnh `with` trong việc giải phóng tài nguyên tự động (File, Kết nối DB, Lock).
-2. Xây dựng Context Manager bằng Lớp với phương thức `__enter__` và `__exit__`.
-3. Xây dựng Context Manager gọn nhẹ bằng decorator `@contextlib.contextmanager`.
-4. Áp dụng Context Manager đo thời gian thực thi (Performance Timer).
+1. Hiểu bản chất câu lệnh `with` trong việc giải phóng tài nguyên tự động.
+2. Xây dựng Context Manager bằng Lớp với `__enter__` và `__exit__`.
+3. Làm chủ cơ chế dập tắt ngoại lệ (Exception Suppression: `__exit__` trả về `True`).
+4. Xây dựng Context Manager gọn nhẹ bằng `@contextlib.contextmanager`.
+5. Quản lý đồng thời nhiều tài nguyên bằng cú pháp ngoặc đơn `with (...)`.
+6. Sử dụng các công cụ tiện ích từ module `contextlib`: `suppress` và `redirect_stdout`.
+==============================================================================
 """
 
+import io
+import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress, redirect_stdout
+from pathlib import Path
 from typing import Generator, Any
 
 
+# ==============================================================================
+# 1. CLASS-BASED CONTEXT MANAGER: ĐO THỜI GIAN & DẬP TẮT LỖI
+# ==============================================================================
+
 class BoDemThoiGian:
-    """Context Manager dạng Class dùng để đo đạc thời gian chạy code."""
+    """Đo đạc thời gian thực thi của một đoạn mã."""
     def __init__(self, ten_tac_vu: str) -> None:
         self.ten_tac_vu = ten_tac_vu
         self.thoi_gian_bat_dau: float = 0.0
 
     def __enter__(self) -> "BoDemThoiGian":
         self.thoi_gian_bat_dau = time.perf_counter()
-        print(f"  [START] Bắt đầu tác vụ '{self.ten_tac_vu}'...")
+        print(f"  [START] Bắt đầu tác vụ: '{self.ten_tac_vu}'...")
+        # Giá trị trả về ở đây chính là biến được gán sau từ khóa 'as'
         return self
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
         thoi_gian_chay = (time.perf_counter() - self.thoi_gian_bat_dau) * 1000
         print(f"  [END] Tác vụ '{self.ten_tac_vu}' hoàn tất trong: {thoi_gian_chay:.3f} ms")
-        # Trả về False để nếu có ngoại lệ xảy ra trong khối with, ngoại lệ sẽ tiếp tục nổi lên
+        # Trả về False để ngoại lệ (nếu có) tiếp tục nổi lên bình thường
         return False
 
 
-@contextmanager
-def quan_ly_ket_noi(ten_service: str) -> Generator[str, None, None]:
-    """Context Manager dạng hàm sử dụng decorator @contextmanager."""
-    print(f"  🔌 Thiết lập kết nối an toàn tới [{ten_service}]...")
-    ket_noi_id = f"CONN_ID_{ten_service.upper()}_888"
-    try:
-        # yield trả quyền kiểm soát vào bên trong khối lệnh `with`
-        yield ket_noi_id
-    finally:
-        # Khối finally được kích hoạt ngay khi thoát khối with
-        print(f"  🔒 Đã đóng và ngắt kết nối [{ten_service}] an toàn.")
+class BoQuaLoiChiaChoKhong:
+    """Minh họa cơ chế Exception Suppression: Trả về True trong __exit__."""
+    def __enter__(self) -> "BoQuaLoiChiaChoKhong":
+        return self
 
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
+        if exc_type is ZeroDivisionError:
+            print(f"  🛡️ [DẬP TẮT NGOẠI LỆ]: Đã phát hiện {exc_val}, dập tắt lỗi an toàn để code chạy tiếp!")
+            return True  # Nuốt lỗi thành công, chương trình không bị sập!
+        return False     # Các lỗi khác vẫn cho nổ bình thường
+
+
+# ==============================================================================
+# 2. FUNCTION-BASED CONTEXT MANAGER: @contextmanager
+# ==============================================================================
+
+@contextmanager
+def ket_noi_dich_vu(ten_dich_vu: str) -> Generator[str, None, None]:
+    """Tạo Context Manager dạng generator gọn nhẹ kèm khối bảo vệ try...finally."""
+    print(f"  🔌 Thiết lập kết nối an toàn tới [{ten_dich_vu}]...")
+    session_id = f"SESSION_{ten_dich_vu.upper()}_999"
+    try:
+        # yield nhường quyền điều khiển cho khối lệnh with
+        yield session_id
+    finally:
+        # Khối finally LUÔN LUÔN được chạy khi thoát khỏi with (kể cả có lỗi)
+        print(f"  🔒 Đã ngắt kết nối [{ten_dich_vu}] và dọn dẹp bộ nhớ.")
+
+
+# ==============================================================================
+# 3. THỰC THI KIỂM CHỨNG TẤT CẢ CÁC TRƯỜNG HỢP
+# ==============================================================================
 
 def main() -> None:
-    print("=" * 70)
-    print("📘 BÀI 04_03: QUẢN LÝ TÀI NGUYÊN VỚI CONTEXT MANAGERS")
-    print("=" * 70)
+    print("=" * 75)
+    print("📘 BÀI HỌC: QUẢN LÝ TÀI NGUYÊN VÀ CÂU LỆNH WITH TRONG PYTHON")
+    print("=" * 75)
 
-    # 1. Class-based Context Manager
+    # 1. Đo thời gian bằng Class Context Manager
     print("\n--- 1. CONTEXT MANAGER DẠNG CLASS (BỘ ĐẾM THỜI GIAN) ---")
-    print("--- INPUT ---: Thực thi vòng lặp tính tổng 1_000_000 số nguyên")
+    print("--- INPUT ---: Tính tổng của 500,000 số nguyên")
     print("--- OUTPUT ---:")
     with BoDemThoiGian("Tính toán số học lớn"):
-        tong = sum(i * 2 for i in range(1_000_000))
+        tong = sum(range(500_000))
     print(f"  Kết quả tính được: {tong:,}")
 
-    # 2. Generator-based Context Manager
-    print("\n--- 2. CONTEXT MANAGER DẠNG FUNCTION (@CONTEXTMANAGER) ---")
-    print("--- INPUT ---: Mở kết nối dịch vụ Redis Cache")
+    # 2. Cơ chế nuốt lỗi an toàn (Exception Suppression)
+    print("\n--- 2. CƠ CHẾ DẬP TẮT LỖI (EXCEPTION SUPPRESSION) VỚI RETURN TRUE ---")
+    print("--- INPUT ---: Cố tình thực hiện phép chia 10 / 0 bên trong khối with")
     print("--- OUTPUT ---:")
-    with quan_ly_ket_noi("RedisCache") as conn:
-        print(f"     -> Đang thực hiện tác vụ với: {conn}")
+    with BoQuaLoiChiaChoKhong():
+        ket_qua = 10 / 0
+    print("  -> Dòng code này VẪN CHẠY BÌNH THƯỜNG nhờ __exit__ trả về True!")
 
-    print("\n" + "=" * 70)
-    print("✅ Hoàn tất bài học!")
-    print("=" * 70)
+    # 3. Quản lý kết nối an toàn với @contextmanager
+    print("\n--- 3. CONTEXT MANAGER DẠNG HÀM (@CONTEXTMANAGER) ---")
+    print("--- INPUT ---: Mở phiên làm việc với dịch vụ PaymentGateway")
+    print("--- OUTPUT ---:")
+    with ket_noi_dich_vu("PaymentGateway") as session:
+        print(f"     * Đang xử lý giao dịch qua cổng: {session}")
+
+    # 4. Gom nhiều Context Manager bằng cú pháp ngoặc đơn with (...)
+    print("\n--- 4. GOM NHIỀU CONTEXT MANAGER VỚI CÚ PHÁP NGOẶC ĐƠN WITH (...) ---")
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        tep_nguon = tmp_path / "nguon.txt"
+        tep_dich = tmp_path / "dich.txt"
+        tep_nguon.write_text("dữ liệu quan trọng cần sao chép", encoding="utf-8")
+
+        # Mở đồng thời 2 tệp sạch đẹp bằng cặp ngoặc đơn
+        with (
+            open(tep_nguon, "r", encoding="utf-8") as f_in,
+            open(tep_dich, "w", encoding="utf-8") as f_out,
+        ):
+            f_out.write(f_in.read().upper())
+
+        print(f"  * Kết quả sao chép sang tệp đích: '{tep_dich.read_text(encoding='utf-8')}'")
+
+    # 5. Tuyệt chiêu contextlib.suppress
+    print("\n--- 5. TIỆN ÍCH CONTEXTLIB.SUPPRESS ---")
+    tep_khong_ton_tai = Path("tep_ao_khong_co_that_123456.xyz")
+    print(f"--- INPUT ---: Xóa tệp không tồn tại: {tep_khong_ton_tai}")
+    print("--- OUTPUT ---:")
+    # Thay vì viết try-except pass rườm rà, dùng suppress cực kỳ thanh lịch:
+    with suppress(FileNotFoundError):
+        tep_khong_ton_tai.unlink()
+    print("  -> Lỗi FileNotFoundError được bỏ qua an toàn mà không làm sập ứng dụng!")
+
+    # 6. Tuyệt chiêu contextlib.redirect_stdout
+    print("\n--- 6. TIỆN ÍCH CONTEXTLIB.REDIRECT_STDOUT ---")
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        print("Dòng 1: Bí mật hệ thống")
+        print("Dòng 2: Mã bảo mật OTP = 8899")
+    noi_dung_chuyen_huong = buffer.getvalue()
+    print(f"  * Dữ liệu đã hứng thành công từ lệnh print:\n{noi_dung_chuyen_huong.strip()}")
+
+    print("\n" + "=" * 75)
+    print("✅ BÀI HỌC HOÀN THÀNH: Bạn đã làm chủ 100% câu lệnh with và Context Managers!")
+    print("=" * 75)
 
 
 if __name__ == "__main__":
     main()
-

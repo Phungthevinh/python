@@ -2,25 +2,26 @@
 
 ---
 
-## 🎯 Giới Thiệu Trọng Tâm Bài Học
-Trong bài này, chúng ta sẽ làm chủ một trong những tính năng mạnh mẽ nhất của Python hiện đại:
-1. **Câu lệnh điều kiện `if - elif - else` và biểu thức 3 ngôi (Ternary Expression)**.
-2. **Quy tắc thụt lề (Indentation) và các lỗi cú pháp kinh điển**.
-3. **Làm chủ 5 kiểu so khớp mẫu trong Cấu trúc `match ... case` (PEP 634):**
-   - So khớp giá trị trực tiếp (Literal Patterns).
-   - So khớp chuỗi tuần tự (Sequence Patterns: `[cmd, x, y]` và `[cmd, *rest]`).
-   - So khớp từ điển (Mapping Patterns: `{"role": "admin", ...}`).
-   - So khớp điều kiện bảo vệ (Guards: `case ... if condition`).
-   - So khớp đối tượng lớp (Class Patterns: `case Lenh(action="STOP")`).
+## 💡 1. Khái Niệm Này Là Gì & Tại Sao Cần Rẽ Nhánh?
+
+### Ẩn dụ đời thực: Ngã ba đường, Đèn tín hiệu giao thông & Máy quét hành lý sân bay
+- **Câu lệnh `if - elif - else`**: Giống như khi bạn lái xe đến một **ngã ba đường có đèn tín hiệu giao thông**:
+  - *Nếu* đèn xanh: Đi tiếp (`if den == "xanh"`).
+  - *Ngược lại, nếu* đèn vàng: Đi chậm lại (`elif den == "vang"`).
+  - *Còn lại (đèn đỏ)*: Dừng xe ngay lập tức (`else`).
+  Mỗi thời điểm, bạn chỉ có thể chọn rẽ vào **đúng một làn đường duy nhất**!
+- **Cấu trúc `match ... case` (Structural Pattern Matching)**: Giống như một chiếc **máy quét an ninh tia X tự động ở sân bay**:
+  - Máy quét nhìn xuyên qua kiện hành lý của hành khách: nếu là kiện hàng chứa `["MOVE", x, y]`, máy chuyển tới băng chuyền robot; nếu là kiện hàng có nhãn `{"loai": "auth", "role": "admin"}`, máy tự động bóc tách tên người dùng và mở cửa ưu tiên! Vừa kiểm tra hình dạng (Pattern) vừa tự động rút trích dữ liệu ra ngoài cực kỳ thanh lịch.
 
 ---
 
-## 🔀 1. Cấu Trúc Điều Kiện `if - elif - else` & Toán Tử 3 Ngôi
+## 🔀 2. Bảng Cú Pháp Điều Kiện `if - elif - else` & 5 Dạng `match - case`
 
-### 1.1. Cấu trúc chuẩn
+### 2.1. Cấu trúc `if - elif - else` và Biểu thức ba ngôi (Ternary Operator):
 ```python
 diem = 8.5
 
+# Cấu trúc rẽ nhánh kinh điển
 if diem >= 9.0:
     xep_loai = "Xuất sắc"
 elif diem >= 8.0:
@@ -29,90 +30,27 @@ elif diem >= 5.0:
     xep_loai = "Đạt"
 else:
     xep_loai = "Chưa đạt"
+
+# Toán tử ba ngôi trên 1 dòng: <kết_quả_khi_đúng> if <điều_kiện> else <kết_quả_khi_sai>
+trang_thai = "Đỗ" if diem >= 5.0 else "Trượt"
 ```
 
-### 1.2. Biểu thức 3 ngôi (Ternary Operator) - Viết if/else trên 1 dòng
-Khi bạn chỉ muốn gán giá trị cho một biến tùy theo điều kiện:
-```python
-# Cú pháp: <giá_trị_nếu_đúng> if <điều_kiện> else <giá_trị_nếu_sai>
-trang_thai = "Đạt" if diem >= 5.0 else "Trượt"
-```
-Cách viết này cực kỳ gọn gàng, súc tích và mang đậm phong cách Pythonic!
+### 2.2. Bảng 5 dạng so khớp trong `match ... case` (Python 3.10 - 3.15):
+
+| Dạng khớp | Cú pháp mẫu | Mô tả hành vi |
+| :--- | :--- | :--- |
+| **1. Khớp giá trị (Literal)** | `case "PING":` | Khớp chính xác giá trị cụ thể |
+| **2. Khớp chuỗi (Sequence)** | `case ["MOVE", x, y]:`<br>`case ["LOG", *rest]:` | Khớp danh sách/tuple và tự động bóc tách các phần tử |
+| **3. Khớp từ điển (Mapping)** | `case {"role": "admin", "user": ten}:` | Khớp cấu trúc Dictionary và trích xuất giá trị theo khóa |
+| **4. Khớp có điều kiện bảo vệ (Guards)** | `case x if x > 0:` | Chỉ khớp khi thỏa mãn thêm điều kiện `if` |
+| **5. Khớp lớp đối tượng (Class Pattern)** | `case Lenh(action="STOP"):` | Khớp thể hiện của Class và bóc tách thuộc tính |
+| **Mặc định (Wildcard)** | `case _:` | Nhánh cuối cùng khớp với mọi trường hợp còn lại |
 
 ---
 
-## 🎯 2. Structural Pattern Matching (`match ... case`) Là Gì?
+## 📥📤 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
 
-Trước Python 3.10, nếu bạn nhận được một gói dữ liệu (Data Packet) phức tạp từ mạng và cần bóc tách kiểm tra, bạn phải viết hàng chục dòng `if isinstance(...) and ... and ...` rất rối rắm.  
-Từ **Python 3.10 trở đi và tối ưu vượt bậc trên Python 3.15**, cú pháp **`match ... case`** giống như một **máy quét tia X thông minh**, vừa kiểm tra kiểu dáng vừa tự động bóc tách các biến bên trong ra cùng một lúc!
-
----
-
-## 🧩 3. Mổ Xẻ 5 Dạng So Khớp Mẫu Của `match ... case`
-
-### Dạng 1: So khớp giá trị đơn thuần (Literal Pattern)
-```python
-match lenh:
-    case "PING":
-        return "PONG: Máy chủ sẵn sàng!"
-```
-
-### Dạng 2: So khớp chuỗi danh sách tuần tự (Sequence Pattern)
-Có thể bóc tách trực tiếp phần tử thứ nhất, thứ hai, hoặc dùng dấu sao `*rest` để thu gom phần còn lại:
-```python
-match goi_tin:
-    # Khớp nếu là danh sách có đúng 3 phần tử: phần tử đầu là "MOVE", 2 phần tử sau gán vào x và y
-    case ["MOVE", x, y]:
-        return f"Di chuyển robot tới tọa độ ({x}, {y})"
-
-    # Khớp nếu phần tử đầu là "BROADCAST", toàn bộ các phần tử phía sau gom vào tin_nhan
-    case ["BROADCAST", *tin_nhan]:
-        return f"Phát sóng thông điệp: {' '.join(tin_nhan)}"
-```
-
-### Dạng 3: So khớp Từ điển (Mapping Pattern)
-Tự động kiểm tra các khóa (keys) bên trong Dictionary:
-```python
-match user_data:
-    # Khớp nếu dictionary có khóa "role" là "admin", và tự trích xuất giá trị "user"
-    case {"loai": "auth", "user": ten_user, "role": "admin"}:
-        return f"Đăng nhập Admin: {ten_user} (Toàn quyền)"
-```
-
-### Dạng 4: So khớp kèm điều kiện bảo vệ (Guards: `if`)
-Chỉ khi mẫu khớp VÀ điều kiện `if` đúng thì khối `case` mới được chạy:
-```python
-match user_data:
-    case {"loai": "auth", "user": ten_user} if ten_user != "":
-        return f"Người dùng thông thường: {ten_user}"
-```
-
-### Dạng 5: So khớp Đối tượng Lớp (Class Pattern)
-Kiểm tra xem đối tượng có thuộc Class cụ thể hay không và bóc tách trực tiếp các thuộc tính của đối tượng đó:
-```python
-from dataclasses import dataclass
-
-@dataclass
-class LenhDieuKhien:
-    hanh_dong: str
-    toa_do: tuple[int, int]
-    uu_tien: bool = False
-
-match cmd:
-    case LenhDieuKhien(hanh_dong="STOP", uu_tien=True):
-        return "CẢNH BÁO: DỪNG KHẨN CẤP TOÀN BỘ HỆ THỐNG!"
-        
-    case LenhDieuKhien(hanh_dong=action, toa_do=(x, y)):
-        return f"Thực hiện '{action}' tại vị trí ({x}, {y})"
-
-    # Dấu gạch dưới _ là trường hợp mặc định (Wildcard) khi không khớp bất kỳ trường hợp nào ở trên
-    case _:
-        return "Gói lệnh không hợp lệ!"
-```
-
----
-
-## 📥📤 4. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh
+Mã nguồn hoàn chỉnh nằm trong tệp `03_cau_truc_dieu_kien_match_case.py`.
 
 ```python
 # File: 03_cau_truc_dieu_kien_match_case.py
@@ -152,28 +90,107 @@ def xu_ly_goi_tin(goi_tin: dict | list | LenhDieuKhien | str) -> str:
             return f"Gói tin không nhận dạng được: {goi_tin}"
 
 
-# --- THỰC THI KIỂM THỬ ĐẦU VÀO VÀ ĐẦU RA ---
-if __name__ == "__main__":
-    print("=" * 70)
-    print("📘 DEMO STRUCTURAL PATTERN MATCHING (MATCH - CASE)")
-    print("=" * 70)
+# --- KIỂM THỬ ĐẦU VÀO VÀ ĐẦU RA ---
+test_1 = ["MOVE", 100, 200]
+test_2 = {"loai": "auth", "user": "admin_root", "role": "admin"}
+test_3 = LenhDieuKhien("STOP", (0, 0), uu_tien=True)
 
-    tap_test = [
-        "PING",
-        ["MOVE", 120, 350],
-        ["BROADCAST", "Hệ", "thống", "bảo", "trì"],
-        {"loai": "auth", "user": "admin_root", "role": "admin"},
-        LenhDieuKhien(hanh_dong="STOP", toa_do=(0, 0), uu_tien=True),
-        (999, "UNKNOWN")
-    ]
+print("--- INPUT 1 ---:", test_1)
+print("--- OUTPUT 1 ---:", xu_ly_goi_tin(test_1))
 
-    for idx, test_input in enumerate(tap_test, start=1):
-        print(f"\n[Test Case {idx}]")
-        print(f"--- INPUT --- : {test_input}")
-        output = xu_ly_goi_tin(test_input)
-        print(f"--- OUTPUT ---: {output}")
+print("\n--- INPUT 2 ---:", test_2)
+print("--- OUTPUT 2 ---:", xu_ly_goi_tin(test_2))
 
-    print("\n" + "=" * 70)
-    print("✅ Hoàn tất bài học!")
-    print("=" * 70)
+print("\n--- INPUT 3 ---:", test_3)
+print("--- OUTPUT 3 ---:", xu_ly_goi_tin(test_3))
 ```
+
+### Kết quả hiển thị:
+```text
+--- INPUT 1 ---: ['MOVE', 100, 200]
+--- OUTPUT 1 ---: Di chuyển robot tới tọa độ (100, 200)
+
+--- INPUT 2 ---: {'loai': 'auth', 'user': 'admin_root', 'role': 'admin'}
+--- OUTPUT 2 ---: Đăng nhập Quản trị viên: admin_root (Full quyền)
+
+--- INPUT 3 ---: LenhDieuKhien(hanh_dong='STOP', toa_do=(0, 0), uu_tien=True)
+--- OUTPUT 3 ---: 🚨 CẢNH BÁO: DỪNG KHẨN CẤP HỆ THỐNG!
+```
+
+---
+
+## ⚠️ 4. Cạm Bẫy & Lỗi Sai Người Mới Thường Gặp
+
+> [!CAUTION]
+> **Cạm bẫy 1: Lỗi thụt lề (IndentationError) và quên dấu hai chấm `:`**
+> Python không dùng `{}` để đóng mở khối mã lệnh mà **dùng thụt lề 4 dấu cách (Spaces)**.
+> ```python
+> if diem >= 5:
+> print("Đỗ")  # ❌ IndentationError: expected an indented block!
+> 
+> # Cách sửa đúng: Thụt vào 4 dấu cách
+> if diem >= 5:
+>     print("Đỗ")  # ✅ Đúng
+> ```
+
+> [!WARNING]
+> **Cạm bẫy 2: Dùng toán tử so sánh `==` trong câu lệnh `case`**
+> ```python
+> # ❌ LỖI CÚ PHÁP:
+> match x:
+>     case == 10:  # SyntaxError: invalid syntax!
+> 
+> # ✅ CÁCH SỬA ĐÚNG: Ghi trực tiếp giá trị
+> match x:
+>     case 10:
+>         print("x bằng 10")
+> ```
+
+> [!NOTE]
+> **Cạm bẫy 3: Đặt tên biến trong `case` làm "bắt" nhầm mọi giá trị (Variable Capture)**
+> Nếu bạn định nghĩa một hằng số `ADMIN = "admin"` ở ngoài, rồi viết:
+> ```python
+> match role:
+>     case ADMIN:  # ⚠️ BẪY: Python hiểu 'ADMIN' ở đây là TÊN BIẾN MỚI để hứng giá trị, chứ KHÔNG PHẢI so sánh với hằng số ADMIN ở ngoài! Nhánh này sẽ khớp với MỌI role!
+> ```
+> **Cách sửa đúng:** Nếu muốn so sánh với biến/hằng số bên ngoài, hãy dùng dấu chấm `TenLop.HANG_SO` hoặc dùng điều kiện Guard:
+> ```python
+> match role:
+>     case r if r == ADMIN:
+>         print("Đúng là Admin!")
+> ```
+
+---
+
+## 📝 5. Bài Tập Thực Hành Tự Luyện
+
+### Đề bài:
+Một máy bán nước tự động nhận mã phím người dùng bấm:
+- Nếu bấm `"A1"`: Trả về `"Nước khoáng Lavie - 10k"`
+- Nếu bấm `"B2"`: Trả về `"Trà ô long không đường - 15k"`
+- Nếu bấm `"C3"`: Trả về `"Cà phê sữa đá - 20k"`
+- Bất kỳ mã nào khác: Trả về `"Mã sản phẩm không hợp lệ!"`
+
+Yêu cầu: Hãy dùng cấu trúc `match ... case` để viết hàm `lay_do_uong(ma: str) -> str`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+def lay_do_uong(ma: str) -> str:
+    match ma.strip().upper():
+        case "A1":
+            return "Nước khoáng Lavie - 10k"
+        case "B2":
+            return "Trà ô long không đường - 15k"
+        case "C3":
+            return "Cà phê sữa đá - 20k"
+        case _:
+            return "Mã sản phẩm không hợp lệ!"
+
+# Kiểm thử:
+print("A1 ->", lay_do_uong("a1"))   # Nước khoáng Lavie - 10k
+print("B2 ->", lay_do_uong("B2"))   # Trà ô long không đường - 15k
+print("X9 ->", lay_do_uong("X9"))   # Mã sản phẩm không hợp lệ!
+```
+</details>

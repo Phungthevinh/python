@@ -1,82 +1,163 @@
-# 📘 BÀI 02: KIỂM THỬ TỰ ĐỘNG (UNIT TESTING & PYTEST)
+# 📘 BÀI 02: KIỂM THỬ TỰ ĐỘNG (UNITTEST & PYTEST TOÀN DIỆN)
 
 ---
 
-## 💡 1. Kiểm Thử Tự Động (Unit Test) Là Gì?
+## 🎯 Góc Nhìn Người Học: Dây Chuyền KCS & Chiếc Phanh Khẩn Cấp
 
-Hãy tưởng tượng một nhà máy sản xuất điện thoại thông minh:
-- Trước khi đóng hộp bán ra thị trường, từng linh kiện nhỏ nhất (màn hình, camera, loa, cục pin) đều phải qua **băng chuyền kiểm tra chất lượng tự động (KCS / QC)**.
-- Trong phần mềm: **Unit Test (Kiểm thử đơn vị)** là những đoạn code nhỏ do chính bạn viết ra nhằm **tự động kiểm tra xem từng hàm của bạn có hoạt động đúng như mong đợi hay không**.
-- Nhờ Unit Test, mỗi khi bạn sửa code, bạn chỉ cần bấm 1 phím là toàn bộ 100 bài kiểm tra sẽ chạy trong 1 giây để bảo đảm bạn **không vô tình làm hỏng các tính năng cũ** (Chống lỗi hồi quy - Regression bug)!
-
----
-
-## 🧪 2. Các Lệnh Khẳng Định (Assertions) Cơ Bản
-
-Trong `unittest`, bạn dùng các câu lệnh khẳng định để đối chiếu kết quả:
-- **`self.assertEqual(a, b)`**: Khẳng định giá trị `a` phải bằng giá trị `b`.
-- **`self.assertTrue(x)`**: Khẳng định điều kiện `x` phải là `True`.
-- **`self.assertFalse(x)`**: Khẳng định điều kiện `x` phải là `False`.
-- **`self.assertRaises(LoạiLỗi)`**: Khẳng định khi đưa dữ liệu sai, hàm **bắt buộc phải ném ra lỗi tương ứng**.
+Hãy tưởng tượng bạn đang sản xuất những chiếc xe hơi cao cấp:
+- Nếu mỗi lần kỹ sư thay đổi một con ốc ở động cơ, chiếc xe phải được đem chạy thử 500 km ngoài đường cao tốc để xem có nổ lốp không (thử nghiệm thủ công bằng tay), công ty bạn sẽ phá sản vì quá tốn kém và nguy hiểm!
+- **Kiểm thử tự động (Unit Test)**: Giống như một **dàn cánh tay robot KCS (Kiểm tra chất lượng)** đứng ngay tại xưởng: Chỉ trong đúng 0.5 giây, robot sẽ tự động nhấn ga, bóp phanh, bật đèn xe 100 lần. Nếu mọi thứ xanh đèn, bạn yên tâm đẩy code lên cho hàng triệu khách hàng sử dụng!
+- **Chống lỗi hồi quy (Regression Bugs)**: Bạn sửa tính năng giảm giá cho khách VIP hôm nay, nhưng vô tình làm gãy tính năng thanh toán của khách thường. Nhờ Unit Test, lỗi sẽ bị bắt đứng lại ngay trên máy tính của bạn!
 
 ---
 
-## 📥📤 3. Ví Dụ Chạy Thử Hoàn Chỉnh
+## 1. So Sánh Hai Trường Phái: `unittest` vs `pytest`
+
+| Tiêu chí | `unittest` (Thư viện chuẩn) | `pytest` (Tiêu chuẩn công nghiệp số 1) |
+| :--- | :--- | :--- |
+| **Nguồn gốc** | Có sẵn trong Python (mô phỏng JUnit của Java) | Thư viện bên ngoài cài qua `pip/uv install pytest` |
+| **Cú pháp viết** | Bắt buộc phải viết `class` kế thừa `unittest.TestCase` | **Chỉ cần viết hàm thông thường**: `def test_...():` |
+| **Câu lệnh kiểm tra** | Rườm rà: `self.assertEqual(a, b)`, `self.assertTrue()` | **Tự nhiên & ngắn gọn**: `assert a == b` |
+| **Soi lỗi thất bại (Diff)** | Cơ bản | **Cực kỳ trực quan**: Chỉ rõ từng ký tự/phần tử khác nhau |
+| **Tái sử dụng dữ liệu** | `setUp()` và `tearDown()` cứng nhắc | **`@pytest.fixture`** cực kỳ linh hoạt và mạnh mẽ |
+| **Kiểm thử nhiều bộ data** | Viết vòng for hoặc dùng thư viện ngoài | **`@pytest.mark.parametrize`** tích hợp sẵn siêu mượt |
+
+---
+
+## 2. Bắt Đầu Viết Pytest Cực Đơn Giản
+
+Trong Pytest, bạn không cần kế thừa bất kỳ class nào:
 
 ```python
-# File: 02_unit_testing_pytest.py
-import unittest
+# test_ung_dung.py
+def tinh_tong(a, b):
+    return a + b
 
-# 1. HÀM CẦN ĐƯỢC KIỂM THỬ
-def tinh_tien_sau_giam_gia(gia_goc: float, phan_tram_giam: float) -> float:
-    if gia_goc < 0 or phan_tram_giam < 0 or phan_tram_giam > 100:
-        raise ValueError("Thông số giá hoặc tỷ lệ giảm không hợp lệ!")
-    return gia_goc * (1 - phan_tram_giam / 100)
+def test_tinh_tong_so_duong():
+    assert tinh_tong(2, 3) == 5
 
-
-# 2. BỘ KIỂM THỬ TỰ ĐỘNG
-class TestGiamGia(unittest.TestCase):
-    def test_giam_gia_20_phan_tram(self):
-        """100k giảm 20% phải ra đúng 80k"""
-        self.assertEqual(tinh_tien_sau_giam_gia(100.0, 20.0), 80.0)
-
-    def test_khong_giam_gia(self):
-        """Giảm 0% thì giá giữ nguyên"""
-        self.assertEqual(tinh_tien_sau_giam_gia(200.0, 0.0), 200.0)
-
-    def test_bao_loi_khi_giam_qua_100_phan_tram(self):
-        """Giảm 150% phải báo lỗi ValueError"""
-        with self.assertRaises(ValueError):
-            tinh_tien_sau_giam_gia(100.0, 150.0)
-
-
-# --- INPUT ---
-print("--- INPUT ---: Bắt đầu chạy bộ kiểm thử tự động:")
-
-# --- OUTPUT ---
-print("\n--- OUTPUT ---:")
-suite = unittest.TestLoader().loadTestsFromTestCase(TestGiamGia)
-runner = unittest.TextTestRunner(verbosity=2)
-ket_qua = runner.run(suite)
-
-if ket_qua.wasSuccessful():
-    print("\n🎉 CHÚC MỪNG: Tất cả các bài kiểm thử đều đạt chuẩn (PASS 100%)!")
+def test_tinh_tong_so_am():
+    assert tinh_tong(-1, -1) == -2
 ```
 
-### Kết quả trên màn hình:
-```text
---- INPUT ---: Bắt đầu chạy bộ kiểm thử tự động:
+Chỉ cần gõ lệnh `pytest` ở dòng lệnh, Pytest sẽ tự động tìm tất cả các file có tiền tố `test_*.py` và chạy toàn bộ các hàm bắt đầu bằng `test_*()`!
 
---- OUTPUT ---:
-test_bao_loi_khi_giam_qua_100_phan_tram (__main__.TestGiamGia) ... ok
-test_giam_gia_20_phan_tram (__main__.TestGiamGia) ... ok
-test_khong_giam_gia (__main__.TestGiamGia) ... ok
+---
 
-----------------------------------------------------------------------
-Ran 3 tests in 0.001s
+## 3. Khái Niệm Thần Thánh: Pytest Fixtures (`@pytest.fixture`)
 
-OK
+### Fixture là gì?
+Fixture là cơ chế giúp bạn chuẩn bị dữ liệu hoặc trạng thái môi trường trước khi chạy test (**Setup**), và dọn dẹp sạch sẽ sau khi test xong (**Teardown**).
 
-🎉 CHÚC MỪNG: Tất cả các bài kiểm thử đều đạt chuẩn (PASS 100%)!
+### Minh họa vòng đời với từ khóa `yield`:
+```mermaid
+flowchart TD
+    A["1. Bắt đầu bài Test"] --> B["2. Chạy khối trước 'yield' của Fixture: Tạo User trong DB"]
+    B --> C["3. Thực thi Hàm test_mua_hang(user)"]
+    C --> D["4. Hàm test xong, quay lại chạy khối sau 'yield'"]
+    D --> E["5. Xóa sạch User khỏi DB: Teardown hoàn tất!"]
 ```
 
+```python
+import pytest
+
+@pytest.fixture
+def ket_noi_database():
+    # PHẦN 1 (TRƯỚC YIELD): SETUP
+    db = khoi_tao_database_tam()
+    print("\n[Setup]: Đã kết nối DB tạm thời")
+
+    yield db # Chuyển quyền cho bài test sử dụng
+
+    # PHẦN 2 (SAU YIELD): TEARDOWN
+    db.dong_ket_noi()
+    print("\n[Teardown]: Đã xóa sạch DB tạm thời!")
+
+# Bài test chỉ cần truyền tên fixture vào tham số:
+def test_truy_van(ket_noi_database):
+    ket_qua = ket_noi_database.tim_kiem("nguyen_van_a")
+    assert ket_qua is not None
+```
+
+---
+
+## 4. Kiểm Thử Hàng Loạt Với `@pytest.mark.parametrize`
+
+Thay vì viết 5 hàm test lặp đi lặp lại chỉ khác mỗi tham số:
+
+```python
+import pytest
+
+@pytest.mark.parametrize("gia_goc, phan_tram, ky_vong", [
+    (100_000, 20, 80_000),
+    (200_000, 50, 100_000),
+    (500_000, 0,  500_000),
+    (100_000, 100, 0),
+])
+def test_tinh_giam_gia(gia_goc, phan_tram, ky_vong):
+    assert tinh_tien_sau_giam_gia(gia_goc, phan_tram) == ky_vong
+```
+
+---
+
+## 5. Bắt Lỗi Ngoại Lệ Với `pytest.raises`
+
+Để kiểm tra xem hàm của bạn có ném ra đúng lỗi mong muốn khi người dùng truyền dữ liệu bậy:
+
+```python
+import pytest
+
+def test_nem_loi_khi_gia_am():
+    with pytest.raises(ValueError, match="không được là số âm"):
+        tinh_tien_sau_giam_gia(-500, 10)
+```
+
+---
+
+## 6. Các Cờ Lệnh Thông Dụng Khi Chạy Pytest
+
+```bash
+# 1. Chạy tất cả các test trong dự án:
+pytest
+
+# 2. Chạy chi tiết kèm tên từng bài test (Verbose):
+pytest -v
+
+# 3. Cho phép in câu lệnh print ra màn hình trong lúc test:
+pytest -s
+
+# 4. Chỉ chạy các test có tên chứa từ khóa 'giam_gia':
+pytest -k "giam_gia"
+
+# 5. Dừng ngay lập tức khi gặp bài test đầu tiên bị fail:
+pytest -x
+```
+
+---
+
+## 7. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+
+### 📝 Bài tập 1: Viết test kiểm tra hàm kiểm tra mật khẩu
+Viết một hàm `kiem_tra_mat_khau(mk: str) -> bool`: Mật khẩu hợp lệ nếu dài ít nhất 8 ký tự và chứa ít nhất 1 chữ số. Viết bộ test Pytest dùng `@pytest.mark.parametrize` kiểm tra 4 trường hợp (hợp lệ, quá ngắn, không có số, chuỗi rỗng).
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 1</summary>
+
+```python
+import pytest
+
+def kiem_tra_mat_khau(mk: str) -> bool:
+    if len(mk) < 8:
+        return False
+    return any(char.isdigit() for char in mk)
+
+@pytest.mark.parametrize("mat_khau, ket_qua_dung", [
+    ("Python2026", True),     # Đạt cả 2 tiêu chí
+    ("ngan1", False),         # Quá ngắn (< 8 ký tự)
+    ("khongcoso", False),     # Đủ dài nhưng thiếu số
+    ("", False),              # Rỗng
+])
+def test_kiem_tra_mat_khau(mat_khau, ket_qua_dung):
+    assert kiem_tra_mat_khau(mat_khau) == ket_qua_dung
+```
+</details>

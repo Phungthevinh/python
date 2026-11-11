@@ -92,7 +92,23 @@ Người mới học Design Pattern rất hay mắc bệnh: *"Tay cầm chiếc 
 - **Lời khuyên**: Hãy bắt đầu từ cách đơn giản nhất (KISS - Keep It Simple, Stupid). Chỉ áp dụng Design Pattern khi bài toán thực sự phát sinh sự phức tạp và đòi hỏi khả năng mở rộng!
 
 ### ⚠️ Bẫy 2: Singleton trong môi trường đa luồng (Multi-threading)
-Nếu hai luồng chạy song song cùng lúc kiểm tra `cls._instance is None`, cả hai có thể cùng nhảy vào tạo ra hai cá thể khác nhau! Trong môi trường thực tế, người ta cần thêm khóa `threading.Lock()` để bảo vệ việc khởi tạo Singleton.
+Nếu hai luồng chạy song song cùng lúc kiểm tra `cls._instance is None`, cả hai có thể cùng nhảy vào tạo ra hai cá thể khác nhau! Trong môi trường thực tế, người ta cần thêm khóa `threading.Lock()` theo kỹ thuật Double-Checked Locking:
+
+```python
+import threading
+
+class ThreadSafeSingleton:
+    _instance = None
+    _lock = threading.Lock()
+
+    def __new__(cls, *args, **kwargs):
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:  # Kiểm tra lần 2 bên trong khóa an toàn
+                    cls._instance = super().__new__(cls)
+                    cls._instance.du_lieu = {}
+        return cls._instance
+```
 
 ---
 
