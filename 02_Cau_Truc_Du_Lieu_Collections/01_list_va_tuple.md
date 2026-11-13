@@ -48,25 +48,64 @@ Tuple chỉ có duy nhất 2 phương thức:
 
 ---
 
-## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
+## 3. Cách Lấy Phần Tử & Các Ví Dụ Thực Tế Chi Tiết
 
 Mã nguồn thực thi hoàn chỉnh nằm tại `01_list_va_tuple.py`.
 
-### 3.1. Kỹ thuật cắt lát mảng (Slicing) siêu cấp `[start:stop:step]`
+### 3.1. Truy xuất phần tử bằng chỉ số (Indexing)
+Trong Python, cả List và Tuple đều đánh số vị trí (index) bắt đầu từ **`0`** (từ trái sang phải) và hỗ trợ chỉ số âm bắt đầu từ **`-1`** (từ phải sang trái):
+
+```python
+trai_cay = ["táo", "chuối", "cam", "xoài"]
+# Index dương:  0       1       2       3
+# Index âm   : -4      -3      -2      -1
+
+print(trai_cay[0])   # "táo"  (phần tử đầu tiên)
+print(trai_cay[2])   # "cam"  (phần tử thứ 3)
+print(trai_cay[-1])  # "xoài" (phần tử cuối cùng - cực kỳ hay dùng!)
+print(trai_cay[-2])  # "cam"  (phần tử kế cuối)
+
+# Với Tuple cũng dùng cú pháp ngoặc vuông [] y hệt:
+toa_do = (10.76, 106.66)
+print(toa_do[0])     # 10.76
+print(toa_do[-1])    # 106.66
+```
+
+**Truy xuất danh sách/tuple lồng nhau (Nested):**
+```python
+ma_tran = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+print(ma_tran[1][2]) # 6 (hàng có index 1, cột có index 2)
+```
+
+> [!WARNING]
+> **Lỗi `IndexError`**: Nếu bạn truy cập vị trí không tồn tại (ví dụ `trai_cay[10]` hoặc `trai_cay[-5]`), Python sẽ báo lỗi `IndexError: list index out of range`. Hãy kiểm tra độ dài bằng `len(trai_cay)` trước khi lấy nếu không chắc chắn.
+
+### 3.2. Kỹ thuật cắt lát mảng (Slicing) siêu cấp `[start:stop:step]`
+Slicing giúp bạn lấy ra **một đoạn nhiều phần tử** (trả về một List mới nếu gốc là List, hoặc Tuple mới nếu gốc là Tuple) mà không làm thay đổi dữ liệu gốc. Lưu ý: phần tử tại `stop` sẽ **không** được lấy (nửa khoảng `[start, stop)`).
 ```python
 ds = [10, 20, 30, 40, 50, 60, 70, 80]
 # Vị trí dương:  0   1   2   3   4   5   6   7
 # Vị trí âm   : -8  -7  -6  -5  -4  -3  -2  -1
 
 print("Lấy từ index 2 đến trước 6 :", ds[2:6])  # [30, 40, 50, 60]
+print("Lấy từ đầu đến trước index 3 :", ds[:3])   # [10, 20, 30]
 print("Nhảy cóc bước 2 (bỏ cách 1) :", ds[::2])  # [10, 30, 50, 70]
 print("Đảo ngược danh sách cực nhanh :", ds[::-1]) # [80, 70, 60, 50, 40, 30, 20, 10]
 print("Lấy 3 phần tử cuối cùng     :", ds[-3:])  # [60, 70, 80]
 ```
 
-### 3.2. Giải nén mở rộng (Extended Unpacking) với `*`
+### 3.3. Giải nén phần tử (Unpacking & Extended Unpacking)
+Bạn có thể "bóc tách" trực tiếp các phần tử ra nhiều biến cùng lúc:
 ```python
-# Cho danh sách điểm thi gồm nhiều con điểm
+# 1. Unpacking cơ bản (số biến phải khớp đúng số phần tử)
+rgb = (255, 128, 0)
+red, green, blue = rgb
+print(red, green, blue) # 255 128 0
+
+# 2. Extended Unpacking với dấu * (thu gom phần còn lại)
 bang_diem = (10, 9, 8, 7, 6, 9)
 
 # Ta muốn lấy điểm đầu tiên, điểm cuối cùng, và toàn bộ điểm ở giữa
@@ -74,6 +113,16 @@ dau, *giua, cuoi = bang_diem
 print(f"Điểm đầu: {dau} | Điểm giữa: {giua} | Điểm cuối: {cuoi}")
 # giua tự động thu gom các phần tử còn lại thành một List: [9, 8, 7, 6]
 ```
+
+### 3.4. Rút phần tử ra khỏi List với `pop()` (Lấy và Xóa)
+Khác với Indexing (`ds[i]`) chỉ **đọc** giá trị và giữ nguyên danh sách, `ds.pop(i)` sẽ **rút hẳn phần tử** tại vị trí `i` ra khỏi List (mặc định là phần tử cuối cùng nếu không truyền `i`):
+```python
+hang_doi = ["Khách A", "Khách B", "Khách C"]
+nguoi_dau = hang_doi.pop(0)   # Rút phần tử đầu tiên
+print("Đang phục vụ:", nguoi_dau) # Khách A
+print("Còn lại     :", hang_doi)  # ['Khách B', 'Khách C']
+```
+*(Lưu ý: Tuple là bất biến nên **không** có phương thức `pop()`.)*
 
 ---
 
