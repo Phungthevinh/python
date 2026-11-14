@@ -50,6 +50,9 @@ print(f"Danh sách: {", ".join([f"#{item.upper()}" for item in ds])}")
 | **Walrus** | `:=` | `if (n := len(ds)) > 5:` | Vừa gán giá trị vừa kiểm tra điều kiện |
 | **So sánh giá trị** | `==`, `!=` | `a == b` | Hai vật có cùng nội dung hay không |
 | **So sánh vùng nhớ**| `is`, `is not` | `a is None` | Hai vật có cùng là một ô nhớ RAM duy nhất |
+| **Logic kết hợp** | `and`, `or`, `not` | `a > 0 and b > 0` | Kết hợp/đảo ngược điều kiện (ngắn mạch, trả về toán hạng với `and`/`or`) |
+| **Thành viên** | `in`, `not in` | `x in ("A", "B")` | Kiểm tra phần tử có nằm trong tập hợp/chuỗi không |
+| **Gộp điều kiện** | `all()`, `any()` | `all([dk1, dk2])` | `all`: tất cả đều đúng; `any`: ít nhất 1 cái đúng |
 
 ---
 

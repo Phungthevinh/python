@@ -37,24 +37,46 @@ def demo_toan_tu_so_hoc() -> None:
 
 def demo_logic_va_so_sanh() -> None:
     """
-    Minh họa so sánh chuỗi liên hoàn, toán tử logic rút gọn (Short-circuit).
+    Minh họa so sánh chuỗi liên hoàn, toán tử logic (and, or, not),
+    cơ chế ngắn mạch (Short-circuit) và hàm all() / any().
     """
-    print("\n--- 2. SO SÁNH LIÊN HOÀN VÀ TOÁN TỬ LOGIC ---")
+    print("\n--- 2. SO SÁNH LIÊN HOÀN VÀ TOÁN TỬ LOGIC (AND / OR / NOT) ---")
     diem_so = 85
+    tuoi = 20
+    co_the_sinh_vien = True
+    bi_khoa_tai_khoan = False
+    ten = ""
+    danh_sach: list[int] = []
 
     print("--- INPUT ---")
-    print(f"diem_so = {diem_so}")
+    print(f"diem_so = {diem_so}, tuoi = {tuoi}, co_the_sinh_vien = {co_the_sinh_vien}")
+    print(f"bi_khoa_tai_khoan = {bi_khoa_tai_khoan}, ten = '{ten}', danh_sach = {danh_sach}")
 
     print("--- OUTPUT ---")
     # Python hỗ trợ so sánh liên hoàn (Chained comparisons)
     hop_le = 0 <= diem_so <= 100
     print(f"Kiểm tra 0 <= diem_so <= 100: {hop_le}")
 
-    # Đánh giá ngắn mạch (Short-circuiting evaluation)
-    # Nếu vế đầu của 'or' là True, vế sau không bao giờ được tính!
-    ten = ""
+    # Kết hợp and, or, not trong biểu thức điều kiện
+    duoc_giam_gia = (tuoi < 22 and co_the_sinh_vien) or diem_so >= 90
+    duoc_truy_cap = not bi_khoa_tai_khoan and co_the_sinh_vien
+    print(f"Được giảm giá (and/or): {duoc_giam_gia}")
+    print(f"Được truy cập (not/and): {duoc_truy_cap}")
+
+    # Đánh giá ngắn mạch (Short-circuiting evaluation):
+    # - 'or' trả về toán hạng Truthy đầu tiên (hoặc toán hạng cuối nếu đều Falsy)
     ten_hien_thi = ten or "Khách vô danh"
     print(f"Giá trị mặc định với 'or': '{ten_hien_thi}'")
+
+    # - 'and' dừng ngay khi gặp Falsy, tránh lỗi IndexError khi danh_sach rỗng
+    phan_tu_dau_la_10 = len(danh_sach) > 0 and danh_sach[0] == 10
+    print(f"Kiểm tra an toàn danh_sach[0] == 10 với 'and': {phan_tu_dau_la_10}")
+    print(f"'Admin' and 'OK' trả về giá trị toán hạng: {'Admin' and 'OK'}")
+
+    # Gộp nhiều điều kiện sạch sẽ với all() và any()
+    cac_dieu_kien = [tuoi >= 18, not bi_khoa_tai_khoan, 0 <= diem_so <= 100]
+    print(f"Tất cả điều kiện đều đạt all(): {all(cac_dieu_kien)}")
+    print(f"Có ít nhất 1 điều kiện đạt any([False, diem_so >= 80]): {any([False, diem_so >= 80])}")
 
 
 def demo_toan_tu_walrus() -> None:

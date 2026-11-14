@@ -51,13 +51,31 @@ def demo_if_else_co_ban(diem: float) -> str:
     return f"Trạng thái: {trang_thai} | Xếp loại: {xep_loai}"
 
 
+def demo_dieu_kien_ket_hop(tuoi: int, co_ve: bool, vai_tro: str) -> str:
+    """
+    Minh họa kết hợp nhiều điều kiện với and, or, not, in và all() / any().
+    """
+    if vai_tro == "banned":
+        return "Từ chối: Tài khoản đang bị khóa."
+
+    # Kết hợp nhiều điều kiện bằng 'and', 'or', 'not', và 'in'
+    if (tuoi >= 18 and co_ve) or vai_tro in ("admin", "vip"):
+        uu_dai = " (Kèm ưu đãi)" if not co_ve and vai_tro == "vip" else ""
+        return f"Được phép vào cổng!{uu_dai}"
+
+    if any([tuoi < 18, not co_ve]):
+        return "Chưa đủ điều kiện (cần đủ 18 tuổi và có vé)."
+
+    return "Không xác định"
+
+
 def xu_ly_goi_tin_match_case(goi_tin: dict | list | LenhDieuKhien | str) -> str:
     """
     Sử dụng match-case để phân giải linh hoạt cấu trúc gói tin dữ liệu.
     """
     match goi_tin:
-        # Trường hợp 1: So khớp chuỗi đơn giản
-        case "PING":
+        # Trường hợp 1: So khớp chuỗi đơn giản & OR pattern (|)
+        case "PING" | "HEALTH":
             return "PONG: Máy chủ hoạt động tốt!"
 
         # Trường hợp 2: So khớp cấu trúc danh sách tuần tự
@@ -96,6 +114,12 @@ def main() -> None:
     diem_thi = 8.5
     print(f"--- INPUT ---\nĐiểm thi: {diem_thi}")
     print(f"--- OUTPUT ---\n{demo_if_else_co_ban(diem_thi)}")
+
+    # 1b. Demo điều kiện kết hợp and / or / not / in
+    print("\n--- 1B. KẾT HỢP ĐIỀU KIỆN (AND / OR / NOT / IN) ---")
+    print("tuoi=20, co_ve=True, vai_tro='guest' ->", demo_dieu_kien_ket_hop(20, True, "guest"))
+    print("tuoi=16, co_ve=False, vai_tro='vip'  ->", demo_dieu_kien_ket_hop(16, False, "vip"))
+    print("tuoi=17, co_ve=True, vai_tro='guest' ->", demo_dieu_kien_ket_hop(17, True, "guest"))
 
     # 2. Demo match-case
     print("\n--- 2. MATCH - CASE VỚI CÁC KIỂU DỮ LIỆU ĐA DẠNG ---")

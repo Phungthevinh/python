@@ -35,14 +35,39 @@ else:
 trang_thai = "Đỗ" if diem >= 5.0 else "Trượt"
 ```
 
-### 2.2. Bảng 5 dạng so khớp trong `match ... case` (Python 3.10 - 3.15):
+### 2.2. Kết hợp nhiều điều kiện trong `if - elif` với `and`, `or`, `not`, `in` và `all()` / `any()`:
+Khi điều kiện thực tế có nhiều tiêu chí, ta kết hợp chúng bằng toán tử logic (lưu ý thứ tự ưu tiên `not` ➔ `and` ➔ `or`, nên dùng `()` để rõ nghĩa):
+```python
+tuoi = 20
+co_ve = True
+la_vip = False
+vai_tro = "mod"
+
+# 1. Kết hợp and / or / not kèm ngoặc tròn ()
+if (tuoi >= 18 and co_ve) or la_vip:
+    print("Được phép vào rạp!")
+
+if not la_vip and tuoi < 22:
+    print("Áp dụng vé ưu đãi sinh viên.")
+
+# 2. Dùng 'in' thay cho chuỗi 'or' dài dòng
+# Thay vì: if vai_tro == "admin" or vai_tro == "mod" or vai_tro == "editor":
+if vai_tro in ("admin", "mod", "editor"):
+    print("Có quyền quản trị!")
+
+# 3. Dùng all() / any() khi có nhiều điều kiện độc lập
+if all([tuoi >= 18, co_ve, vai_tro != "banned"]):
+    print("Đủ tất cả điều kiện!")
+```
+
+### 2.3. Bảng 5 dạng so khớp trong `match ... case` (Python 3.10 - 3.15):
 
 | Dạng khớp | Cú pháp mẫu | Mô tả hành vi |
 | :--- | :--- | :--- |
-| **1. Khớp giá trị (Literal)** | `case "PING":` | Khớp chính xác giá trị cụ thể |
+| **1. Khớp giá trị (Literal & OR `\|`)** | `case "PING":`<br>`case "A1" \| "A2":` | Khớp chính xác giá trị cụ thể (dùng `\|` để khớp nhiều mẫu tương tự `or`) |
 | **2. Khớp chuỗi (Sequence)** | `case ["MOVE", x, y]:`<br>`case ["LOG", *rest]:` | Khớp danh sách/tuple và tự động bóc tách các phần tử |
 | **3. Khớp từ điển (Mapping)** | `case {"role": "admin", "user": ten}:` | Khớp cấu trúc Dictionary và trích xuất giá trị theo khóa |
-| **4. Khớp có điều kiện bảo vệ (Guards)** | `case x if x > 0:` | Chỉ khớp khi thỏa mãn thêm điều kiện `if` |
+| **4. Khớp có điều kiện bảo vệ (Guards)** | `case x if x > 0 and x % 2 == 0:` | Chỉ khớp khi thỏa mãn thêm điều kiện `if` (có thể kết hợp `and`, `or`, `not`) |
 | **5. Khớp lớp đối tượng (Class Pattern)** | `case Lenh(action="STOP"):` | Khớp thể hiện của Class và bóc tách thuộc tính |
 | **Mặc định (Wildcard)** | `case _:` | Nhánh cuối cùng khớp với mọi trường hợp còn lại |
 
@@ -158,6 +183,21 @@ print("--- OUTPUT 3 ---:", xu_ly_goi_tin(test_3))
 > match role:
 >     case r if r == ADMIN:
 >         print("Đúng là Admin!")
+> ```
+
+> [!WARNING]
+> **Cạm bẫy 4: Viết sai điều kiện gộp `if role == "admin" or "mod":`**
+> ```python
+> role = "guest"
+> # ❌ SAI: ("guest" == "admin") or ("mod") -> False or "mod" -> "mod" (Truthy -> luôn vào nhánh if!)
+> if role == "admin" or "mod":
+>     print("Chào quản trị viên!")
+>
+> # ✅ ĐÚNG: Lặp lại biến so sánh hoặc dùng toán tử 'in'
+> if role == "admin" or role == "mod":
+>     print("Chào quản trị viên!")
+> if role in ("admin", "mod"):
+>     print("Chào quản trị viên!")
 > ```
 
 ---

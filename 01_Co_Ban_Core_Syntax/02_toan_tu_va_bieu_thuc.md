@@ -40,15 +40,33 @@ if 0 <= diem <= 100:
     print("Điểm số hợp lệ!")
 ```
 
-### 2.3. Cơ chế đánh giá ngắn mạch (Short-Circuit Evaluation):
-- **`or`**: Nếu vế thứ nhất là `True`, Python **bỏ qua vế thứ hai** và trả về giá trị của vế đầu ngay lập tức.
+### 2.3. Toán tử Logic (`and`, `or`, `not`) & Cơ chế đánh giá ngắn mạch (Short-Circuit):
+
+| Toán tử | Ý nghĩa | Quy tắc hoạt động | Ví dụ | Kết quả |
+| :--- | :--- | :--- | :--- | :---: |
+| **`and`** (Và) | Đúng khi **TẤT CẢ** đều đúng | Trả về toán hạng **Falsy đầu tiên**, hoặc toán hạng cuối nếu tất cả đều Truthy | `True and False`<br>`"Admin" and "OK"` | `False`<br>`"OK"` |
+| **`or`** (Hoặc) | Đúng khi **ÍT NHẤT 1** cái đúng | Trả về toán hạng **Truthy đầu tiên**, hoặc toán hạng cuối nếu tất cả đều Falsy | `True or False`<br>`"" or "Mặc định"` | `True`<br>`"Mặc định"` |
+| **`not`** (Phủ định) | Đảo ngược chân trị | **Luôn trả về `bool`** (`True` hoặc `False`) | `not True`<br>`not ""` | `False`<br>`True` |
+
+#### Cơ chế đánh giá ngắn mạch (Short-Circuit Evaluation):
+- **`or`**: Nếu vế thứ nhất là Truthy (`True`), Python **bỏ qua vế thứ hai** và trả về giá trị của vế đầu ngay lập tức (thường dùng để gán giá trị mặc định):
   ```python
   ten_hien_thi = ten_nguoi_dung or "Khách vô danh"
   ```
-- **`and`**: Nếu vế thứ nhất là `False`, Python **lập tức dừng lại**, không chạy vế thứ hai. Giúp tránh lỗi truy cập phần tử mảng rỗng:
+- **`and`**: Nếu vế thứ nhất là Falsy (`False`), Python **lập tức dừng lại**, không chạy vế thứ hai. Giúp tránh lỗi truy cập phần tử mảng rỗng hoặc chia cho 0:
   ```python
   if len(danh_sach) > 0 and danh_sach[0] == 10:
       print("Có phần tử 10")
+  ```
+- **Gộp nhiều điều kiện gọn gàng với `all()` và `any()`**:
+  ```python
+  # Thay vì viết: if dk1 and dk2 and dk3:
+  if all([tuoi >= 18, co_bang_lai, not da_uong_ruou]):
+      print("Được phép lái xe!")
+
+  # Thay vì viết: if la_admin or la_mod or la_chu_so_huu:
+  if any([la_admin, la_mod, la_chu_so_huu]):
+      print("Có quyền chỉnh sửa!")
   ```
 
 ### 2.4. Phân biệt `==` (Equality) vs `is` (Identity):
@@ -139,6 +157,12 @@ ds_a is ds_b (So sánh ĐỊA CHỈ NHỚ): False
 > y = "" or "Mặc định"     # y nhận giá trị "Mặc định" (vì "" là Falsy)
 > z = "Admin" and "OK"     # z nhận giá trị "OK" (vì cả 2 đều Truthy)
 > ```
+
+> [!WARNING]
+> **Cạm bẫy 4: Nhầm lẫn `if x == "A" or "B":` và nhầm `and`/`or` với `&`/`|`**
+> - **Lỗi kinh điển**: Viết `if vai_tro == "admin" or "mod":` sẽ **LUÔN ĐÚNG**! Vì Python hiểu là `(vai_tro == "admin") or ("mod")`, mà `"mod"` là chuỗi khác rỗng (Truthy).
+>   - **Cách sửa đúng**: `if vai_tro == "admin" or vai_tro == "mod":` hoặc gọn hơn `if vai_tro in ("admin", "mod"):`.
+> - **Phân biệt `and`/`or` với `&`/`|`**: `and`, `or`, `not` là toán tử **logic** (kiểm tra điều kiện, có ngắn mạch). Còn `&`, `|` là toán tử **bitwise** (thao tác từng bit nhị phân hoặc phép giao/hợp trên `set`). Không dùng `&`/`|` thay cho `and`/`or` trong câu lệnh `if` thông thường!
 
 ---
 
