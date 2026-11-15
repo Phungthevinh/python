@@ -35,6 +35,22 @@ else:
 trang_thai = "Đỗ" if diem >= 5.0 else "Trượt"
 ```
 
+#### Khi nào khối lệnh trong `if` được thực thi?
+- **Điều kiện đúng (Truthy)**: Python đánh giá biểu thức sau `if` qua `bool(<biểu_thức>)`. Nếu kết quả là `True` (hoặc thuộc nhóm **Truthy**), khối lệnh bên trong `if` sẽ chạy.
+  - **Truthy (Được chạy)**: Phép so sánh/logic đúng (`diem >= 5`, `a != b`), số khác `0` (`1`, `-5`, `0.5`), chuỗi không rỗng (`"An"`, `" "`), collection có phần tử (`[1]`, `{"k": "v"}`).
+  - **Falsy (Bị bỏ qua)**: `False`, `None`, số `0`, `0.0`, chuỗi rỗng `""`, và các collection rỗng (`[]`, `()`, `{}`, `set()`).
+- **Thứ tự kiểm tra `if - elif - else`**: Python kiểm tra từ **trên xuống dưới**. Nhánh **đầu tiên** có điều kiện Truthy sẽ được thực thi, sau đó Python **bỏ qua toàn bộ các nhánh còn lại** (kể cả khi điều kiện bên dưới cũng đúng). Nhánh `else` chỉ chạy khi mọi `if` và `elif` phía trên đều Falsy.
+
+```python
+ten = "An"
+if ten:          # "An" không rỗng (Truthy) -> CHẠY
+    print("Xin chào", ten)
+
+so_luong = 0
+if so_luong:     # 0 là Falsy -> BỎ QUA
+    print("Còn hàng")
+```
+
 ### 2.2. Kết hợp nhiều điều kiện trong `if - elif` với `and`, `or`, `not`, `in` và `all()` / `any()`:
 Khi điều kiện thực tế có nhiều tiêu chí, ta kết hợp chúng bằng toán tử logic (lưu ý thứ tự ưu tiên `not` ➔ `and` ➔ `or`, nên dùng `()` để rõ nghĩa):
 ```python
