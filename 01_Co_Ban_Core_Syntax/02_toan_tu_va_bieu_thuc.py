@@ -53,6 +53,10 @@ def demo_logic_va_so_sanh() -> None:
     print(f"bi_khoa_tai_khoan = {bi_khoa_tai_khoan}, ten = '{ten}', danh_sach = {danh_sach}")
 
     print("--- OUTPUT ---")
+    # Toán tử so sánh cơ bản (==, !=, >, <, >=, <=)
+    print(f"So sánh bằng (diem_so == 85) : {diem_so == 85}")
+    print(f"So sánh khác (diem_so != 100): {diem_so != 100}")
+
     # Python hỗ trợ so sánh liên hoàn (Chained comparisons)
     hop_le = 0 <= diem_so <= 100
     print(f"Kiểm tra 0 <= diem_so <= 100: {hop_le}")

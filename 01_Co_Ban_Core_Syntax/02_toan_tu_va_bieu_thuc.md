@@ -32,7 +32,20 @@ x, y = 17, 5
 | **Chia lấy dư (Modulo)** | `%` | `17 % 5` | `2` | Lấy phần dư của phép chia: `17 = 5 * 3 + 2`. |
 | **Lũy thừa (Mũ)** | `**` | `2 ** 4` | `16` | `2^4 = 2 * 2 * 2 * 2 = 16`. |
 
-### 2.2. So sánh liên hoàn (Chained Comparisons):
+### 2.2. Toán tử So sánh (`==`, `!=`, `>`, `<`, `>=`, `<=`) & So sánh liên hoàn:
+
+Các toán tử so sánh luôn trả về giá trị kiểu `bool` (`True` hoặc `False`):
+
+| Phép so sánh | Ký hiệu | Ví dụ (`x = 17, y = 5`) | Kết quả | Ý nghĩa |
+| :--- | :---: | :---: | :---: | :--- |
+| **Bằng nhau** | `==` | `x == y` | `False` | Kiểm tra hai **giá trị** có bằng nhau không (khác với `=` là phép gán) |
+| **Khác nhau** | `!=` | `x != y` | `True` | Kiểm tra hai **giá trị** có **không bằng nhau** (khác nhau) không |
+| **Lớn hơn** | `>` | `x > y` | `True` | Vế trái lớn hơn vế phải |
+| **Nhỏ hơn** | `<` | `x < y` | `False` | Vế trái nhỏ hơn vế phải |
+| **Lớn hơn hoặc bằng** | `>=` | `x >= 17` | `True` | Vế trái lớn hơn hoặc bằng vế phải |
+| **Nhỏ hơn hoặc bằng** | `<=` | `y <= 5` | `True` | Vế trái nhỏ hơn hoặc bằng vế phải |
+
+#### So sánh liên hoàn (Chained Comparisons):
 Trong Python, bạn được viết điều kiện kép tự nhiên như công thức toán học cấp 2:
 ```python
 # Thay vì viết: if diem >= 0 and diem <= 100:
@@ -69,11 +82,11 @@ if 0 <= diem <= 100:
       print("Có quyền chỉnh sửa!")
   ```
 
-### 2.4. Phân biệt `==` (Equality) vs `is` (Identity):
-- `==`: So sánh xem **NỘI DUNG (GIÁ TRỊ)** của hai biến có bằng nhau không.
-- `is`: So sánh xem **ĐỊA CHỈ VÙNG NHỚ (ID)** của hai biến có trỏ chung vào cùng một đối tượng trong RAM không.
+### 2.4. Phân biệt `==` / `!=` (Equality) vs `is` / `is not` (Identity):
+- `==` và `!=`: So sánh xem **NỘI DUNG (GIÁ TRỊ)** của hai biến có bằng nhau / khác nhau không.
+- `is` và `is not`: So sánh xem **ĐỊA CHỈ VÙNG NHỚ (ID)** của hai biến có trỏ chung vào cùng một đối tượng trong RAM không.
 > [!IMPORTANT]
-> Luôn luôn dùng `is None` hoặc `is not None` thay vì `== None`.
+> Luôn luôn dùng `is None` hoặc `is not None` thay vì `== None` hay `!= None`.
 
 ### 2.5. Toán tử Walrus `:=` (Assignment Expression - PEP 572):
 Vừa gán giá trị vào biến vừa sử dụng giá trị đó trong biểu thức kiểm tra điều kiện ngay lập tức:
