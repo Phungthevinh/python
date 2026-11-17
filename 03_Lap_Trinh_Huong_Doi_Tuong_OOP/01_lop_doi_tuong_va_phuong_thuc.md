@@ -155,6 +155,22 @@ class TaiKhoanNganHang:
        └── [Đối tượng 2: tk_binh] ---> chu_tk = "Bình", so_du = 50 triệu
 ```
 
+**Cách gọi và truy cập từ bên ngoài:**
+```python
+tk_an = TaiKhoanNganHang("An", 10_000_000)
+
+# 1. Truy cập thuộc tính của RIÊNG đối tượng (qua biến đối tượng):
+print(tk_an.chu_tk)                    # ✅ "An"
+print(tk_an.so_du)                     # ✅ 10000000
+
+# 2. Truy cập thuộc tính DÙNG CHUNG của cả lớp (qua tên Class hoặc đối tượng):
+print(TaiKhoanNganHang.lai_suat_nam)   # ✅ 0.05
+print(tk_an.lai_suat_nam)              # ✅ 0.05 (tìm trên tk_an không có -> tự tìm lên Class)
+
+# ❌ LỖI HAY GẶP: Gọi thuộc tính cá nhân trực tiếp qua tên Class:
+# print(TaiKhoanNganHang.chu_tk)       # AttributeError! Khuôn đúc ngân hàng không có tên chủ tài khoản!
+```
+
 ---
 
 ## ⚙️ 4. Phân Biệt 3 Loại Phương Thức Trong Python
@@ -166,6 +182,37 @@ Trong một Class chuyên nghiệp, bạn sẽ thấy 3 loại hàm khác nhau:
 | **1. Instance Method** (Phương thức thể hiện) | `def ham(self, ...):` | `self` | Thao tác trên dữ liệu của **riêng cá nhân đối tượng đó** (ví dụ: rút tiền từ ví của anh An). |
 | **2. Class Method** (Phương thức lớp) | `@classmethod`<br>`def ham(cls, ...):` | `cls` (Class) | Thao tác trên dữ liệu **dùng chung của cả lớp** (ví dụ: Thống đốc đổi lãi suất toàn ngân hàng). |
 | **3. Static Method** (Phương thức tĩnh) | `@staticmethod`<br>`def ham(...):` | Không có `self` hay `cls` | Hàm tiện ích độc lập, không cần đọc hay sửa dữ liệu của ai (ví dụ: Kiểm tra xem chuỗi số tài khoản có đúng định dạng số không). |
+
+**Ví dụ cách viết và cách gọi từng loại từ bên ngoài:**
+```python
+class TaiKhoan:
+    lai_suat = 0.05
+
+    def __init__(self, chu_tk: str):
+        self.chu_tk = chu_tk
+
+    # 1. Instance Method: gọi qua đối tượng -> tk.in_ten()
+    def in_ten(self):
+        print(f"Chủ tài khoản: {self.chu_tk}")
+
+    # 2. Class Method: gọi qua tên Class -> TaiKhoan.doi_lai_suat(0.06)
+    @classmethod
+    def doi_lai_suat(cls, muc_moi: float):
+        cls.lai_suat = muc_moi
+
+    # 3. Static Method: gọi qua tên Class hoặc đối tượng -> TaiKhoan.kiem_tra_ten("An")
+    @staticmethod
+    def kiem_tra_ten(ten: str) -> bool:
+        return len(ten.strip()) > 0
+
+tk = TaiKhoan("An")
+tk.in_ten()                        # ✅ Phải có dấu ngoặc () để chạy hàm -> "Chủ tài khoản: An"
+TaiKhoan.doi_lai_suat(0.06)        # ✅ Đổi lãi suất chung toàn lớp
+print(TaiKhoan.kiem_tra_ten("An")) # ✅ True
+```
+
+> [!TIP]
+> **Mở rộng:** Nếu bạn muốn gọi **như thuộc tính** (không cần dấu `()`, ví dụ `tk.so_du`) nhưng bên trong vẫn chạy logic hàm, hãy dùng `@property` ở **Mục 5.4** bên dưới. Còn nếu muốn gõ `print(tk)` mà tự in ra tên thay vì địa chỉ ô nhớ, hãy xem magic method `__str__` ở **Bài 03**.
 
 ---
 
