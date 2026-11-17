@@ -88,7 +88,25 @@ if 0 <= diem <= 100:
 > [!IMPORTANT]
 > Luôn luôn dùng `is None` hoặc `is not None` thay vì `== None` hay `!= None`.
 
-### 2.5. Toán tử Walrus `:=` (Assignment Expression - PEP 572):
+### 2.5. Toán tử Thành viên (`in`, `not in` - Membership Operators):
+Dùng để kiểm tra xem một giá trị (hoặc chuỗi con) có tồn tại bên trong một chuỗi, danh sách, tập hợp hay từ điển hay không. Kết quả luôn trả về `bool` (`True` hoặc `False`).
+
+| Toán tử | Ý nghĩa | Ví dụ | Kết quả |
+| :--- | :--- | :--- | :---: |
+| **`in`** | Có nằm trong | `"táo" in ["cam", "táo", "xoài"]`<br>`"Py" in "Python"` | `True`<br>`True` |
+| **`not in`** | Không nằm trong | `"ổi" not in ["cam", "táo", "xoài"]`<br>`"Java" not in "Python"` | `True`<br>`True` |
+
+**Lưu ý quan trọng khi dùng `in`:**
+- Với **`dict`** (từ điển), `in` **chỉ kiểm tra theo khóa (`key`)**, không kiểm tra giá trị (`value`):
+  ```python
+  user = {"ten": "An", "tuoi": 20}
+  "ten" in user   # True (vì "ten" là key)
+  "An" in user    # False (vì "An" là value, muốn kiểm tra value dùng: "An" in user.values())
+  ```
+- **Mẹo thay thế `or` dài dòng**: Thay vì viết `if vai_tro == "admin" or vai_tro == "mod":`, hãy viết gọn là `if vai_tro in ("admin", "mod"):`.
+- **Hiệu năng**: Kiểm tra `in` trên `set` hoặc `dict` nhanh tức thì ($O(1)$), còn trên `list` hoặc `tuple` Python phải duyệt từng phần tử ($O(n)$).
+
+### 2.6. Toán tử Walrus `:=` (Assignment Expression - PEP 572):
 Vừa gán giá trị vào biến vừa sử dụng giá trị đó trong biểu thức kiểm tra điều kiện ngay lập tức:
 ```python
 if (n := len(danh_sach_so)) > 5:
