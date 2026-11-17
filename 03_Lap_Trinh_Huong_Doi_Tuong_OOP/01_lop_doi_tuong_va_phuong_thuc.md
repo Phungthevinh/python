@@ -3,8 +3,8 @@
 ---
 
 ## 🎯 Giới Thiệu Trọng Tâm Bài Học
-Bài học này sẽ giải tỏa tận gốc 4 thắc mắc lớn nhất của bất kỳ ai bắt đầu học lập trình hướng đối tượng (OOP) trong Python:
-1. **`__init__` là gì? Tại sao lại có 2 dấu gạch dưới và khi nào nó chạy?**
+Bài học này sẽ giải tỏa tận gốc 5 thắc mắc lớn nhất của bất kỳ ai bắt đầu học lập trình hướng đối tượng (OOP) trong Python:
+1. **`__init__` là gì? Tại sao lại cần nó, khi nào nó chạy và nó làm được những gì?**
 2. **`self` thực chất là gì và tại sao hàm nào trong class cũng bắt buộc phải có `self`?**
 3. **Biến của Lớp (Class Attribute) khác gì Biến của Đối tượng (Instance Attribute)?**
 4. **Phân biệt rạch ròi 3 loại phương thức:**
@@ -17,55 +17,141 @@ Bài học này sẽ giải tỏa tận gốc 4 thắc mắc lớn nhất của 
 
 ## 🍼 1. Giải Mã Toàn Tập Về `__init__` - Giấy Khai Sinh Cho Đối Tượng
 
-### 1.1. `__init__` là gì và viết tắt của từ nào?
-- **`__init__`** là viết tắt của từ tiếng Anh **`Initialization`** (nghĩa là **Khởi tạo**).
-- Trong các ngôn ngữ lập trình khác (như C++, Java, C#), nó được gọi là **Constructor** (Hàm dựng / Hàm khởi tạo).
-- **Ý nghĩa đời thực**: Khi một em bé mới chào đời, bác sĩ và gia đình sẽ làm ngay **giấy khai sinh** cho bé: đặt tên, ghi ngày sinh, cân nặng ban đầu. Trong Python, mỗi khi một đối tượng mới được "sinh ra" từ Khuôn đúc (Class), hàm `__init__` chính là tờ giấy khai sinh nạp sẵn các thông số ban đầu cho đối tượng đó!
+### 1.1. `__init__` là gì và tại sao chúng ta phải cần nó?
+- **`__init__`** là viết tắt của từ tiếng Anh **`Initialization`** (nghĩa là **Khởi tạo**). Trong C++, Java, C#, nó tương ứng với **Constructor** (Hàm khởi tạo).
+- **Ý nghĩa đời thực**: Khi một em bé chào đời, gia đình sẽ làm **giấy khai sinh** ghi ngay tên, ngày sinh, giới tính. Trong Python, mỗi khi một đối tượng mới được "sinh ra" từ `class`, `__init__` là hàm **tự động chạy ngay lập tức** để nạp thông số ban đầu cho đối tượng đó.
+
+**Hãy xem sự khác biệt giữa KHÔNG dùng `__init__` và CÓ dùng `__init__`:**
+
+```python
+# ❌ CÁCH 1: KHÔNG DÙNG __init__ (Rườm rà, dễ quên, thiếu nhất quán)
+class HocSinhThoSo:
+    pass
+
+hs1 = HocSinhThoSo()
+hs1.ten = "An"
+hs1.diem = 9.5
+
+hs2 = HocSinhThoSo()
+hs2.ten = "Bình"
+# Quên gán hs2.diem -> Lúc sau gọi print(hs2.diem) sẽ bị sập lỗi AttributeError!
+```
+
+```python
+# ✅ CÁCH 2: DÙNG __init__ (Gọn 1 dòng, bắt buộc đủ thông tin ngay từ đầu)
+class HocSinh:
+    def __init__(self, ten: str, diem: float):
+        self.ten = ten
+        self.diem = diem
+
+hs1 = HocSinh("An", 9.5)    # Nhanh, gọn, đủ cả ten và diem ngay lập tức
+hs2 = HocSinh("Bình", 8.0)  # Nếu quên truyền điểm -> Python báo lỗi nhắc ngay từ lúc tạo!
+```
 
 ### 1.2. Tại sao lại có 2 dấu gạch dưới ở hai bên `__`?
-- Trong Python, các phương thức có 2 dấu gạch dưới ở đầu và cuối như `__init__`, `__str__`, `__len__` được gọi là **Dunder Methods** (viết tắt của *Double Underscore*) hoặc **Magic Methods** (Phương thức ma thuật).
-- **Quy ước của Python**: 2 dấu gạch dưới đánh dấu đây là hàm đặc biệt của hệ thống, **bạn không cần phải tự tay gọi nó**, mà Python sẽ **tự động kích hoạt ngầm** khi có sự kiện tương ứng xảy ra!
+- Các hàm có 2 dấu gạch dưới ở đầu và cuối như `__init__`, `__str__`, `__len__` được gọi là **Dunder Methods** (viết tắt của *Double Underscore*) hoặc **Magic Methods** (Phương thức ma thuật).
+- **Quy ước của Python**: 2 dấu gạch dưới đánh dấu đây là hàm đặc biệt của hệ thống. **Bạn không tự gọi `tk.__init__()`**, mà Python sẽ **tự động kích hoạt ngầm** ngay khi bạn viết `TaiKhoan(...)`.
 
-### 1.3. Cơ chế hoạt động ngầm: Python làm gì sau hậu trường?
-Khi bạn viết một dòng lệnh đơn giản:
+### 1.3. Cơ chế hoạt động ngầm & Đường đi của tham số:
+Khi bạn viết một dòng lệnh tạo đối tượng:
 ```python
 tk = TaiKhoan("Nguyễn Văn An", 1_000_000)
 ```
-Python thực chất âm thầm thực hiện 2 bước liên tiếp trong bộ nhớ RAM:
+Python âm thầm chạy 2 bước liên tiếp trong RAM:
 ```text
-Bước 1: Cấp phát một ô nhớ trống tinh cho đối tượng mới (nhờ hàm ẩn __new__).
-Bước 2: Python TỰ ĐỘNG gọi hàm __init__ để nạp các thông tin ban đầu vào ô nhớ đó:
+Bước 1: Hàm ẩn __new__ xây dựng một "ngôi nhà trống" (cấp phát ô nhớ cho đối tượng mới).
+Bước 2: Python TỰ ĐỘNG gọi __init__ để "lắp đặt nội thất" (nạp dữ liệu) vào ngôi nhà đó:
         TaiKhoan.__init__(tk, "Nguyễn Văn An", 1_000_000)
+                           │        │               │
+                           ▼        ▼               ▼
+        def __init__(    self,    chu_tk,        so_du   ):
 ```
-Bạn **không bao giờ** phải viết `tk.__init__(...)` thủ công!
 
 ```text
-[Gọi: tk = TaiKhoan("An", 1tr)]
+[Gọi: tk = TaiKhoan("An", 1_000_000)]
               │
               ▼
-    [1. Python cấp ô nhớ trống]
+    [1. __new__ tạo ô nhớ trống]
               │
               ▼
-    [2. Tự động gọi __init__] ───> Gán self.ten = "An"
-                                  Gán self.so_du = 1tr
+    [2. Tự động gọi __init__] ───> self.chu_tk = "An"
+                                   self.so_du = 1_000_000
               │
               ▼
-    [Đối tượng hoàn chỉnh sẵn sàng sử dụng!]
+    [Trả về đối tượng `tk` hoàn chỉnh sẵn sàng sử dụng!]
 ```
 
-### 1.4. Bốn Quy Tắc Vàng Phải Nhớ Về `__init__`:
-1. **Tham số đầu tiên luôn luôn là `self`**: `self` đại diện cho chính đối tượng vừa được tạo ra.
-2. **Không bao giờ dùng lệnh `return` có giá trị trong `__init__`**:
-   - `__init__` luôn luôn trả về `None`. Nếu bạn cố tình viết `return "Thành công"` bên trong `__init__`, Python sẽ quăng lỗi ngay lập tức: `TypeError: __init__() should return None`.
-3. **Có thể đặt giá trị mặc định cho tham số**:
+> [!NOTE]
+> **Phân biệt nhanh `__new__` và `__init__`:** `__new__` là người **tạo ra** đối tượng trống, còn `__init__` là người **khởi tạo giá trị ban đầu** cho đối tượng vừa tạo đó. Vì đối tượng đã được tạo từ trước khi vào `__init__`, nên `__init__` **không bao giờ `return`** ra đối tượng nữa.
+
+### 1.4. Các kiểu viết `__init__` thường gặp & Những việc làm được bên trong nó:
+
+#### a) 3 kiểu truyền tham số phổ biến:
+1. **Không cần truyền tham số từ bên ngoài** (mọi đối tượng mới đều có trạng thái ban đầu giống nhau):
    ```python
-   def __init__(self, chu_tk: str, so_du_ban_dau: float = 0.0):
-       self.chu_tk = chu_tk
-       self.so_du = so_du_ban_dau
-   # Nhờ có giá trị mặc định, bạn có thể gọi: tk = TaiKhoan("Bình") (so_du tự là 0.0)
+   class DongHoBamGio:
+       def __init__(self):
+           self.so_giay = 0       # Tự đặt mặc định bằng 0
+           self.dang_chay = False
+
+   dh = DongHoBamGio()            # Không cần truyền gì vào ()
    ```
-4. **Nếu bạn không viết `__init__` thì sao?**
-   - Python sẽ tự động dùng một hàm `__init__` rỗng mặc định. Bạn vẫn tạo được đối tượng nhưng nó sẽ trống trơn và không có thuộc tính ban đầu nào.
+2. **Có tham số bắt buộc & tham số mặc định**:
+   ```python
+   class TaiKhoan:
+       def __init__(self, chu_tk: str, so_du_ban_dau: float = 0.0):
+           self.chu_tk = chu_tk
+           self.so_du = so_du_ban_dau
+
+   tk1 = TaiKhoan("An", 500_000)              # Truyền đủ theo thứ tự (Positional)
+   tk2 = TaiKhoan("Bình")                     # Dùng mặc định: so_du = 0.0
+   tk3 = TaiKhoan(so_du_ban_dau=200_000, chu_tk="Chi")  # Truyền theo tên tham số (Keyword)
+   ```
+3. **Không viết `__init__` trong class**:
+   - Python tự dùng một `__init__` rỗng mặc định. Bạn vẫn tạo được đối tượng bằng `TenClass()`, nhưng đối tượng đó sẽ chưa có sẵn thuộc tính nào bên trong.
+
+#### b) `__init__` không chỉ dùng để gán `self.x = x`!
+Bạn có thể chạy bất kỳ logic hợp lệ nào trong `__init__` để chuẩn bị cho đối tượng:
+- **Kiểm tra dữ liệu đầu vào (Validation)**: Chặn ngay dữ liệu sai trước khi đối tượng được sinh ra.
+- **Tự tính toán / tạo thêm thuộc tính phụ**: Dựa vào đầu vào để tính sẵn kết quả hoặc khởi tạo danh sách rỗng riêng.
+
+```python
+class SanPham:
+    def __init__(self, ten: str, gia_goc: float, giam_gia: float = 0.0):
+        # 1. Kiểm tra dữ liệu hợp lệ ngay lúc khởi tạo
+        if not ten.strip():
+            raise ValueError("Tên sản phẩm không được để trống!")
+        if gia_goc < 0:
+            raise ValueError("Giá gốc không thể âm!")
+
+        # 2. Lưu thông tin gốc
+        self.ten = ten.strip()
+        self.gia_goc = gia_goc
+
+        # 3. Tự tính thuộc tính mới từ dữ liệu đầu vào
+        self.gia_ban = gia_goc * (1 - giam_gia)
+
+        # 4. Tạo thuộc tính khởi đầu không cần người dùng truyền vào
+        self.lich_su_gia: list[float] = [self.gia_ban]
+
+sp = SanPham("  Bàn phím cơ  ", 1_000_000, giam_gia=0.1)
+print(sp.ten)          # "Bàn phím cơ"
+print(sp.gia_ban)      # 900000.0
+print(sp.lich_su_gia)  # [900000.0]
+```
+
+### 1.5. Năm Quy Tắc Vàng & Cạm Bẫy Về `__init__`:
+1. **Tham số đầu tiên luôn là `self`**: Đại diện cho chính đối tượng vừa được cấp phát.
+2. **Không bao giờ dùng `return` trả về giá trị**: `__init__` luôn trả về `None`. Nếu cố tình viết `return self.ten` hoặc `return True`, Python báo lỗi ngay: `TypeError: __init__() should return None`.
+3. **Truyền đúng số lượng tham số bắt buộc**: Nếu định nghĩa `def __init__(self, ten, tuoi):` mà chỉ gọi `HocSinh("An")` (thiếu `tuoi`), Python báo lỗi `TypeError: HocSinh.__init__() missing 1 required positional argument: 'tuoi'`.
+4. **Tránh đặt giá trị mặc định là `list` hoặc `dict` rỗng (`mon_hoc=[]`)**:
+   - ❌ **Sai:** `def __init__(self, mon_hoc=[]): self.mon_hoc = mon_hoc` ➔ Mọi đối tượng tạo ra sẽ **dùng chung một cái list** trong RAM! Sửa của người này làm hỏng của người kia.
+   - ✅ **Đúng:** Dùng `None` làm mặc định rồi tạo mới bên trong `__init__`:
+     ```python
+     def __init__(self, mon_hoc: list[str] | None = None):
+         self.mon_hoc = list(mon_hoc) if mon_hoc is not None else []
+     ```
+5. **Mở rộng khi học Kế thừa (Bài 02)**: Khi một lớp con kế thừa lớp cha, bên trong `__init__` của lớp con thường gọi `super().__init__(...)` để tái sử dụng phần khởi tạo của lớp cha.
 
 ---
 
