@@ -17,7 +17,7 @@ MỤC TIÊU BÀI HỌC:
 """
 
 import sys
-from typing import Generator, Iterator
+from collections.abc import Generator, Iterator
 
 
 # ==============================================================================
@@ -32,7 +32,7 @@ class DemNguoc:
     def __init__(self, bat_dau: int) -> None:
         self.gia_tri = bat_dau
 
-    def __iter__(self) -> "DemNguoc":
+    def __iter__(self) -> DemNguoc:
         return self
 
     def __next__(self) -> int:

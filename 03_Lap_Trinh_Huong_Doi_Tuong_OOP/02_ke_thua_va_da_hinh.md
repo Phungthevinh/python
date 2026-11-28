@@ -295,93 +295,57 @@ Python giải quyết vấn đề này bằng một thứ tự ưu tiên rõ rà
 Bạn có thể xem trực tiếp thứ tự ưu tiên này bằng cách in thuộc tính `.__mro__`:
 ```python
 print(DonHang.__mro__)
-# Output: (DonHang, ThanhToanTheTinDung, Loggable, ThanhToan, ABC, object)
+# Output: (DonHang, ThanhToanTheTinDung, ThanhToan, ABC, Loggable, object)
+# Giải thích: Vì ThanhToanTheTinDung kế thừa ThanhToan(ABC), thuật toán C3 Linearization
+# đi hết nhánh cha đầu tiên (ThanhToanTheTinDung -> ThanhToan -> ABC) trước khi sang Loggable!
 ```
 
 ---
 
-## 📥📤 5. Mã Nguồn Mẫu Chạy Thử Đầy Đủ (Kèm Giải Thích Từng Khối)
+## 📥📤 5. Mã Nguồn Mẫu Chạy Thử Đầy Đủ (Kèm Đầu Vào / Đầu Ra)
+
+Toàn bộ mã nguồn thực thi nằm trong tệp [02_ke_thua_va_da_hinh.py](02_ke_thua_va_da_hinh.py), minh họa cả Đa hình qua ABC, Duck Typing (`ThanhToanTienMat`), Đa kế thừa + MRO và `isinstance()` vs `type()`:
 
 ```python
-# File: 02_ke_thua_va_da_hinh.py
-from abc import ABC, abstractmethod
-
-
 # --- KHỐI 1: KHUNG HỢP ĐỒNG TRỪU TƯỢNG (ABC) ---
 class ThanhToan(ABC):
     @abstractmethod
     def xu_ly_giao_dich(self, so_tien: float) -> str:
-        """Bắt buộc mọi lớp con phải viết lại hàm này!"""
         pass
 
-
-# --- KHỐI 2: CÁC LỚP CON THỰC THI HỢP ĐỒNG ---
-class ThanhToanTheTinDung(ThanhToan):
-    def __init__(self, so_the: str) -> None:
-        self.so_the = so_the[-4:]  # Chỉ giữ 4 số cuối vì an toàn
-
+# --- KHỐI 2: LỚP CON KẾ THỪA & LỚP ĐỘC LẬP (DUCK TYPING) ---
+class ThanhToanTheTinDung(ThanhToan): ...
+class ThanhToanViDienTu(ThanhToan): ...
+class ThanhToanTienMat:  # KHÔNG kế thừa ThanhToan, nhưng vẫn có xu_ly_giao_dich()!
     def xu_ly_giao_dich(self, so_tien: float) -> str:
-        return f"[Thẻ Visa/Mastercard **{self.so_the}] Đã thanh toán {so_tien:,.0f} VND"
-
-
-class ThanhToanViDienTu(ThanhToan):
-    def __init__(self, sdt: str) -> None:
-        self.sdt = sdt
-
-    def xu_ly_giao_dich(self, so_tien: float) -> str:
-        return f"[Ví MoMo/ZaloPay ({self.sdt})] Đã trừ thành công {so_tien:,.0f} VND"
-
+        return f"[Tiền Mặt] Thu ngân đã nhận đủ {so_tien:,.0f} VND tiền mặt tại quầy"
 
 # --- KHỐI 3: ĐA KẾ THỪA ---
-class Loggable:
-    def ghi_nhat_ky(self, noi_dung: str) -> str:
-        return f"[AUDIT LOG]: {noi_dung}"
+class DonHang(ThanhToanTheTinDung, Loggable): ...
 
-
-class DonHang(ThanhToanTheTinDung, Loggable):
-    def __init__(self, ma_don: str, so_the: str) -> None:
-        # super().__init__ sẽ gọi __init__ của lớp cha đầu tiên (ThanhToanTheTinDung)
-        super().__init__(so_the)
-        self.ma_don = ma_don
-
-
-# --- KHỐI 4: HÀM ĐA HÌNH (DÒNG 51 TRỌNG TÂM) ---
+# --- KHỐI 4: HÀM ĐA HÌNH ---
 def thanh_toan_hoa_don(cong_thanh_toan: ThanhToan, tong_tien: float) -> str:
-    # Tại đây, đối tượng thuộc lớp nào sẽ tự động chạy hàm xu_ly_giao_dich của lớp đó!
     return cong_thanh_toan.xu_ly_giao_dich(tong_tien)
+```
 
+### Kết quả hiển thị khi chạy `python 02_ke_thua_va_da_hinh.py`:
+```text
+--- 1. TÍNH ĐA HÌNH (POLYMORPHISM) & DUCK TYPING ---
+[Thẻ Visa/Mastercard **8899] Đã thanh toán 2,500,000 VND
+[Ví Điện Tử (0987654321)] Đã trừ thành công 350,000 VND
+[Tiền Mặt] Thu ngân đã nhận đủ 100,000 VND tiền mặt tại quầy
 
-# --- CHẠY THỬ VÀ KIỂM TRA ĐẦU VÀO / ĐẦU RA ---
-if __name__ == "__main__":
-    print("=" * 70)
-    print("📘 DEMO THỰC THI BÀI HỌC KẾ THỪA VÀ ĐA HÌNH")
-    print("=" * 70)
+--- 2. ĐA KẾ THỪA VÀ MRO (METHOD RESOLUTION ORDER) ---
+  * Xử lý giao dịch: [Thẻ Visa/Mastercard **3456] Đã thanh toán 1,200,000 VND
+  * Ghi nhật ký: [AUDIT LOG]: Giao dịch hoàn tất
+  * Thứ tự giải quyết phương thức (MRO):
+     -> DonHang -> ThanhToanTheTinDung -> ThanhToan -> ABC -> Loggable -> object
 
-    # 1. Chuẩn bị dữ liệu đầu vào (Input)
-    visa = ThanhToanTheTinDung("4111222233338899")
-    momo = ThanhToanViDienTu("0987654321")
-    don_hang = DonHang("DH-9999", "5222333344445555")
-
-    print("\n--- 1. MINH HỌA TÍNH ĐA HÌNH (POLYMORPHISM) ---")
-    print("--- INPUT ---: Cùng gọi hàm thanh_toan_hoa_don() với 2 đối tượng khác nhau:")
-    
-    # Kết quả đầu ra (Output)
-    print("--- OUTPUT ---:")
-    ket_qua_visa = thanh_toan_hoa_don(visa, 1_500_000)
-    ket_qua_momo = thanh_toan_hoa_don(momo, 250_000)
-    print(f"  * {ket_qua_visa}")
-    print(f"  * {ket_qua_momo}")
-
-    print("\n--- 2. MINH HỌA ĐA KẾ THỪA VÀ MRO ---")
-    print("--- INPUT ---: Đối tượng DonHang kế thừa cả ThanhToanTheTinDung và Loggable")
-    print("--- OUTPUT ---:")
-    print(f"  * Mã đơn: {don_hang.ma_don}")
-    print(f"  * Hành động 1 (từ ThanhToanTheTinDung): {don_hang.xu_ly_giao_dich(800_000)}")
-    print(f"  * Hành động 2 (từ Loggable)           : {don_hang.ghi_nhat_ky('Giao dịch hoàn tất')}")
-    
-    print("\n  * Thứ tự giải quyết phương thức (MRO) của DonHang:")
-    for stt, cls in enumerate(DonHang.__mro__, start=1):
-        print(f"     [{stt}] {cls.__name__}")
+--- 3. KIỂM TRA QUAN HỆ KIỂU: isinstance() VS type() VS issubclass() ---
+  * type(phuong_thuc_1) is ThanhToan         : False (Bỏ qua kế thừa!)
+  * isinstance(phuong_thuc_1, ThanhToan)     : True (Chuẩn mực đa hình!)
+  * issubclass(ThanhToanTheTinDung, ThanhToan): True
+  * issubclass(DonHang, Loggable)            : True
 ```
 
 ---
@@ -399,3 +363,90 @@ if __name__ == "__main__":
 > - **Kế thừa (IS-A)**: Khi lớp con thực sự là một dạng đặc biệt của lớp cha (ví dụ: Chó *là một* Động vật, Giám đốc *là một* Nhân viên).
 > - **Kết hợp (HAS-A)**: Khi đối tượng này sở hữu hoặc sử dụng đối tượng khác (ví dụ: Chiếc xe *có một* Động cơ, Điện thoại *có một* Pin).
 > - Triết lý thiết kế hiện đại luôn khuyên: *"Ưu tiên Composition hơn Inheritance"* (Favor composition over inheritance) để tránh tạo ra các cây phả hệ kế thừa quá sâu và cứng nhắc!
+
+---
+
+## 📝 7. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Kế thừa và `super()` cho hệ thống Nhân sự
+Tạo lớp cha `NhanVien(ten, luong_co_ban)` có phương thức `tinh_luong()`. Tạo lớp con `QuanLy(ten, luong_co_ban, phu_cap)` kế thừa `NhanVien`, dùng `super().__init__()` và ghi đè `tinh_luong()` trả về `luong_co_ban + phu_cap`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class NhanVien:
+    def __init__(self, ten: str, luong_co_ban: float) -> None:
+        self.ten = ten
+        self.luong_co_ban = luong_co_ban
+
+    def tinh_luong(self) -> float:
+        return self.luong_co_ban
+
+class QuanLy(NhanVien):
+    def __init__(self, ten: str, luong_co_ban: float, phu_cap: float) -> None:
+        super().__init__(ten, luong_co_ban)
+        self.phu_cap = phu_cap
+
+    def tinh_luong(self) -> float:
+        return super().tinh_luong() + self.phu_cap
+
+ds: list[NhanVien] = [NhanVien("An", 15_000_000), QuanLy("Bình", 20_000_000, 5_000_000)]
+for nv in ds:
+    print(f"{nv.ten}: {nv.tinh_luong():,.0f} VND")
+```
+</details>
+
+### Bài 2: Lớp trừu tượng `ThongBao` và Đa hình
+Tạo lớp trừu tượng `ThongBao(ABC)` có `@abstractmethod def gui(self, tin: str) -> str`. Cài đặt 2 lớp con `Email` và `SMS`, sau đó viết hàm `phat_thong_bao(kenh: list[ThongBao], tin: str)` gửi tin qua mọi kênh.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+from abc import ABC, abstractmethod
+
+class ThongBao(ABC):
+    @abstractmethod
+    def gui(self, tin: str) -> str: ...
+
+class Email(ThongBao):
+    def gui(self, tin: str) -> str:
+        return f"[Email] {tin}"
+
+class SMS(ThongBao):
+    def gui(self, tin: str) -> str:
+        return f"[SMS] {tin}"
+
+def phat_thong_bao(kenh: list[ThongBao], tin: str) -> None:
+    for k in kenh:
+        print(k.gui(tin))
+
+phat_thong_bao([Email(), SMS()], "Đơn hàng đã giao!")
+```
+</details>
+
+### Bài 3: Dự đoán và kiểm chứng MRO với Diamond Problem
+Cho `class A: ...`, `class B(A): ...`, `class C(A): ...`, `class D(B, C): ...`. Nếu cả `B` và `C` đều định nghĩa phương thức `chao()`, hãy dự đoán `D().chao()` gọi của lớp nào và kiểm chứng bằng `D.__mro__`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class A:
+    def chao(self) -> str: return "A"
+
+class B(A):
+    def chao(self) -> str: return "B"
+
+class C(A):
+    def chao(self) -> str: return "C"
+
+class D(B, C):
+    pass
+
+print(D().chao())  # B (vì B đứng trước C trong D(B, C))
+print([cls.__name__ for cls in D.__mro__])
+# ['D', 'B', 'C', 'A', 'object']
+```
+</details>

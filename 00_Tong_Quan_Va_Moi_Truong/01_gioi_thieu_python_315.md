@@ -15,6 +15,13 @@ Hãy tưởng tượng bạn muốn nhờ một người bạn giúp việc dọ
 - **Ngôn ngữ biên dịch (C, C++, Rust)**: Giống như một cuốn sách được dịch trọn gói từ tiếng Anh sang tiếng Việt trước khi xuất bản. Máy tính có thể đọc ngay tức khắc, nhưng mỗi khi bạn sửa một câu trong sách thì phải dịch lại toàn bộ từ đầu.
 - **Ngôn ngữ thông dịch (Python)**: Giống như một **phiên dịch viên trực tiếp** đi cùng bạn. Bạn nói câu nào, phiên dịch viên chuyển ngữ ngay câu đó cho đối phương nghe. Bạn viết code đến đâu, Python chạy thử và báo kết quả ngay đến đó, giúp việc học tập và thử nghiệm trở nên cực kỳ nhanh chóng!
 
+| Tiêu chí | Ngôn ngữ biên dịch (C, C++, Rust) | Ngôn ngữ thông dịch (Python) |
+| :--- | :--- | :--- |
+| **Cách thực thi** | Biên dịch toàn bộ sang mã máy trước khi chạy | Biên dịch sang Bytecode rồi chạy qua PVM |
+| **Tốc độ chạy** | Cực nhanh (gần sát phần cứng) | Chậm hơn ở vòng lặp thuần, nhưng có JIT & thư viện lõi C/Rust |
+| **Tốc độ viết & thử nghiệm** | Chậm hơn, phải chờ build lại | Cực nhanh, chạy trực tiếp & có REPL tương tác |
+| **Ứng dụng tiêu biểu** | Hệ điều hành, Game Engine, Nhúng | AI/ML, Data Science, Web Backend, Tự động hóa |
+
 ---
 
 ## ⚙️ 2. Triết Lý Thiết Kế & Điểm Nhấn Đột Phá Của Python 3.15
@@ -26,15 +33,22 @@ Mở terminal và gõ lệnh `python -c "import this"` để đọc 19 triết l
 > *"Simple is better than complex."* (Đơn giản tốt hơn phức tạp)  
 > *"Readability counts."* (Khả năng đọc hiểu mã nguồn là quan trọng nhất)
 
-### 4 Đột phá thế hệ mới trên Python 3.15
-1. **Hiệu Năng Vượt Trội (Faster CPython & Tier 2 JIT Compiler)**:
-   - Bộ biên dịch động Just-In-Time (JIT) thế hệ 2 tự động phát hiện các đoạn mã lặp lại nhiều lần để tối ưu thẳng thành mã máy, giúp giảm tải overhead khi gọi hàm và tăng tốc xử lý dữ liệu.
-2. **Kỷ Nguyên Đa Luồng Thực Thụ Không GIL (Free-threaded Python - PEP 703)**:
-   - Loại bỏ rào cản Global Interpreter Lock (GIL), cho phép các ứng dụng đa luồng (Multi-threading) tận dụng 100% sức mạnh của CPU đa nhân cùng một lúc.
-3. **Deferred Evaluation of Annotations (PEP 649 / PEP 749)**:
-   - Xử lý gợi ý kiểu (Type Annotations) thông minh và lười biếng (lazy evaluation), giúp giảm đáng kể thời gian khởi động chương trình và nạp module (`import time`).
-4. **Enhanced Diagnostics & REPL Hiện Đại**:
-   - Môi trường dòng lệnh tương tác (REPL) tô màu cú pháp trực quan, gạch chân chính xác vị trí biểu thức gây lỗi bằng ký tự `^^^^^^`, giúp việc gỡ lỗi nhanh gấp nhiều lần.
+### Các điểm nhấn đột phá chính thức trên Python 3.15 (Phát hành 09/10/2026)
+
+| Tính năng / PEP | Điểm mới trên Python 3.15 | Lợi ích thực tế |
+| :--- | :--- | :--- |
+| **Explicit Lazy Imports (PEP 810)** | Cú pháp `lazy import module` / `lazy from m import x` | Trì hoãn nạp module tới khi dùng thật sự, giảm 15–20% thời gian khởi động CLI & test suite |
+| **UTF-8 mặc định toàn cục (PEP 686)** | `open()` và text I/O mặc định dùng **UTF-8** trên mọi OS | Loại bỏ lỗi vỡ dấu tiếng Việt trên Windows (`cp1252`) mà không cần nhớ truyền `encoding="utf-8"` |
+| **`frozendict` dựng sẵn (PEP 814)** | Kiểu từ điển bất biến, hashable built-in `frozendict(...)` | Dùng làm key của `dict`/`set`, cache và cấu hình bất biến an toàn (đối trọng với `frozenset`) |
+| **Unpacking trong Comprehension (PEP 798)** | Cho phép `[*x for x in ...]`, `{*x ...}`, `{**d ...}` | Làm phẳng mảng lồng nhau và gộp từ điển cực gọn trong 1 dòng |
+| **Tachyon Profiler (PEP 799)** | Bộ lấy mẫu hiệu năng cao `profiling.sampling` | Gắn vào tiến trình đang chạy gần như 0 overhead để soi nút cổ chai |
+| **`sentinel` dựng sẵn (PEP 661)** | Tạo giá trị đánh dấu duy nhất chuẩn hóa | Thay thế pattern `object()` khi cần phân biệt "không truyền" với `None` |
+
+Ngoài ra, Python 3.15 tiếp tục nâng cấp mạnh mẽ các nền tảng thế hệ mới từ 3.13–3.14:
+1. **Tier 2 JIT Compiler tối ưu hóa**: Tự động biên dịch các đoạn mã nóng (hot paths) thành mã máy, đạt mức tăng tốc trung bình ~7–12%.
+2. **Free-threaded Python không GIL (PEP 703 / PEP 779)**: Có Stable ABI chính thức cho bản không GIL, cho phép đa luồng tận dụng tối đa CPU đa nhân.
+3. **Deferred Evaluation of Annotations (PEP 649 / PEP 749)** & **Typing 3.15** (PEP 728, 747, 800): Đánh giá Type Annotations lười biếng giúp tăng tốc import và hỗ trợ forward reference không cần ngoặc kép.
+4. **REPL & CLI hiện đại**: Tô màu cú pháp trực quan, gợi ý lỗi chính xác bằng dấu `^^^^^^`.
 
 ---
 

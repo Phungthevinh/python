@@ -1,24 +1,25 @@
-# 📜 BẢN ĐỒ TIẾN HÓA CÁC PHIÊN BẢN PYTHON (3.10 ➔ 3.15+)
+# 📜 BẢN ĐỒ TIẾN HÓA CÁC PHIÊN BẢN PYTHON (3.10 ➔ 3.16 Roadmap)
 
 ---
 
-## ⚡ Tổng Quan Lộ Trình Phát Triển
+## ⚡ Tổng Quan Lộ Trình Phát Triển (Cập Nhật 11/2026)
 
-| Phiên bản | Năm phát hành | Điểm nhấn kiến trúc cốt lõi | Các PEPs tiêu biểu |
+| Phiên bản | Thời điểm phát hành | Điểm nhấn kiến trúc cốt lõi | Các PEPs tiêu biểu |
 | :---: | :---: | :--- | :--- |
-| **Python 3.10** | 2021 | Khớp mẫu cấu trúc (Pattern Matching), Kiểu Union với toán tử pipe `\|`, Định vị lỗi chính xác trong traceback. | PEP 634/635/636 (Structural Pattern Matching)<br>PEP 604 (Union operator `int \| str`)<br>PEP 626 (Precise line numbers) |
-| **Python 3.11** | 2022 | Dự án Faster CPython (tăng tốc 10-60%), Bắt nhóm ngoại lệ đồng thời (`ExceptionGroup`), Định dạng TOML tích hợp (`tomllib`), `asyncio.TaskGroup`. | PEP 654 (Exception Groups)<br>PEP 657 (Fine-grained Tracebacks)<br>PEP 680 (tomllib)<br>PEP 678 (add_note) |
-| **Python 3.12** | 2023 | Cú pháp Type Parameter mới PEP 695, F-String không giới hạn ký tự nháy, GIL riêng biệt cho từng sub-interpreter, Báo lỗi thấu hiểu người dùng. | PEP 695 (Type Parameter Syntax)<br>PEP 701 (Syntactic formalization of f-strings)<br>PEP 684 (Per-Interpreter GIL) |
-| **Python 3.13** | 2024 | Free-threaded CPython (Bỏ khóa GIL), Trình dịch động Just-In-Time (JIT) thử nghiệm, REPL tương tác mới, Decorator `@deprecated`. | PEP 703 (Making the GIL Optional)<br>PEP 744 (JIT Compiler Tier 2)<br>PEP 702 (warnings.deprecated) |
-| **Python 3.14** | 2025 | Đánh giá hoãn lại các chú thích kiểu (Deferred Evaluation), Module `annotationlib`, Template Strings (`t"..."`), Tối ưu hóa sâu hiệu năng bộ nhớ. | PEP 649 / PEP 749 (Deferred Evaluation of Annotations)<br>PEP 750 (Template Strings / t-strings) |
-| **Python 3.15** | 2026 | Hoàn thiện độ ổn định Free-threaded runtime trên máy chủ, JIT tối ưu hóa đa nhân, Cải tiến sâu chuẩn gõ tĩnh. | Hoàn thiện PEP 703, Bộ công cụ profiling & diagnostics nâng cao |
+| **Python 3.10** | 10/2021 | Khớp mẫu cấu trúc (`match/case`), Kiểu Union `int \| str`, Định vị dòng lỗi chính xác. | PEP 634/635/636 (Pattern Matching)<br>PEP 604 (`int \| str`)<br>PEP 626 |
+| **Python 3.11** | 10/2022 | Faster CPython (tăng tốc 10–60%), `ExceptionGroup`/`except*`, `tomllib`, `asyncio.TaskGroup`. | PEP 654 (Exception Groups)<br>PEP 657 (Tracebacks)<br>PEP 680 (`tomllib`)<br>PEP 678 (`add_note`) |
+| **Python 3.12** | 10/2023 | Cú pháp Type Parameter PEP 695, F-String không giới hạn nháy, Per-Interpreter GIL, Báo lỗi thông minh. | PEP 695 (Type Parameter Syntax)<br>PEP 701 (F-strings)<br>PEP 684 (Per-Interpreter GIL) |
+| **Python 3.13** | 10/2024 | Free-threaded CPython (thử nghiệm), Nền tảng JIT Tier 2, PyREPL đa dòng mới, `@warnings.deprecated`. | PEP 703 (Optional GIL)<br>PEP 744 (JIT Compiler)<br>PEP 702 (`warnings.deprecated`) |
+| **Python 3.14** | 10/2025 | Deferred Annotations & `annotationlib`, Template Strings (`t"..."`), Free-threaded **chính thức được hỗ trợ**, `compression.zstd`, Sub-interpreters stdlib, REPL Syntax Highlighting. | PEP 649/749 (`annotationlib`)<br>PEP 750 (`t-strings`)<br>PEP 779 (Free-threaded Supported)<br>PEP 734, PEP 784 (`zstd`), PEP 758, PEP 765, PEP 768 |
+| **Python 3.15** | 10/2026 | Explicit Lazy Imports (`lazy import`), Built-in `frozendict` & `sentinel`, **UTF-8 mặc định toàn cục**, Tachyon Sampling Profiler, Unpacking comprehension, JIT tăng tốc ~7–12%, Free-threaded Stable ABI. | PEP 810 (`lazy import`), PEP 814 (`frozendict`)<br>PEP 661 (`sentinel`), PEP 686 (UTF-8 Default)<br>PEP 799 (`profiling.sampling` Tachyon)<br>PEP 798, PEP 728/747/800, PEP 803/820/793, PEP 831 |
+| **Python 3.16** *(Alpha)* | Alpha 10–11/2026<br>Final dự kiến 10/2027 | Regex nâng cao chuẩn UTS #18 (`\p{...}`, set ops), C-accelerated `uuid4()`/`uuid7()` (nhanh 15–30x), SSL ECH (OpenSSL 4.0+), tối ưu khởi động & GC. | PEP 826 (Python 3.16 Release Schedule) |
 
 ---
 
 ## 🔍 Chi Tiết Thay Đổi & Ví Dụ Minh Họa Qua Từng Phiên Bản
 
-### 1. Python 3.10: Khớp Mẫu Cấu Trúc (Pattern Matching)
-- **PEP 634**: Cú pháp `match...case` mang sức mạnh của pattern matching trong Rust/Scala vào Python:
+### 1. Python 3.10 (2021): Khớp Mẫu Cấu Trúc (Pattern Matching)
+- **PEP 634**: Cú pháp `match...case`:
   ```python
   match lenh.split():
       case ["di", huong]: print(f"Đi về hướng {huong}")
@@ -29,52 +30,70 @@
 
 ---
 
-### 2. Python 3.11: Tăng Tốc Vượt Bậc & Bắt Nhóm Ngoại Lệ
-- **Faster CPython**: Tối ưu hóa bộ thông dịch (Specializing Adaptive Interpreter), code tự động nhanh hơn 10% - 60% so với bản 3.10.
-- **PEP 654 (ExceptionGroup)**: Bắt nhiều ngoại lệ đồng thời phát sinh trong các luồng TaskGroup:
-  ```python
-  try:
-      chay_song_song()
-  except* ValueError as eg:
-      print("Bắt các lỗi ValueError trong nhóm:", eg.exceptions)
-  ```
-- **`tomllib`**: Đọc file `.toml` tích hợp sẵn trong thư viện chuẩn, không cần cài đặt thư viện ngoài.
+### 2. Python 3.11 (2022): Tăng Tốc Vượt Bậc & Bắt Nhóm Ngoại Lệ
+- **Faster CPython**: Specializing Adaptive Interpreter giúp code tự động nhanh hơn 10%–60% so với 3.10.
+- **PEP 654 (`ExceptionGroup` & `except*`)**: Bắt nhiều ngoại lệ đồng thời phát sinh trong `asyncio.TaskGroup`.
+- **`tomllib`**: Đọc file `.toml` tích hợp sẵn trong thư viện chuẩn.
 
 ---
 
-### 3. Python 3.12: F-Strings Mạnh Mẽ & Cú Pháp Kiểu Mới
-- **PEP 701**: Cho phép dùng cùng loại dấu nháy lồng nhau bên trong F-String, dùng ký tự gạch chéo `\` và ghi chú bên trong biểu thức `{}`:
-  ```python
-  f"Danh sách: {', '.join([f'#{item}' for item in danh_sach])}"
-  ```
-- **PEP 695**: Cú pháp `type` và Generic `def f[T](x: T)` tinh giản, loại bỏ sự rườm rà của `TypeVar`.
-- **Thông báo lỗi thông minh**: Tự động gợi ý sửa lỗi gõ sai chính tả và nhắc nhở import thư viện bị thiếu.
+### 3. Python 3.12 (2023): F-Strings Mạnh Mẽ & Cú Pháp Kiểu Mới
+- **PEP 701**: Dùng lại cùng loại dấu nháy lồng nhau, dấu `\` và comment bên trong `{}` của f-string.
+- **PEP 695**: Cú pháp `type Alias = ...` và Generic `def f[T](x: T) -> T:` tinh giản.
+- **Thông báo lỗi thông minh**: Gợi ý sửa lỗi gõ sai chính tả và nhắc nhở `import` bị thiếu.
 
 ---
 
-### 4. Python 3.13: Kỷ Nguyên Free-Threaded & JIT
-- **PEP 703**: Lần đầu tiên trong lịch sử 30 năm, CPython cung cấp chế độ **Free-threaded (không có GIL)**, cho phép đa luồng CPU chạy song song đa nhân thật sự.
-- **PEP 744**: Trình dịch động JIT (Tier 2) dịch bytecode nóng sang mã máy của chip xử lý.
-- **Enhanced REPL**: Giao diện dòng lệnh có màu sắc, phím F1/F2 xem trợ giúp, paste nhiều dòng không vỡ thụt lề.
+### 4. Python 3.13 (2024): Bước Đệm Free-Threaded & PyREPL Mới
+- **PEP 703**: Ra mắt bản build **Free-threaded (không có GIL)** ở trạng thái thử nghiệm (`python3.13t`).
+- **PEP 744**: Đặt nền móng trình dịch động Copy-and-Patch JIT (Tier 2).
+- **PyREPL**: REPL dòng lệnh mới hỗ trợ chỉnh sửa đa dòng, F1/F2/F3 paste mode, traceback có màu.
 - **PEP 702**: Decorator chuẩn `@warnings.deprecated`.
 
 ---
 
-### 5. Python 3.14 & Python 3.15: Tối Ưu Hóa Tối Đa
-- **PEP 649 / PEP 749**: Trì hoãn phân giải Type Annotations giúp giảm tải bộ nhớ khi khởi động chương trình và nạp module lớn (như PyTorch, Pandas) nhanh hơn đáng kể.
-- **Module `annotationlib`**: Cung cấp API chuẩn để truy xuất siêu dữ liệu kiểu theo 3 định dạng (`VALUE`, `FORWARDREF`, `SOURCE`).
-- **PEP 750 (Template Strings / `t"..."`)**: Chuỗi mẫu có thể tùy biến xử lý, ngăn ngừa lỗ hổng bảo mật SQL Injection và XSS.
+### 5. Python 3.14 (10/2025): An Toàn Chuỗi, Đa Thông Dịch & Free-Threaded Chính Thức
+- **PEP 649 / PEP 749 (`annotationlib`)**: Trì hoãn phân giải Type Annotations; truy xuất qua 3 định dạng chính thức: `Format.VALUE`, `Format.FORWARDREF`, **`Format.STRING`**.
+- **PEP 750 (`t-strings`)**: Chuỗi mẫu `t"..."` trả về `string.templatelib.Template` giúp chống XSS / SQL Injection tận gốc.
+- **PEP 779**: Free-threaded Python chính thức đạt trạng thái **Supported** (Phase II).
+- **PEP 734**: `concurrent.interpreters` và `concurrent.futures.InterpreterPoolExecutor`.
+- **PEP 784**: Thư viện nén Zstandard tích hợp sẵn `compression.zstd`.
+- **PEP 758 & PEP 765 & PEP 768**: `except ValueError, TypeError:` không cần ngoặc tròn; cảnh báo cấm `return`/`break`/`continue` trong `finally`; giao diện debugger ngoài an toàn (`sys.remote_exec`).
+- **DX & Stdlib**: **REPL Syntax Highlighting** gốc, CLI màu sắc (`unittest`, `argparse`, `json`, `calendar`), UUID v6/v7/v8, `python -m asyncio ps/pstree`.
 
 ---
 
-## 🛠️ Cẩm Nang Nâng Cấp Dự Án (Migration Checklist)
+### 6. Python 3.15 (10/2026): Khởi Động Siêu Nhanh, UTF-8 Mặc Định & Tachyon Profiler
+- **PEP 810 (`lazy import`)**: Hoãn nạp module nặng cho đến lần truy cập đầu tiên:
+  ```python
+  lazy import pandas as pd  # Chỉ thực sự nạp khi code chạm vào `pd`
+  ```
+- **PEP 814 (`frozendict`)**: Kiểu từ điển bất biến, hashable có sẵn trong `builtins`.
+- **PEP 661 (`sentinel`)**: Kiểu tạo giá trị sentinel duy nhất có sẵn trong `builtins`.
+- **PEP 686 (UTF-8 Mode mặc định)**: `open()` mặc định dùng UTF-8 trên mọi nền tảng (kể cả Windows).
+- **PEP 799 (`profiling.sampling` / Tachyon)**: Bộ sampling profiler tần số cao chi phí cực thấp tích hợp sẵn.
+- **PEP 798**: Cho phép unpacking (`*`, `**`) ngay trong list/set/dict comprehension.
+- **Typing & Runtime**: PEP 728 (`TypedDict` extra items), PEP 747 (`TypeForm`), PEP 800 (Disjoint bases), JIT cải tiến (~7–12% speedup), Stable ABI cho Free-threaded (PEP 803/820/793), Frame pointers mặc định (PEP 831).
 
-1. **Từ Python 3.8 / 3.9 lên 3.12+**:
-   - Thay thế `Union[A, B]` bằng `A | B`.
-   - Thay thế `Optional[A]` bằng `A | None`.
-   - Chuyển `setup.py` / `requirements.txt` sang `pyproject.toml`.
-   - Chuyển sang công cụ siêu tốc `uv` và `ruff`.
-2. **Từ Python 3.11 lên 3.13 / 3.15**:
-   - Tận dụng `asyncio.TaskGroup()` thay cho `asyncio.gather()`.
-   - Dùng cú pháp `type TenKieu = ...` và Generic PEP 695.
-   - Thử nghiệm chạy đa luồng CPU không GIL với cờ `-X gil=0` (đảm bảo code dùng `threading.Lock` cho biến chia sẻ).
+---
+
+### 7. Lộ Trình Python 3.16 (PEP 826 — Đang Ở Giai Đoạn Alpha)
+- **Mốc thời gian**: Alpha 1 (13/10/2026), Alpha 2 (10/11/2026), Beta 1 Feature Freeze (04/05/2027), **Final 3.16.0 dự kiến 05/10/2027**.
+- **Tính năng sớm nổi bật ở Alpha 1–2**:
+  - **Regex nâng cao (UTS #18)**: Hỗ trợ Unicode property escapes (`\p{Lu}`), tập ký tự lồng nhau và phép toán tập hợp (`&&`, `--`, `||`).
+  - **C-Accelerated UUIDs**: `uuid4()` và `uuid7()` viết tối ưu bằng C, nhanh hơn khoảng 15x–30x.
+  - **Bảo mật & Hiệu năng**: Hỗ trợ Encrypted Client Hello (ECH) trong `ssl` (với OpenSSL 4.0+), tối ưu khởi động và Garbage Collector.
+
+---
+
+## 🛠️ Cẩm Nang Nâng Cấp Dự Án (Migration Checklist 2026)
+
+1. **Từ Python 3.8–3.11 lên 3.14 / 3.15**:
+   - Thay `Union[A, B]` / `Optional[A]` ➔ `A | B` / `A | None`; dùng `collections.abc` thay vì `typing.Generator`/`Callable`.
+   - Chuyển `setup.py` / `requirements.txt` ➔ `pyproject.toml` với **PEP 735 `[dependency-groups]`**.
+   - Chuẩn hóa bộ công cụ Rust: **`uv`** (quản lý dự án/env), **`ruff`** (lint + format, pre-commit hook `ruff-check`), và type checker **`ty` / `Pyrefly`** (hoặc `mypy`).
+2. **Tận dụng tối đa Python 3.14 & 3.15**:
+   - Dùng `asyncio.TaskGroup()` & `asyncio.timeout()` thay cho `gather()` / `wait_for()`.
+   - Bỏ dần `from __future__ import annotations` trên dự án `>=3.14` nhờ PEP 649/749 và `annotationlib` (`Format.VALUE` / `Format.STRING`).
+   - Áp dụng `lazy import` (PEP 810) cho công cụ CLI để giảm thời gian khởi động, `compression.zstd` thay cho `gzip` khi cần nén nhanh, và `profiling.sampling` (Tachyon) để đo hiệu năng production.
+   - Khi chạy Free-threaded (`python3.14t` / `python3.15t`), luôn giữ `threading.Lock` bảo vệ dữ liệu nghiệp vụ chia sẻ.

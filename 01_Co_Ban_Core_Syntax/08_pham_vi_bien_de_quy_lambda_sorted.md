@@ -32,7 +32,7 @@ Khi dự án của bạn phát triển từ vài chục dòng code lên hàng ng
 | `global x` | Cho phép hàm sửa đổi giá trị của biến `x` ở phạm vi toàn cục | Hạn chế lạm dụng vì gây khó kiểm soát luồng dữ liệu |
 | `nonlocal y` | Cho phép hàm con sửa giá trị biến `y` của hàm cha bao quanh nó | Thường dùng khi viết Decorator hoặc Closure |
 | `def f(n): if n<=1: return 1; return n*f(n-1)` | Hàm đệ quy: luôn phải có **Điểm dừng (Base case)** | Nếu thiếu điểm dừng sẽ bị `RecursionError` |
-| `@lru_cache(maxsize=None)` | Decorator lưu bộ nhớ đệm (memoization) cho hàm đệ quy | Biến đệ quy Fibonacci từ chạy hàng phút xuống nano giây |
+| `@cache` / `@lru_cache(maxsize=None)` | Decorator lưu bộ nhớ đệm (memoization) cho hàm đệ quy (`@functools.cache` gọn hơn từ Python 3.9+) | Biến đệ quy Fibonacci từ chạy hàng phút xuống nano giây |
 | `lambda x: x * 2` | Khai báo hàm ẩn danh nhận `x` và trả về `x * 2` | Chỉ chứa 1 biểu thức duy nhất, không chứa lệnh gán |
 | `sorted(ds, key=lambda x: x[1], reverse=True)` | Sắp xếp danh sách dựa vào tiêu chí cột thứ 2, thứ tự giảm dần | Không làm thay đổi danh sách gốc `ds` |
 | `map(ham, ds)` / `filter(dieu_kien, ds)` | Ánh xạ biến đổi / Lọc các phần tử thỏa mãn điều kiện | Trả về iterator, cần bọc `list(...)` để xem kết quả |

@@ -47,12 +47,15 @@ async def xu_ly_yeu_cau(ma_yeu_cau: str, thoi_gian_cho: float):
 
 def demo_contextvars():
     print("[PHẦN 1: CONTEXTVARS TRONG ASYNCIO]")
+    print("--- INPUT ---: Chạy song song 2 request REQ-AAA-01 (0.05s) và REQ-BBB-02 (0.02s)")
+    print("--- OUTPUT ---:")
+
     async def run_all():
-        # Chạy song song 2 request khác nhau
-        await asyncio.gather(
-            xu_ly_yeu_cau("REQ-AAA-01", 0.05),
-            xu_ly_yeu_cau("REQ-BBB-02", 0.02),
-        )
+        # Chạy song song 2 request khác nhau với asyncio.TaskGroup
+        async with asyncio.TaskGroup() as tg:
+            tg.create_task(xu_ly_yeu_cau("REQ-AAA-01", 0.05))
+            tg.create_task(xu_ly_yeu_cau("REQ-BBB-02", 0.02))
+
     asyncio.run(run_all())
 
 
@@ -73,13 +76,15 @@ def ham_cap_1():
 
 def demo_traceback():
     print("\n[PHẦN 2: ĐỊNH DẠNG VẾT LỖI VỚI TRACEBACK]")
+    print("--- INPUT ---: Gọi ham_cap_1() -> ham_cap_2() -> ham_cap_3() (10 / 0)")
+    print("--- OUTPUT ---:")
     try:
         ham_cap_1()
     except ZeroDivisionError:
         # Lấy toàn bộ cây gia phả vết lỗi dạng chuỗi string
         vet_loi = traceback.format_exc()
         print("Đã bắt và format lỗi thành công để gửi về server Slack/Sentry:")
-        # In 3 dòng cuối của trace để gọn màn hình
+        # In 4 dòng cuối của trace để gọn màn hình
         dong_cuoi = "\n".join(vet_loi.strip().splitlines()[-4:])
         print(dong_cuoi)
 
@@ -98,6 +103,8 @@ def ham_tinh_tong_cu(a, b):
 
 def demo_warnings():
     print("\n[PHẦN 3: PHÁT CẢNH BÁO VỚI WARNINGS]")
+    print("--- INPUT ---: Gọi ham_tinh_tong_cu(5, 7)")
+    print("--- OUTPUT ---:")
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         kq = ham_tinh_tong_cu(5, 7)
@@ -118,6 +125,8 @@ def rut_tien(so_du: float, so_tien: float) -> float:
 
 def demo_assert():
     print("\n[PHẦN 4: SỬ DỤNG ASSERT ĐÚNG CÁCH]")
+    print("--- INPUT ---: rut_tien(1_000_000, 200_000) và rut_tien(500_000, -50_000)")
+    print("--- OUTPUT ---:")
     so_du_moi = rut_tien(1000000, 200000)
     print(f"  Rút tiền thành công, số dư còn lại: {so_du_moi:,} VND")
     try:

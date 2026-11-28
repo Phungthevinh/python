@@ -20,7 +20,7 @@ Tất cả những hiện tượng bí ẩn trên đều bắt nguồn từ mộ
 ### Bảng phân loại Mutable vs Immutable:
 | Kiểu dữ liệu | Bản chất | Ví dụ các kiểu | Khi sửa đổi nội dung |
 | :--- | :--- | :--- | :--- |
-| **Immutable** (Bất biến) | Không thể sửa ruột | `int`, `float`, `bool`, `str`, `tuple`, `frozenset`, `bytes` | Python bắt buộc tạo đối tượng mới ở địa chỉ RAM khác |
+| **Immutable** (Bất biến) | Không thể sửa ruột | `int`, `float`, `bool`, `str`, `tuple`, `frozenset`, `frozendict` *(Python 3.15+)*, `bytes` | Python bắt buộc tạo đối tượng mới ở địa chỉ RAM khác |
 | **Mutable** (Đổi được) | Có thể sửa ruột tại chỗ | `list`, `dict`, `set`, `bytearray`, các đối tượng Class tùy biến | Đối tượng được sửa trực tiếp tại địa chỉ RAM cũ |
 
 ### So sánh `==` (Bằng giá trị) vs `is` (Chung địa chỉ ô nhớ):

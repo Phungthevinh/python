@@ -108,7 +108,7 @@ class SanPham:
         if not isinstance(other, SanPham): return False
         return self.gia == other.gia
 
-    def __lt__(self, other: "SanPham") -> bool:
+    def __lt__(self, other: SanPham) -> bool:
         if not isinstance(other, SanPham): return NotImplemented
         return self.gia < other.gia
     # Nhờ @total_ordering, các phép sp1 > sp2, sp1 <= sp2, sp1 >= sp2 tự động hoạt động!
@@ -124,11 +124,14 @@ Khi bạn viết `if gio_hang:`, Python sẽ kích hoạt phương thức ma thu
 
 ---
 
-### Nhóm 2: Nạp chồng toán tử (Operator Overloading: `+`, `*`, `==`, `abs`)
+### Nhóm 4: Nạp chồng toán tử số học (Operator Overloading: `+`, `*`, `==`, `abs`)
 Bạn muốn xây dựng một lớp Vector 2D trong toán học hoặc đồ họa game:
 - Bạn muốn lấy `v1 + v2` ra vector mới.
 - Bạn muốn lấy `v1 * 3` để nhân số vô hướng.
 - Bạn muốn dùng hàm `abs(v1)` để tính độ dài đoạn thẳng!
+
+> [!TIP]
+> Từ Python 3.14+ (PEP 649/749), chú thích kiểu được đánh giá hoãn lại nên bạn có thể viết thẳng `other: Vector2D` và `-> Vector2D` ngay bên trong thân lớp `Vector2D` mà **không cần dấu ngoặc kép `"Vector2D"`**!
 
 ```python
 class Vector2D:
@@ -137,11 +140,13 @@ class Vector2D:
         self.y = y
 
     # Nạp chồng dấu '+'
-    def __add__(self, other: "Vector2D") -> "Vector2D":
+    def __add__(self, other: Vector2D) -> Vector2D:
+        if not isinstance(other, Vector2D):
+            return NotImplemented
         return Vector2D(self.x + other.x, self.y + other.y)
 
     # Nạp chồng dấu '*'
-    def __mul__(self, scalar: float) -> "Vector2D":
+    def __mul__(self, scalar: float) -> Vector2D:
         return Vector2D(self.x * scalar, self.y * scalar)
 
     # Nạp chồng hàm abs() để tính độ dài Pythagore
@@ -151,7 +156,7 @@ class Vector2D:
 
 ---
 
-### Nhóm 3: Giả lập Container (`len`, `[]`, `in`) và Callable Instance (`__call__`)
+### Nhóm 5: Giả lập Container (`len`, `[]`, `in`) và Callable Instance (`__call__`)
 Bạn có một lớp Giỏ Hàng (`GioHang`). Bạn muốn người dùng có thể:
 1. Gọi `len(gio)` để biết có bao nhiêu món.
 2. Gọi `gio[0]` để lấy món đầu tiên.
@@ -184,90 +189,136 @@ class GioHang:
 
 ## 📥📤 3. Ví Dụ Chạy Thử Hoàn Chỉnh
 
-```python
-# File: 03_magic_dunder_methods.py
+Toàn bộ mã nguồn thực thi đầy đủ (gồm `NguoiDung`, `SanPham`, `Vector2D`, `GioHang`) nằm tại tệp [03_magic_dunder_methods.py](03_magic_dunder_methods.py).
 
-class Vector2D:
-    def __init__(self, x: float, y: float) -> None:
-        self.x = x
-        self.y = y
+### Kết quả hiển thị khi chạy `python 03_magic_dunder_methods.py`:
+```text
+--- 1. PHÂN BIỆT __STR__ VS __REPR__ VÀ CẠM BẪY IN LIST ---
+  * print(u1) [gọi __str__]         : Nguyễn Văn An (Quản trị viên)
+  * repr(u1)  [gọi __repr__]        : NguoiDung(ten='Nguyễn Văn An', vai_tro='Quản trị viên')
+  * print([u1, u2]) [in trong List] : [NguoiDung(ten='Nguyễn Văn An', vai_tro='Quản trị viên'), NguoiDung(ten='Trần Thị Bình', vai_tro='Khách hàng')]
+
+--- 2. NẠP CHỒNG SO SÁNH VỚI @TOTAL_ORDERING ---
+  * So sánh bằng (==)        : sp_chuot == sp_phim -> False
+  * So sánh nhỏ hơn (<)      : sp_chuot < sp_phim  -> True
+  * Tự động suy luận (> )    : sp_chuot > sp_phim  -> False
+  * Tự động suy luận (<=)    : sp_chuot <= sp_phim -> True
+
+--- 3. TOÁN TỬ SỐ HỌC VỚI VECTOR2D ---
+  * v1 + v2 (Phép cộng vector) : (6, 8)
+  * v1 * 3  (Nhân với số thực) : (6, 9)
+  * Độ dài vector abs(v1)      : 3.61
+
+--- 4. CONTAINER PROTOCOL, __BOOL__ VÀ CALLABLE INSTANCE ---
+  * Giỏ hàng mới tạo có rỗng không? bool(gio) = False
+  * Sau khi thêm hàng, bool(gio) = True
+  * len(gio)             : 3 món
+  * gio[1] (lấy index 1) : Chuột không dây
+  * 'Màn hình 4K' in gio : True
+  * Gọi gio('GIAM50K')   : Áp dụng thành công mã voucher: 'GIAM50K' cho giỏ hàng gồm 3 món đồ!
+```
+
+---
+
+## ⚠️ 4. Cạm Bẫy & Lỗi Sai Hay Gặp
+
+> [!WARNING]
+> **Cạm bẫy 1: Ghi đè `__eq__` làm mất `__hash__`!**
+> Khi bạn tự định nghĩa `__eq__` trong một class, Python tự động gán `__hash__ = None`. Đối tượng của bạn sẽ **không thể làm key trong `dict` hoặc đưa vào `set`** (`TypeError: unhashable type`). Nếu đối tượng là bất biến và cần dùng trong `set`/`dict`, hãy định nghĩa thêm `__hash__` (hoặc dùng `@dataclass(frozen=True)`).
+
+> [!WARNING]
+> **Cạm bẫy 2: Ném `TypeError` thay vì trả về `NotImplemented` trong toán tử nhị phân (`__add__`, `__lt__`, ...)**
+> - ❌ `if not isinstance(other, Vector2D): raise TypeError(...)` ➔ Chặn mất cơ hội để `other.__radd__` xử lý!
+> - ✅ `if not isinstance(other, Vector2D): return NotImplemented` ➔ Python sẽ tự thử toán tử phản chiếu (`__radd__`) rồi mới báo `TypeError` nếu cả hai đều không hỗ trợ.
+
+> [!NOTE]
+> **Cạm bẫy 3: Chỉ viết `__str__` mà quên `__repr__`**
+> Khi in `list` hoặc `dict` chứa đối tượng, Python luôn gọi `__repr__`, không gọi `__str__`. Hãy luôn định nghĩa `__repr__` trước tiên!
+
+---
+
+## 📝 5. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Nạp chồng phép cộng và so sánh cho lớp `TienTe`
+Tạo lớp `TienTe(so_tien, don_vi="VND")` hỗ trợ `__repr__`, `__str__` (ví dụ `"150,000 VND"`), `__add__` (nếu khác đơn vị thì ném `ValueError`), và `__eq__`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class TienTe:
+    def __init__(self, so_tien: float, don_vi: str = "VND") -> None:
+        self.so_tien = so_tien
+        self.don_vi = don_vi
 
     def __repr__(self) -> str:
-        return f"Vector2D(x={self.x}, y={self.y})"
+        return f"TienTe(so_tien={self.so_tien}, don_vi={self.don_vi!r})"
 
     def __str__(self) -> str:
-        return f"({self.x}, {self.y})"
+        return f"{self.so_tien:,.0f} {self.don_vi}"
 
-    def __add__(self, other: "Vector2D") -> "Vector2D":
-        if not isinstance(other, Vector2D):
+    def __add__(self, other: TienTe) -> TienTe:
+        if not isinstance(other, TienTe):
             return NotImplemented
-        return Vector2D(self.x + other.x, self.y + other.y)
-
-    def __mul__(self, scalar: float | int) -> "Vector2D":
-        return Vector2D(self.x * scalar, self.y * scalar)
+        if self.don_vi != other.don_vi:
+            raise ValueError(f"Không thể cộng {self.don_vi} với {other.don_vi}!")
+        return TienTe(self.so_tien + other.so_tien, self.don_vi)
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, Vector2D):
-            return False
-        return self.x == other.x and self.y == other.y
+        if not isinstance(other, TienTe):
+            return NotImplemented
+        return self.so_tien == other.so_tien and self.don_vi == other.don_vi
 
-    def __abs__(self) -> float:
-        return (self.x**2 + self.y**2) ** 0.5
+t1 = TienTe(100_000)
+t2 = TienTe(50_000)
+print(t1 + t2)                 # 150,000 VND
+print(t1 == TienTe(100_000))   # True
+```
+</details>
 
+### Bài 2: Giả lập Container & `__bool__` cho `TuSach`
+Tạo lớp `TuSach` lưu danh sách tên sách, cài đặt `__len__`, `__getitem__`, `__contains__`, và `__bool__` (trả về `True` khi có ít nhất 1 cuốn sách).
 
-class GioHang:
-    def __init__(self) -> None:
-        self._san_pham: list[str] = []
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
 
-    def them(self, ten: str) -> None:
-        self._san_pham.append(ten)
+```python
+class TuSach:
+    def __init__(self, sach: list[str] | None = None) -> None:
+        self._sach = list(sach) if sach else []
 
     def __len__(self) -> int:
-        return len(self._san_pham)
+        return len(self._sach)
 
-    def __getitem__(self, index: int) -> str:
-        return self._san_pham[index]
+    def __getitem__(self, idx: int) -> str:
+        return self._sach[idx]
 
-    def __contains__(self, item: str) -> bool:
-        return item in self._san_pham
+    def __contains__(self, ten: str) -> bool:
+        return ten in self._sach
 
-    def __call__(self, voucher: str) -> str:
-        return f"Áp dụng mã voucher '{voucher}' cho giỏ hàng {len(self._san_pham)} món thành công!"
+    def __bool__(self) -> bool:
+        return bool(self._sach)
 
-
-# --- THỰC THI CHƯƠNG TRÌNH VÀ KIỂM TRA ĐẦU VÀO / ĐẦU RA ---
-if __name__ == "__main__":
-    print("=" * 70)
-    print("📘 DEMO PHƯƠNG THỨC MA THUẬT (MAGIC DUNDER METHODS)")
-    print("=" * 70)
-
-    # 1. Thao tác Vector
-    v1 = Vector2D(2, 3)
-    v2 = Vector2D(4, 5)
-
-    print("\n--- 1. NẠP CHỒNG TOÁN TỬ VỚI VECTOR2D ---")
-    print(f"--- INPUT ---: v1 = {repr(v1)}, v2 = {repr(v2)}")
-    print("--- OUTPUT ---:")
-    print(f"  * v1 + v2 (Phép cộng vector) : {v1 + v2}")
-    print(f"  * v1 * 3  (Nhân số vô hướng) : {v1 * 3}")
-    print(f"  * abs(v1) (Độ dài đoạn thẳng): {abs(v1):.2f}")
-    print(f"  * So sánh v1 == v2           : {v1 == v2}")
-
-    # 2. Thao tác Container và Callable
-    print("\n--- 2. CONTAINER EMULATION VÀ GỌI ĐỐI TƯỢNG (__CALL__) ---")
-    gio = GioHang()
-    gio.them("Bàn phím cơ")
-    gio.them("Chuột không dây")
-    gio.them("Màn hình 4K")
-
-    print("--- INPUT ---: Đã thêm 3 sản phẩm vào giỏ hàng")
-    print("--- OUTPUT ---:")
-    print(f"  * len(gio)                  : {len(gio)} sản phẩm")
-    print(f"  * gio[1] (lấy theo index 1) : {gio[1]}")
-    print(f"  * 'Màn hình 4K' in gio      : {'Màn hình 4K' in gio}")
-    print(f"  * Gọi gio('GIAM50K')        : {gio('GIAM50K')}")
-
-    print("\n" + "=" * 70)
-    print("✅ Hoàn tất bài học!")
-    print("=" * 70)
+tu = TuSach(["Python 3.15", "Clean Code"])
+print(bool(tu), len(tu), tu[0], "Clean Code" in tu)  # True 2 Python 3.15 True
 ```
+</details>
+
+### Bài 3: Đối tượng gọi như hàm (`__call__`)
+Viết lớp `BoNhan(he_so: int)` cài đặt `__call__(self, x: int) -> int` sao cho `nhan_3 = BoNhan(3); nhan_3(10)` trả về `30`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class BoNhan:
+    def __init__(self, he_so: int) -> None:
+        self.he_so = he_so
+
+    def __call__(self, x: int) -> int:
+        return self.he_so * x
+
+nhan_3 = BoNhan(3)
+print(nhan_3(10))  # 30
+```
+</details>

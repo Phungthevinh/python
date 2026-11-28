@@ -94,7 +94,8 @@ def goi_api(phuong_thuc: str, url: str, du_lieu: dict | None = None):
         with urllib.request.urlopen(yeu_cau, timeout=5) as phan_hoi:
             return phan_hoi.status, json.loads(phan_hoi.read().decode("utf-8"))
     except urllib.error.HTTPError as loi:  # 4xx / 5xx rơi vào đây
-        return loi.code, json.loads(loi.read().decode("utf-8"))
+        with loi:
+            return loi.code, json.loads(loi.read().decode("utf-8"))
 
 
 def main() -> None:

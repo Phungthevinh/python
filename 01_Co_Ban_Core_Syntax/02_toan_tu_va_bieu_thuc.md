@@ -27,6 +27,9 @@ x, y = 17, 5
 
 | Phép toán | Ký hiệu | Ví dụ | Kết quả | Bản chất bên dưới |
 | :--- | :---: | :---: | :---: | :--- |
+| **Cộng** | `+` | `17 + 5` | `22` | Cộng hai số (với chuỗi/list là ghép nối). |
+| **Trừ** | `-` | `17 - 5` | `12` | Hiệu hai số. |
+| **Nhân** | `*` | `17 * 5` | `85` | Tích hai số (với chuỗi/list là lặp lại). |
 | **Chia thực** | `/` | `17 / 5` | `3.4` | **Luôn luôn trả về số thực (float)**, ngay cả khi chia hết như `10 / 2 = 5.0`! |
 | **Chia lấy nguyên (Floor div)** | `//` | `17 // 5` | `3` | Làm tròn xuống số nguyên sàn gần nhất (chặt bỏ phần thập phân). |
 | **Chia lấy dư (Modulo)** | `%` | `17 % 5` | `2` | Lấy phần dư của phép chia: `17 = 5 * 3 + 2`. |

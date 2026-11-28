@@ -38,16 +38,16 @@ Hai cấu trúc dữ liệu linh hồn của Pandas:
 
 Mã nguồn thực thi nằm tại `07_pandas_phan_tich_du_lieu_co_ban.py`. Tệp tin này được thiết kế thông minh: nếu máy bạn chưa cài Pandas, nó sẽ tự động chạy phiên bản mô phỏng bằng thư viện chuẩn (`collections` + `statistics`) để bạn hiểu bản chất trước khi cài!
 
-### 3.1. Code chuẩn sử dụng Pandas
+### 3.1. Code chuẩn sử dụng Pandas (đồng bộ dữ liệu với file `.py`)
 ```python
 import pandas as pd
 
-# 1. Tạo DataFrame từ từ điển dữ liệu
+# 1. Tạo DataFrame từ từ điển dữ liệu (khớp dữ liệu DU_LIEU_CSV trong file .py)
 du_lieu = {
-    "mon_an": ["Bánh mì", "Phở", "Cà phê", "Bún chả", "Cơm tấm"],
-    "danh_muc": ["Ăn sáng", "Ăn sáng", "Đồ uống", "Ăn trưa", "Ăn trưa"],
-    "so_luong": [10, 5, 20, 8, 12],
-    "don_gia": [15000, 45000, 25000, 50000, 40000]
+    "ten": ["Bánh mì", "Phở", "Cà phê", "Trà sữa", "Cơm tấm", "Bún chả"],
+    "nhom": ["Ăn sáng", "Ăn sáng", "Đồ uống", "Đồ uống", "Ăn trưa", "Ăn trưa"],
+    "so_luong": [10, 5, 20, 8, 12, 6],
+    "don_gia": [15000, 45000, 25000, 35000, 40000, 50000],
 }
 
 df = pd.DataFrame(du_lieu)
@@ -56,28 +56,34 @@ df = pd.DataFrame(du_lieu)
 df["thanh_tien"] = df["so_luong"] * df["don_gia"]
 
 # 3. Lọc các món có thành tiền trên 300,000 VND
-mon_doanh_thu_cao = df[df["thanh_tien"] >= 300000]
-print("Món doanh thu cao:\n", mon_doanh_thu_cao[["mon_an", "thanh_tien"]])
+mon_doanh_thu_cao = df[df["thanh_tien"] > 300000]
+print("Món doanh thu cao:\n", mon_doanh_thu_cao[["ten", "thanh_tien"]])
 
-# 4. Doanh thu theo từng danh mục
-doanh_thu_nhom = df.groupby("danh_muc")["thanh_tien"].sum()
-print("\nTổng doanh thu theo danh mục:\n", doanh_thu_nhom)
+# 4. Doanh thu theo từng nhóm
+doanh_thu_nhom = df.groupby("nhom")["thanh_tien"].sum()
+print("\nTổng doanh thu theo nhóm:\n", doanh_thu_nhom)
 ```
 **Output tương ứng:**
 ```text
 Món doanh thu cao:
-     mon_an  thanh_tien
+        ten  thanh_tien
 2   Cà phê      500000
-3  Bún chả      400000
 4  Cơm tấm      480000
 
-Tổng doanh thu theo danh mục:
- danh_muc
+Tổng doanh thu theo nhóm:
+ nhom
 Ăn sáng    375000
-Ăn trưa    880000
-Đồ uống    500000
+Ăn trưa    780000
+Đồ uống    780000
 Name: thanh_tien, dtype: int64
 ```
+
+> [!TIP]
+> **Cập nhật lớn trong pandas 3.0 (ra mắt 01/2026):**
+> - **Copy-on-Write (CoW) bật mặc định & vĩnh viễn:** Loại bỏ hoàn toàn sự mơ hồ giữa "view" và "copy"; cảnh báo `SettingWithCopyWarning` đã bị xóa bỏ.
+> - **Kiểu chuỗi `str` mặc định (Arrow-backed):** Thay cho `object` chậm và tốn RAM trước đây (cài thêm `pyarrow` để đạt hiệu năng tối đa).
+> - **Cú pháp `pd.col()` mới:** Cho phép viết biểu thức cột gọn gàng như `df.assign(thanh_tien=pd.col("so_luong") * pd.col("don_gia"))` thay vì `lambda`.
+> - **Múi giờ mặc định dùng `zoneinfo`** của thư viện chuẩn thay vì `pytz`.
 
 ---
 
@@ -92,16 +98,14 @@ df[df["gia"] > 100 & df["sl"] > 5] # Lỗi vì toán tử bitwise & ưu tiên ca
 df[(df["gia"] > 100) & (df["sl"] > 5)]
 ```
 
-### ⚠️ Bẫy 2: Cảnh báo `SettingWithCopyWarning`
-Xảy ra khi bạn gán giá trị lên một lát cắt (slice) của DataFrame thay vì bản gốc:
+### ⚠️ Bẫy 2: Gán dây chuyền (Chained Assignment) & Copy-on-Write trên pandas 3.0
+Trong **pandas 3.0+**, cơ chế **Copy-on-Write (CoW)** được bật vĩnh viễn (cảnh báo `SettingWithCopyWarning` cũ đã bị loại bỏ). Mọi lát cắt (subset) hành xử như một bản sao độc lập, nên **gán dây chuyền sẽ KHÔNG thay đổi `df` gốc (hoặc báo lỗi)**:
 ```python
-# Gây cảnh báo:
-df_con = df[df["gia"] > 100]
-df_con["giam_gia"] = 10 # Cảnh báo SettingWithCopyWarning!
+# ❌ SAI (Chained Assignment - không cập nhật df gốc trong pandas 3.0!):
+df[df["don_gia"] > 30000]["giam_gia"] = 10
 
-# Cách sửa an toàn: Dùng .copy() rõ ràng
-df_con = df[df["gia"] > 100].copy()
-df_con["giam_gia"] = 10
+# ✅ CÁCH VIẾT CHUẨN (Dùng .loc để sửa trực tiếp trên df gốc):
+df.loc[df["don_gia"] > 30000, "giam_gia"] = 10
 ```
 
 ---

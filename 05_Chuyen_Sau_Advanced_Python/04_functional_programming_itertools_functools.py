@@ -17,7 +17,6 @@ MỤC TIÊU BÀI HỌC:
 
 import functools
 import itertools
-from typing import Any
 
 
 # ==============================================================================
@@ -78,16 +77,18 @@ def demo_itertools() -> None:
     to_hop_2 = list(itertools.combinations(nhan_su, 2))
     print(f"  * itertools.combinations (chọn 2 từ 4 người): {to_hop_2}")
 
-    # 4.4 Cắt lát lười (islice)
+    # 4.4 Cắt lát lười (islice) và chia lô (batched - Python 3.12+)
     dem_vo_han = itertools.count(start=10, step=5)  # 10, 15, 20, 25, 30...
     nam_so_dau = list(itertools.islice(dem_vo_han, 5))
     print(f"  * itertools.islice (lấy 5 số đầu của chuỗi vô hạn): {nam_so_dau}")
+    cac_lo = list(itertools.batched(range(1, 8), 3))
+    print(f"  * itertools.batched (chia lô 3 phần tử): {cac_lo}")
 
-    # 4.5 Nhóm dữ liệu (groupby - Bắt buộc sắp xếp trước!)
+    # 4.5 Nhóm dữ liệu (groupby - Dữ liệu cố tình xen kẽ nên BẮT BUỘC phải sorted trước!)
     du_lieu = [
         {"vung": "Bắc", "doanh_thu": 100},
-        {"vung": "Bắc", "doanh_thu": 200},
         {"vung": "Nam", "doanh_thu": 150},
+        {"vung": "Bắc", "doanh_thu": 200},
         {"vung": "Nam", "doanh_thu": 300},
     ]
     du_lieu_sorted = sorted(du_lieu, key=lambda x: x["vung"])

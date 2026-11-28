@@ -20,9 +20,10 @@ MỤC TIÊU BÀI HỌC:
 import io
 import tempfile
 import time
-from contextlib import contextmanager, suppress, redirect_stdout
+from collections.abc import Generator
+from contextlib import ExitStack, contextmanager, redirect_stdout, suppress
 from pathlib import Path
-from typing import Generator, Any
+from typing import Any
 
 
 # ==============================================================================
@@ -35,7 +36,7 @@ class BoDemThoiGian:
         self.ten_tac_vu = ten_tac_vu
         self.thoi_gian_bat_dau: float = 0.0
 
-    def __enter__(self) -> "BoDemThoiGian":
+    def __enter__(self) -> BoDemThoiGian:
         self.thoi_gian_bat_dau = time.perf_counter()
         print(f"  [START] Bắt đầu tác vụ: '{self.ten_tac_vu}'...")
         # Giá trị trả về ở đây chính là biến được gán sau từ khóa 'as'
@@ -50,7 +51,7 @@ class BoDemThoiGian:
 
 class BoQuaLoiChiaChoKhong:
     """Minh họa cơ chế Exception Suppression: Trả về True trong __exit__."""
-    def __enter__(self) -> "BoQuaLoiChiaChoKhong":
+    def __enter__(self) -> BoQuaLoiChiaChoKhong:
         return self
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
@@ -144,6 +145,19 @@ def main() -> None:
         print("Dòng 2: Mã bảo mật OTP = 8899")
     noi_dung_chuyen_huong = buffer.getvalue()
     print(f"  * Dữ liệu đã hứng thành công từ lệnh print:\n{noi_dung_chuyen_huong.strip()}")
+
+    # 7. Tuyệt chiêu contextlib.ExitStack (quản lý số lượng file động)
+    print("\n--- 7. TIỆN ÍCH CONTEXTLIB.EXITSTACK (MỞ ĐỘNG NHIỀU TỆP) ---")
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        cac_duong_dan = [Path(tmp_dir) / f"tep_{i}.txt" for i in range(1, 4)]
+        for i, p in enumerate(cac_duong_dan, start=1):
+            p.write_text(f"Tệp {i}", encoding="utf-8")
+
+        with ExitStack() as stack:
+            handles = [stack.enter_context(open(p, "r", encoding="utf-8")) for p in cac_duong_dan]
+            ket_qua_doc = [h.read() for h in handles]
+        print(f"  * Đọc đồng thời {len(ket_qua_doc)} tệp bằng ExitStack: {ket_qua_doc}")
+        print(f"  * Tất cả tệp đã đóng sau khi thoát with? {all(h.closed for h in handles)}")
 
     print("\n" + "=" * 75)
     print("✅ BÀI HỌC HOÀN THÀNH: Bạn đã làm chủ 100% câu lệnh with và Context Managers!")

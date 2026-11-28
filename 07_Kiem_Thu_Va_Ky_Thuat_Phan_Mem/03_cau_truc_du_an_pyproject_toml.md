@@ -50,7 +50,7 @@ my_awesome_project/
 
 ---
 
-## 3. Mẫu Cấu Hình `pyproject.toml` Đầy Đủ & Hiện Đại
+## 3. Mẫu Cấu Hình `pyproject.toml` Đầy Đủ & Hiện Đại (Chuẩn PEP 621 & PEP 735)
 
 ```toml
 [build-system]
@@ -62,28 +62,30 @@ name = "my_awesome_project"
 version = "0.1.0"
 description = "Dự án mẫu chuẩn Python 3.15"
 readme = "README.md"
-requires-python = ">=3.12"
-license = { text = "MIT" }
+requires-python = ">=3.13"
+license = "MIT"
 authors = [
     { name = "Lập trình viên Python", email = "dev@example.com" }
 ]
 dependencies = [
-    "rich>=13.0.0",
-    "pydantic>=2.5.0",
-    "httpx>=0.27.0"
+    "rich>=13.9.0",
+    "pydantic>=2.10.0",
+    "httpx>=0.28.0"
 ]
 
-[project.optional-dependencies]
+# Chuẩn PEP 735 (được uv và pip >= 25.1 hỗ trợ chính thức):
+# Tách riêng nhóm công cụ phát triển, không bị đóng gói lên PyPI!
+[dependency-groups]
 dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.5.0",
-    "mypy>=1.10.0"
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+    "ty",          # Type checker viết bằng Rust của Astral (hoặc mypy / pyrefly)
 ]
 
 # Cấu hình Linter & Formatter siêu tốc RUFF
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py315"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
@@ -93,39 +95,55 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 
-# Cấu hình Mypy (Type checking)
+# Cấu hình Mypy (nếu dự án dùng mypy)
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.15"
 strict = true
 ```
 
 ---
 
-## 4. Các Lệnh Thao Tác Đóng Gói Thường Dùng
+## 4. Các Lệnh Thao Tác Dự Án & Đóng Gói Thường Dùng (Workflow 2026)
 
-### 4.1. Cài đặt chế độ phát triển (Editable Mode):
-Trong lúc viết code, bạn muốn mọi sửa đổi trong `src/` có hiệu lực ngay lập tức mà không cần cài lại package:
+### 4.1. Khởi tạo & đồng bộ dự án với `uv` (Khuyên dùng):
 ```bash
-# Bằng pip:
-pip install -e .
+# Khởi tạo dự án chuẩn src/ layout + pyproject.toml:
+uv init --package my_awesome_project
 
-# Hoặc bằng uv (siêu tốc):
-uv pip install -e .
+# Thêm thư viện chạy chính và thư viện phát triển (tự ghi vào [dependency-groups]):
+uv add httpx pydantic
+uv add --dev pytest ruff ty
 
-# Cài đặt kèm cả nhóm thư viện dev (pytest, ruff):
-pip install -e ".[dev]"
+# Đồng bộ toàn bộ môi trường ảo & uv.lock chỉ trong < 1 giây:
+uv sync
+
+# Chạy test / lệnh bên trong môi trường ảo mà không cần activate thủ công:
+uv run pytest
 ```
 
-### 4.2. Đóng gói ra file Wheel (`.whl`) để phân phối:
+### 4.2. Cài đặt chế độ phát triển (Editable Mode) với `pip`:
 ```bash
-# Cài đặt công cụ build:
-pip install build
+# Bằng pip (>= 25.1 hỗ trợ --group dev theo PEP 735):
+pip install -e . --group dev
+```
 
-# Thực hiện đóng gói:
+### 4.3. Đóng gói ra file Wheel (`.whl`) để phân phối:
+```bash
+# Cách hiện đại bằng uv:
+uv build
+
+# Hoặc dùng công cụ build chuẩn PyPA:
 python -m build
-# Kết quả sinh ra trong thư mục dist/:
-# ├── my_awesome_project-0.1.0-py3-none-any.whl
-# └── my_awesome_project-0.1.0.tar.gz
+```
+
+### Ví dụ INPUT / OUTPUT khi đóng gói
+```text
+--- INPUT ---: Chạy `uv build` tại thư mục gốc chứa pyproject.toml
+--- OUTPUT ---:
+Building source distribution...
+Building wheel from source distribution...
+Successfully built dist/my_awesome_project-0.1.0.tar.gz
+Successfully built dist/my_awesome_project-0.1.0-py3-none-any.whl
 ```
 
 ---

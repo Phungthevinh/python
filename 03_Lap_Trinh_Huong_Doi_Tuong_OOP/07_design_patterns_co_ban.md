@@ -82,6 +82,26 @@ dh.chien_luoc = TheTinDung()
 dh.xu_ly(500000)
 ```
 
+### 3.3. Kết quả hiển thị khi chạy `python 07_design_patterns_co_ban.py`:
+```text
+[1. KIỂM CHỨNG SINGLETON]
+cfg1 is cfg2: True
+Dữ liệu đọc từ cfg2: Học Python Pro
+
+[2. KIỂM CHỨNG FACTORY]
+[EMAIL gửi tới an@gmail.com]: Đơn hàng của bạn đã được đóng gói!
+[ZALO gửi tới 0901234567]: Đơn hàng của bạn đã được đóng gói!
+
+[3. KIỂM CHỨNG STRATEGY]
+Đã thanh toán 250,000 VND qua Ví điện tử MoMo (Quét mã QR).
+Đã quẹt thẻ tín dụng Visa/MasterCard số tiền 1,200,000 VND.
+
+[4. KIỂM CHỨNG OBSERVER]
+🎬 Kênh [Lập Trình Python Cùng AI] vừa đăng video: 'Hướng dẫn làm chủ Python 3.15 trong 30 phút'
+  🔔 [Văn An] nhận được thông báo: Có video mới 'Hướng dẫn làm chủ Python 3.15 trong 30 phút'!
+  🔔 [Thanh Bình] nhận được thông báo: Có video mới 'Hướng dẫn làm chủ Python 3.15 trong 30 phút'!
+```
+
 ---
 
 ## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
@@ -187,7 +207,7 @@ class GiaoHoaToc(ChienLuocVanChuyen):
 # Thử nghiệm:
 don_hang_nang = 4.0 # 4 kg
 van_chuyen = GiaoHoaToc()
-print(f"Phí hỏa tốc cho 4kg: {van_chuyen.tinh_phi(don_hang_nang):,f} VND") # 60,000 VND
+print(f"Phí hỏa tốc cho 4kg: {van_chuyen.tinh_phi(don_hang_nang):,.0f} VND") # 60,000 VND
 ```
 </details>
 
@@ -220,9 +240,9 @@ class CamBienNhietDo:
     def dang_ky(self, thiet_bi: NguoiNhanCanhBao):
         self._danh_sach.append(thiet_bi)
 
-    def dat_nhiet_do(self, do_c: float):
+    def cap_nhat_nhiet_do(self, do_c: float):
         print(f"\n[Cảm biến ghi nhận]: {do_c}°C")
-        if do_c >= 60.0:
+        if do_c > 60.0:
             for tb in self._danh_sach:
                 tb.canh_bao(do_c)
 
@@ -231,8 +251,8 @@ cam_bien = CamBienNhietDo()
 cam_bien.dang_ky(CoiBaoChay())
 cam_bien.dang_ky(DoiCuuHoa())
 
-cam_bien.dat_nhiet_do(35) # Bình thường
-cam_bien.dat_nhiet_do(72) # Hú còi và gọi cứu hỏa ngay!
+cam_bien.cap_nhat_nhiet_do(35) # Bình thường
+cam_bien.cap_nhat_nhiet_do(72) # Hú còi và gọi cứu hỏa ngay!
 ```
 </details>
 

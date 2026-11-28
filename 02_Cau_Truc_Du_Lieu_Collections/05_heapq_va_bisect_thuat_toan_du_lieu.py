@@ -48,6 +48,13 @@ def demo_heapq_co_ban():
     print(f"Top 3 điểm cao nhất: {top_3_cao}")
     print(f"Top 2 điểm thấp nhất: {top_2_thap}")
 
+    # 5. Max-Heap bản địa (Python 3.14 / 3.15+): heapify_max, heappush_max, heappop_max
+    max_heap = [10, 50, 20, 40]
+    heapq.heapify_max(max_heap)
+    heapq.heappush_max(max_heap, 80)
+    lon_nhat = heapq.heappop_max(max_heap)
+    print(f"Max-Heap bản địa (Python 3.14+): heappop_max() -> {lon_nhat}, đỉnh kế tiếp: {max_heap[0]}")
+
 
 def demo_priority_queue():
     print("\n--- 2. XÂY DỰNG HÀNG ĐỢI ƯU TIÊN (PRIORITY QUEUE) ---")

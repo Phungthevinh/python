@@ -52,14 +52,13 @@ def tim_max[T](a: T, b: T) -> T:
 - Kiểm tra trạng thái bằng `sys._is_gil_enabled()`.
 
 ### 2.2. Trình Dịch Động Copy-and-Patch JIT (PEP 744)
-- Python 3.13 bổ sung trình dịch JIT Tier 2 thử nghiệm: Tự động phát hiện các đoạn code lặp đi lặp lại nhiều lần (Hot code) và biên dịch chúng trực tiếp sang mã máy của chip CPU (Machine Code), giúp tăng tốc các vòng lặp tính toán nặng từ 10% đến 25% mà không cần sửa một dòng code nào!
+- Python 3.13 bổ sung nền tảng trình dịch **JIT Tier 2 thử nghiệm** (copy-and-patch): biên dịch các đoạn bytecode lặp nhiều lần sang mã máy CPU. Ở bản 3.13, JIT chủ yếu đặt nền móng kiến trúc (hiệu năng gần như ngang bằng interpreter chuẩn); các bước nhảy tốc độ thực tế (~7%–12%) mới đạt được ở các phiên bản sau như Python 3.15.
 
-### 2.3. Trải Nghiệm REPL Dòng Lệnh Mới Hiện Đại
+### 2.3. Trải Nghiệm REPL Dòng Lệnh Mới Hiện Đại (PyREPL)
 Khi bạn gõ lệnh `python` trên Terminal của Python 3.13:
-- Có màu sắc nổi bật cú pháp (Syntax Highlighting).
-- Bấm phím **F1** để xem tài liệu, phím **F2** để xem lịch sử lệnh không có prompt `>>>`.
-- Hỗ trợ dán (paste) nhiều khối code dài một lúc mà không bị lỗi thụt lề (IndentationError).
-- Dùng các phím mũi tên Lên/Xuống/Trái/Phải để chỉnh sửa code nhiều dòng một cách tự nhiên.
+- Hỗ trợ chỉnh sửa code **nhiều dòng** tự nhiên bằng các phím mũi tên Lên/Xuống/Trái/Phải và hiển thị **traceback có màu sắc**.
+- Bấm phím **F1** để xem tài liệu, phím **F2** để xem lịch sử lệnh không có prompt `>>>`, phím **F3** để vào chế độ dán (paste mode) không bị lỗi thụt lề (`IndentationError`).
+- *(Lưu ý: Tính năng **Syntax Highlighting** tô màu cú pháp trực tiếp khi gõ trong REPL được bổ sung ở **Python 3.14**).*
 
 ### 2.4. PEP 702: Đánh Dấu Hàm Cũ Bằng `@warnings.deprecated`
 ```python
@@ -81,12 +80,33 @@ Khi người khác gọi hàm này, Python phát cảnh báo `DeprecationWarning
 | Cú pháp từ khóa `type` & Generic `[T]` | 3.12 | PEP 695 | Code gọn gàng, bỏ qua `TypeVar` |
 | Bỏ khóa GIL (Free-threaded) | 3.13 | PEP 703 | Đa luồng CPU chạy song song đa nhân thật sự |
 | Decorator `@deprecated` | 3.13 | PEP 702 | Quản lý nâng cấp mã nguồn chuẩn hóa |
-| Copy-and-Patch JIT Compiler | 3.13 | PEP 744 | Tăng tốc độ thực thi tự động |
-| REPL tương tác đa dòng | 3.13 | - | Trải nghiệm thử nghiệm code dòng lệnh mượt mà |
+| Copy-and-Patch JIT Compiler (nền tảng thử nghiệm) | 3.13 | PEP 744 | Đặt nền móng biên dịch mã máy cho các bản 3.14–3.15+ |
+| REPL tương tác đa dòng (PyREPL) | 3.13 | - | Chỉnh sửa nhiều dòng, F1/F2/F3 paste mode mượt mà |
+
+### Ví dụ INPUT / OUTPUT (từ `01_tinh_nang_python_312_313.py`)
+```text
+--- INPUT ---: danh_sach = ['Python', 'Rust', 'Golang'] với PEP 701 f-string lồng nháy kép
+--- OUTPUT ---: Các ngôn ngữ được chọn: #PYTHON, #RUST, #GOLANG
+
+--- INPUT ---: Gọi hàm có @warnings.deprecated: tinh_tong_cu(10, 20)
+--- OUTPUT ---:
+  * Kết quả tính: 30
+  * Cảnh báo bắt được: Hàm 'tinh_tong_cu' sẽ bị khai tử trong bản tiếp theo. Hãy dùng sum()!
+```
 
 ---
 
-## 4. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+## 4. Cạm Bẫy Phổ Biến & Cách Phòng Tránh
+
+### ⚠️ Bẫy 1: Nhầm lẫn phạm vi hỗ trợ cú pháp PEP 695 & PEP 701
+Nếu dự án của bạn vẫn cần chạy trên Python 3.10 hoặc 3.11 (ví dụ thư viện phát hành lên PyPI), dùng `type Alias = ...` hoặc f-string lồng dấu nháy trùng lặp sẽ gây `SyntaxError` trên các bản cũ. Luôn khai báo đúng `requires-python = ">=3.12"` trong `pyproject.toml`.
+
+### ⚠️ Bẫy 2: Tưởng rằng bản Python 3.13 chuẩn đã tắt GIL mặc định
+Bản cài đặt chuẩn (`python`) vẫn **BẬT GIL**. Chế độ không GIL yêu cầu bản build riêng (`python3.13t` ở 3.13, và được hỗ trợ chính thức từ 3.14 qua PEP 779).
+
+---
+
+## 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
 
 ### 📝 Bài tập 1: Viết hàm f-string lồng nhau với Python 3.12+
 Cho một từ điển chứa giỏ hàng `{"Sách": 120000, "Bút": 15000, "Vở": 25000}`. Sử dụng tính năng mới của F-String (PEP 701) để in ra danh sách các món hàng định dạng `[Tên: Giá VND]` cách nhau bởi dấu phẩy chỉ trong đúng **một biểu thức f-string duy nhất**.

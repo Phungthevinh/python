@@ -53,6 +53,11 @@ def demo_list_toan_dien() -> None:
     trai_cay.sort()
     print(f"Sau sort() chữ cái     : {trai_cay}")
 
+    # 9. copy() & clear(): Tạo bản sao nông và xóa sạch danh sách
+    ban_sao = trai_cay.copy()
+    ban_sao.clear()
+    print(f"Bản sao sau clear()    : {ban_sao} (List gốc vẫn giữ nguyên: {trai_cay})")
+
 
 def demo_slicing_va_unpacking() -> None:
     print("\n--- 2. SLICING VÀ EXTENDED UNPACKING ---")

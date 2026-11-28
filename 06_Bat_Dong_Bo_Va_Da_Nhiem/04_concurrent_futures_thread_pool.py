@@ -15,7 +15,6 @@ MỤC TIÊU BÀI HỌC:
 """
 
 import time
-import math
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
 
 
@@ -23,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_compl
 # TÁC VỤ 1: NGHẼN I/O (MÔ PHỎNG TẢI TRANG WEB HOẶC ĐỌC FILE)
 # ============================================================================
 def tai_du_lieu_tu_web(trang_id: int) -> tuple[int, str]:
-    """Mô phỏng độ trễ mạng mạng 0.2s"""
+    """Mô phỏng độ trễ mạng 0.1s."""
     time.sleep(0.1)
     if trang_id == 13:
         raise ConnectionError("Mất mạng khi tải trang 13!")
@@ -43,7 +42,9 @@ def tinh_tong_binh_phuong(n: int) -> int:
 # ============================================================================
 def demo_thread_pool_as_completed():
     print("[PHẦN 1: THREAD POOL VỚI SUBMIT VÀ AS_COMPLETED]")
-    danh_sach_trang = [1, 2, 5, 13, 8] # Trang 13 sẽ cố tình gây lỗi mạng
+    danh_sach_trang = [1, 2, 5, 13, 8]  # Trang 13 sẽ cố tình gây lỗi mạng
+    print(f"--- INPUT ---: danh_sach_trang = {danh_sach_trang}, max_workers = 3")
+    print("--- OUTPUT ---:")
 
     # Bể chứa 3 công nhân luồng chạy song song
     with ThreadPoolExecutor(max_workers=3) as executor:
@@ -69,6 +70,7 @@ def demo_thread_pool_as_completed():
 def demo_thread_pool_map():
     print("\n[PHẦN 2: THREAD POOL VỚI EXECUTOR.MAP]")
     danh_sach = [10, 20, 30, 40]
+    print(f"--- INPUT ---: danh_sach = {danh_sach}, nhân đôi với 4 luồng")
 
     def nhan_doi_co_cho(x: int) -> int:
         time.sleep(0.05)
@@ -80,6 +82,7 @@ def demo_thread_pool_map():
         ket_qua = list(executor.map(nhan_doi_co_cho, danh_sach))
 
     tong_tg = time.perf_counter() - bat_dau
+    print("--- OUTPUT ---:")
     print(f"  Kết quả map() tuần tự: {ket_qua}")
     print(f"  Thời gian hoàn tất với 4 luồng: {tong_tg:.3f}s (thay vì 0.2s nếu chạy tuần tự)")
 
@@ -90,12 +93,14 @@ def demo_thread_pool_map():
 def demo_process_pool():
     print("\n[PHẦN 3: PROCESS POOL CHO TÁC VỤ NGỐN CPU]")
     cac_so = [2_000_000, 3_000_000, 4_000_000, 5_000_000]
+    print(f"--- INPUT ---: Tính tổng bình phương cho {cac_so}")
 
     bat_dau = time.perf_counter()
     with ProcessPoolExecutor() as executor:
         ket_qua = list(executor.map(tinh_tong_binh_phuong, cac_so))
 
     tong_tg = time.perf_counter() - bat_dau
+    print("--- OUTPUT ---:")
     for so, tong in zip(cac_so, ket_qua):
         print(f"  Tổng bình phương từ 1 đến {so:,} = {tong:,}")
     print(f"  Tổng thời gian đa tiến trình: {tong_tg:.3f}s")

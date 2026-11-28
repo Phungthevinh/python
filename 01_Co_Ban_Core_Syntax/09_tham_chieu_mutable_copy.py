@@ -1,6 +1,6 @@
 """
 ==============================================================================
-HỌC PHẦN PYTHON TOÀN DIỆN
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 01_Co_Ban_Core_Syntax
 Bài học: 09_tham_chieu_mutable_copy.py
 Tags: #reference #mutable #immutable #is #id #copy #deepcopy

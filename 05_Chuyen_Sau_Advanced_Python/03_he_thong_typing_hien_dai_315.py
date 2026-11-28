@@ -17,7 +17,7 @@ MỤC TIÊU BÀI HỌC:
 """
 
 import sys
-from typing import Literal, Protocol, runtime_checkable
+from typing import Literal, Protocol, TypedDict, TypeForm, disjoint_base, runtime_checkable
 
 # ==============================================================================
 # 1. CÚ PHÁP ĐỊNH NGHĨA KIỂU DỮ LIỆU HIỆN ĐẠI (PEP 695)
@@ -95,23 +95,51 @@ def hop_nhat_cap[T, U](a: T, b: U) -> tuple[T, U]:
 # ==============================================================================
 # 4. TRUY XUẤT ANNOTATIONS VỚI ANNOTATIONLIB (PYTHON 3.14 - 3.15)
 # ==============================================================================
+def xu_ly_nut(node: NutChuaDinhNghia) -> None:  # type: ignore[name-defined]
+    """Minh họa Forward Reference không cần ngoặc kép nhờ PEP 649/749."""
+    _ = node
+
+
 def kiem_tra_annotations_315() -> None:
     """
-    Minh họa cơ chế Deferred Evaluation of Annotations.
-    Trong Python 3.14 - 3.15, annotations được lưu dưới dạng hàm hoãn lại,
-    giúp việc nạp module nhanh hơn và tiết kiệm tài nguyên.
+    Minh họa cơ chế Deferred Evaluation of Annotations (PEP 649 / PEP 749)
+    và module chuẩn `annotationlib` trên Python 3.14 - 3.15.
     """
-    print("\n--- 4. CƠ CHẾ ANNOTATION HIỆN ĐẠI PYTHON 3.15 ---")
+    print("\n--- 5. CƠ CHẾ ANNOTATION HIỆN ĐẠI PYTHON 3.15 (PEP 649/749) ---")
     print(f"Phiên bản runtime: {sys.version.split()[0]}")
 
-    try:
-        import annotationlib
-        print("  -> Đã tìm thấy module 'annotationlib' (Chuẩn mới Python 3.14+).")
-        ann = annotationlib.get_annotations(hop_nhat_cap)
-        print(f"  -> Annotations của hàm hop_nhat_cap: {ann}")
-    except ImportError:
-        print("  -> Đang dùng cơ chế annotations truyền thống __annotations__.")
-        print(f"  -> __annotations__: {hop_nhat_cap.__annotations__}")
+    import annotationlib
+
+    print("  -> Format.VALUE     :", annotationlib.get_annotations(hop_nhat_cap, format=annotationlib.Format.VALUE))
+    print("  -> Format.STRING    :", annotationlib.get_annotations(hop_nhat_cap, format=annotationlib.Format.STRING))
+    print("  -> Format.FORWARDREF:", annotationlib.get_annotations(xu_ly_nut, format=annotationlib.Format.FORWARDREF))
+
+
+# ==============================================================================
+# 5. TÍNH NĂNG TYPING MỚI TRONG PYTHON 3.15 (PEP 728, PEP 747, PEP 800)
+# ==============================================================================
+class CauHinhMoRong(TypedDict, extra_items=int):
+    """PEP 728: TypedDict quy định kiểu cho các extra items."""
+    ten: str
+
+
+def nhan_type_form[T](bieu_thuc_kieu: TypeForm[T]) -> TypeForm[T]:
+    """PEP 747: TypeForm cho phép truyền biểu thức kiểu như `int | str`."""
+    return bieu_thuc_kieu
+
+
+@disjoint_base
+class CoSoDocLap:
+    """PEP 800: Đánh dấu lớp cơ sở rời nhau trong hệ thống kiểu."""
+    pass
+
+
+def demo_typing_moi_315() -> None:
+    print("\n--- 6. TÍNH NĂNG TYPING MỚI PYTHON 3.15 (PEP 728, PEP 747, PEP 800) ---")
+    cfg: CauHinhMoRong = {"ten": "api", "timeout": 30, "retries": 3}
+    print(f"  -> PEP 728 TypedDict(extra_items=int): {cfg}")
+    print(f"  -> PEP 747 TypeForm(int | None)      : {nhan_type_form(int | None)}")
+    print(f"  -> PEP 800 @disjoint_base            : {CoSoDocLap.__name__} đã đăng ký thành công")
 
 
 def main() -> None:
@@ -157,6 +185,7 @@ def main() -> None:
     print(f"--- OUTPUT ---: {cap} | Kiểu phần tử: ({type(cap[0]).__name__}, {type(cap[1]).__name__})")
 
     kiem_tra_annotations_315()
+    demo_typing_moi_315()
 
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")

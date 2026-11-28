@@ -16,7 +16,7 @@ MỤC TIÊU BÀI HỌC:
 """
 
 import unittest
-from typing import Generator
+from collections.abc import Generator
 
 
 # ==============================================================================

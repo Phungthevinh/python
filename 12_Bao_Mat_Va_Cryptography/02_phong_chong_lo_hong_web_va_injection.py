@@ -42,14 +42,9 @@ def doc_tep_tin_an_toan(thu_muc_goc: Path, ten_tep_yeu_cau: str) -> str:
     duong_dan_dich = (thu_muc_goc / ten_tep_yeu_cau).resolve()
 
     # 2. Kiểm tra xem file có thực sự nằm BÊN TRONG thư mục gốc cho phép hay không
-    try:
-        # Trong Python 3.9+, dùng is_relative_to()
-        if not duong_dan_dich.is_relative_to(thu_muc_goc.resolve()):
-            return "🚨 CẢNH BÁO BẢO MẬT: Phát hiện tấn công Path Traversal! Từ chối truy cập."
-    except AttributeError:
-        # Fallback cho phiên bản cũ
-        if str(thu_muc_goc.resolve()) not in str(duong_dan_dich):
-            return "🚨 CẢNH BÁO BẢO MẬT: Phát hiện tấn công Path Traversal!"
+    # Dùng is_relative_to() (có từ Python 3.9+); tuyệt đối không kiểm tra bằng chuỗi con `in` vì dễ bị prefix bypass!
+    if not duong_dan_dich.is_relative_to(thu_muc_goc.resolve()):
+        return "🚨 CẢNH BÁO BẢO MẬT: Phát hiện tấn công Path Traversal! Từ chối truy cập."
 
     if duong_dan_dich.exists() and duong_dan_dich.is_file():
         return duong_dan_dich.read_text(encoding="utf-8")

@@ -111,6 +111,23 @@ except TimeoutError:
     print("Máy chủ phản hồi quá lâu, đã tự động ngắt kết nối!")
 ```
 
+### 4.1. Ví Dụ INPUT / OUTPUT (từ `03_lap_trinh_bat_dong_bo_asyncio.py`)
+```text
+--- INPUT ---: 3 API với độ trễ [0.2s, 0.1s, 0.15s] chạy qua asyncio.TaskGroup()
+--- OUTPUT ---:
+  * Dữ liệu từ Dịch vụ Thanh Toán (OK)
+  * Dữ liệu từ Dịch vụ Kho Hàng (OK)
+  * Dữ liệu từ Dịch vụ Vận Chuyển (OK)
+  ⏱️ Tổng thời gian: ~0.202 giây (bằng đúng dịch vụ chậm nhất: ~0.2s)
+
+--- INPUT ---: Gọi API mất 0.5s với giới hạn asyncio.timeout(0.15)
+--- OUTPUT ---: Yêu cầu bị ngắt vì vượt quá giới hạn thời gian (Timeout 0.15s)!
+```
+
+> [!TIP]
+> **Gỡ lỗi Asyncio trên Python 3.14+**: Bạn có thể soi danh sách và cây Task đang chạy trong một tiến trình Python bất kỳ từ terminal mà không cần dừng ứng dụng bằng lệnh:
+> `python -m asyncio ps <PID>` hoặc `python -m asyncio pstree <PID>`.
+
 ---
 
 ## 5. Cạm Bẫy Phổ Biến & Cách Phòng Tránh

@@ -354,23 +354,28 @@ class TaiKhoanAnToan:
 
 ## 📥📤 6. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh (Có Sẵn Trong File .py)
 
-```python
-# File: 01_lop_doi_tuong_va_phuong_thuc.py
+Toàn bộ mã nguồn đầy đủ nằm trong tệp [01_lop_doi_tuong_va_phuong_thuc.py](01_lop_doi_tuong_va_phuong_thuc.py), minh họa đủ `__init__`, Instance/Class/Static Method, `@property` và Name Mangling:
 
+```python
 class TaiKhoanNganHang:
     lai_suat_nam: float = 0.05
-    tong_so_tk: int = 0
+    tong_so_tai_khoan: int = 0
 
-    # HÀM KHỞI TẠO __init__: Chạy tự động ngay khi gọi TaiKhoanNganHang(...)
-    def __init__(self, chu_tk: str, so_du_ban_dau: float = 0.0) -> None:
-        self.chu_tk: str = chu_tk
-        self.__so_du: float = max(0.0, so_du_ban_dau) # Biến private
-        TaiKhoanNganHang.tong_so_tk += 1
-        print(f"  [Đã kích hoạt __init__]: Tạo thành công tài khoản cho '{self.chu_tk}'!")
+    def __init__(self, chu_tai_khoan: str, so_du_ban_dau: float = 0.0) -> None:
+        print(f"  ⚡ [__init__ đang chạy]: Đang làm thủ tục cấp tài khoản cho '{chu_tai_khoan}'...")
+        self.chu_tai_khoan: str = chu_tai_khoan
+        self.__so_du: float = max(0.0, so_du_ban_dau)
+        TaiKhoanNganHang.tong_so_tai_khoan += 1
 
     @property
     def so_du(self) -> float:
         return self.__so_du
+
+    @so_du.setter
+    def so_du(self, gia_tri_moi: float) -> None:
+        if gia_tri_moi < 0:
+            raise ValueError("Cảnh báo: Số dư tài khoản không thể mang giá trị âm!")
+        self.__so_du = gia_tri_moi
 
     def gui_tien(self, so_tien: float) -> str:
         if so_tien <= 0:
@@ -378,31 +383,45 @@ class TaiKhoanNganHang:
         self.__so_du += so_tien
         return f"Nạp thành công {so_tien:,.0f} VND. Số dư mới: {self.__so_du:,.0f} VND"
 
+    @classmethod
+    def cap_nhat_lai_suat(cls, lai_suat_moi: float) -> str:
+        cls.lai_suat_nam = lai_suat_moi
+        return f"Cập nhật lãi suất toàn ngân hàng thành: {cls.lai_suat_nam * 100:.1f}%/năm"
 
-# --- INPUT ---
-print("--- INPUT ---: Khởi tạo 2 tài khoản mới bằng cú pháp gọi tên lớp")
-tk1 = TaiKhoanNganHang("Nguyễn Văn An", 1_000_000)
-tk2 = TaiKhoanNganHang("Trần Thị Bình", 500_000)
-
-# --- OUTPUT ---
-print("\n--- OUTPUT ---:")
-print(f"  * Chủ TK 1: {tk1.chu_tk} | Số dư: {tk1.so_du:,.0f} VND")
-print(f"  * Chủ TK 2: {tk2.chu_tk} | Số dư: {tk2.so_du:,.0f} VND")
-print(f"  * Thao tác gửi tiền: {tk1.gui_tien(200_000)}")
-print(f"  * Tổng số tài khoản toàn hệ thống: {TaiKhoanNganHang.tong_so_tk}")
+    @staticmethod
+    def la_so_tai_khoan_hop_le(stk: str) -> bool:
+        return stk.isdigit() and len(stk) >= 8
 ```
 
-### Kết quả hiển thị:
+### Kết quả hiển thị khi chạy `python 01_lop_doi_tuong_va_phuong_thuc.py`:
 ```text
---- INPUT ---: Khởi tạo 2 tài khoản mới bằng cú pháp gọi tên lớp
-  [Đã kích hoạt __init__]: Tạo thành công tài khoản cho 'Nguyễn Văn An'!
-  [Đã kích hoạt __init__]: Tạo thành công tài khoản cho 'Trần Thị Bình'!
+--- 1. CƠ CHẾ HOẠT ĐỘNG CỦA HÀM KHỞI TẠO __init__ ---
+--- INPUT ---: Khởi tạo 2 đối tượng mới
+  Dòng 1: tk1 = TaiKhoanNganHang('Nguyễn Văn An', 2_000_000)
+  ⚡ [__init__ đang chạy]: Đang làm thủ tục cấp tài khoản cho 'Nguyễn Văn An'...
+  Dòng 2: tk2 = TaiKhoanNganHang('Trần Thị Bình') [Không truyền số dư ban đầu]
+  ⚡ [__init__ đang chạy]: Đang làm thủ tục cấp tài khoản cho 'Trần Thị Bình'...
 
 --- OUTPUT ---:
-  * Chủ TK 1: Nguyễn Văn An | Số dư: 1,000,000 VND
-  * Chủ TK 2: Trần Thị Bình | Số dư: 500,000 VND
-  * Thao tác gửi tiền: Nạp thành công 200,000 VND. Số dư mới: 1,200,000 VND
-  * Tổng số tài khoản toàn hệ thống: 2
+  * Tài khoản 1: Chủ sở hữu = Nguyễn Văn An | Số dư = 2,000,000 VND
+  * Tài khoản 2: Chủ sở hữu = Trần Thị Bình | Số dư = 0 VND
+  * Biến lớp đếm tổng: Đã tạo 2 tài khoản!
+
+--- 2. THAO TÁC INSTANCE METHOD (PHƯƠNG THỨC THỂ HIỆN) ---
+--- INPUT ---: tk1.gui_tien(500_000)
+--- OUTPUT ---: Nạp thành công 500,000 VND. Số dư mới: 2,500,000 VND
+
+--- 3. THAO TÁC CLASS METHOD VÀ STATIC METHOD ---
+--- INPUT ---: TaiKhoanNganHang.cap_nhat_lai_suat(0.065)
+--- OUTPUT ---: Cập nhật lãi suất toàn ngân hàng thành: 6.5%/năm
+Kiểm tra định dạng STK '0123456789' hợp lệ: True
+Kiểm tra định dạng STK 'ABC1234' hợp lệ: False
+
+--- 4. TÍNH ĐÓNG GÓI, PROPERTY VÀ NAME MANGLING ---
+--- INPUT ---: Gán số dư hợp lệ qua setter: tk1.so_du = 3_000_000
+--- OUTPUT ---: Số dư mới qua property: 3,000,000 VND
+--- INPUT ---: Cố tình gán số dư âm: tk1.so_du = -500_000
+--- OUTPUT ---: [Chặn thành công]: Cảnh báo: Số dư tài khoản không thể mang giá trị âm!
 ```
 
 ---
@@ -424,3 +443,97 @@ print(f"  * Tổng số tài khoản toàn hệ thống: {TaiKhoanNganHang.tong_
 > **Lỗi 3: Quên truyền tham số `self` ở vị trí đầu tiên**
 > - ❌ `def __init__(chu_tk, so_du):` ➔ Báo lỗi khi tạo đối tượng vì Python luôn tự động truyền đối tượng vào vị trí đầu tiên!
 > - ✅ `def __init__(self, chu_tk, so_du):` (Luôn luôn để `self` ở đầu).
+
+---
+
+## 📝 8. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Xây dựng lớp `SinhVien` với biến lớp đếm sĩ số
+Tạo lớp `SinhVien` có biến lớp `tong_sinh_vien = 0`, thuộc tính đối tượng `ten` và `diem` (mặc định `0.0`). Mỗi khi tạo sinh viên mới, tự động tăng `tong_sinh_vien`. Viết phương thức `xep_loai()` trả về `"Giỏi"` (>= 8.0), `"Khá"` (>= 6.5), còn lại `"Trung bình"`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class SinhVien:
+    tong_sinh_vien: int = 0
+
+    def __init__(self, ten: str, diem: float = 0.0) -> None:
+        self.ten = ten
+        self.diem = diem
+        SinhVien.tong_sinh_vien += 1
+
+    def xep_loai(self) -> str:
+        if self.diem >= 8.0:
+            return "Giỏi"
+        if self.diem >= 6.5:
+            return "Khá"
+        return "Trung bình"
+
+sv1 = SinhVien("An", 8.5)
+sv2 = SinhVien("Bình", 6.8)
+print(sv1.ten, "->", sv1.xep_loai())     # An -> Giỏi
+print(sv2.ten, "->", sv2.xep_loai())     # Bình -> Khá
+print("Tổng SV:", SinhVien.tong_sinh_vien)  # Tổng SV: 2
+```
+</details>
+
+### Bài 2: Bảo vệ thuộc tính bằng `@property` và Setter
+Tạo lớp `SanPham` có thuộc tính ẩn `__gia`. Viết `@property gia` để đọc giá và `@gia.setter` chặn mọi giá trị `<= 0` bằng `ValueError`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class SanPham:
+    def __init__(self, ten: str, gia: float) -> None:
+        self.ten = ten
+        self.gia = gia  # Đi qua setter để kiểm tra ngay khi khởi tạo
+
+    @property
+    def gia(self) -> float:
+        return self.__gia
+
+    @gia.setter
+    def gia(self, gia_moi: float) -> None:
+        if gia_moi <= 0:
+            raise ValueError("Giá sản phẩm phải lớn hơn 0!")
+        self.__gia = float(gia_moi)
+
+sp = SanPham("Chuột không dây", 350_000)
+print(sp.gia)  # 350000.0
+try:
+    sp.gia = -50_000
+except ValueError as e:
+    print("Đã chặn:", e)
+```
+</details>
+
+### Bài 3: Kết hợp `@classmethod` và `@staticmethod`
+Bổ sung cho lớp `SinhVien` một `@classmethod tu_chuoi(cls, du_lieu: str)` nhận chuỗi `"Chi-9.0"` để tạo đối tượng `SinhVien`, và một `@staticmethod diem_hop_le(diem: float) -> bool` kiểm tra `0 <= diem <= 10`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class SinhVien:
+    def __init__(self, ten: str, diem: float) -> None:
+        if not self.diem_hop_le(diem):
+            raise ValueError("Điểm phải nằm trong [0, 10]!")
+        self.ten = ten
+        self.diem = diem
+
+    @classmethod
+    def tu_chuoi(cls, du_lieu: str):
+        ten, diem_str = du_lieu.split("-")
+        return cls(ten.strip(), float(diem_str.strip()))
+
+    @staticmethod
+    def diem_hop_le(diem: float) -> bool:
+        return 0.0 <= diem <= 10.0
+
+sv = SinhVien.tu_chuoi("Chi-9.0")
+print(sv.ten, sv.diem)                 # Chi 9.0
+print(SinhVien.diem_hop_le(11.5))      # False
+```
+</details>

@@ -6,7 +6,7 @@
 
 Khi viết một đoạn code ngắn 10 dòng, kiểu động của Python giúp bạn di chuyển cực nhanh. Nhưng khi bước vào các dự án lớn 50,000 dòng trong doanh nghiệp:
 - **Không có Type Hints**: Giống như bạn đi vào một căn phòng tối mù mịt. Một lỗi gõ nhầm tên biến hay truyền nhầm số thành chuỗi cũng phải chờ đến lúc chạy thật (Run-time) lúc 2 giờ sáng mới phát nổ!
-- **Có Type Hints**: Giống như việc bật đèn sáng rực. Trình soạn thảo (VS Code) và công cụ phân tích tĩnh (`mypy`, `pyright`) sẽ soi lỗi ngay dưới ngón tay bạn đang gõ phím.
+- **Có Type Hints**: Giống như việc bật đèn sáng rực. Trình soạn thảo (VS Code) và các công cụ phân tích tĩnh (`mypy`, `pyright`, cũng như thế hệ mới siêu tốc viết bằng Rust như `ty` của Astral và `Pyrefly` của Meta) sẽ soi lỗi ngay dưới ngón tay bạn đang gõ phím.
 
 > [!NOTE]
 > **Quan trọng cần nhớ**: Type hints trong Python là **chú thích hỗ trợ (Type Annotations)** chứ Python runtime mặc định không ép buộc kiểu dữ liệu. Truyền sai kiểu code vẫn có thể chạy, trừ khi bạn dùng các công cụ kiểm tra tĩnh (`mypy`) hoặc thư viện validation như `pydantic`.
@@ -102,11 +102,12 @@ def in_dt(hinh: CoDienTich) -> None:
 Trong các phiên bản Python cũ, khi bạn import một module, Python lập tức đánh giá toàn bộ các chú thích kiểu. Điều này gây tốn RAM và làm chậm quá trình khởi động máy chủ (Cold start).
 
 Từ Python 3.14 và 3.15:
-- Python áp dụng **Đánh giá hoãn lại (Deferred Evaluation)** cho chú thích kiểu.
-- Bổ sung module chuẩn **`annotationlib`** cho phép lập trình viên đọc chú thích theo 3 định dạng:
-  - `annotationlib.Format.VALUE`: Đánh giá ra lớp kiểu dữ liệu thực tế.
-  - `annotationlib.Format.FORWARDREF`: Trả về đối tượng ForwardRef nếu chưa import.
-  - `annotationlib.Format.SOURCE`: Trả về chuỗi mã nguồn thô của annotation.
+- Python áp dụng **Đánh giá hoãn lại (Deferred Evaluation)** cho chú thích kiểu: bạn có thể tham chiếu tới lớp chưa định nghĩa (forward reference) mà **không cần đặt trong dấu ngoặc kép `"TenLop"`** hay `from __future__ import annotations`.
+- Bổ sung module chuẩn **`annotationlib`** cho phép lập trình viên đọc chú thích theo các định dạng trong enum `annotationlib.Format`:
+  - `annotationlib.Format.VALUE`: Đánh giá ra đối tượng kiểu dữ liệu thực tế.
+  - `annotationlib.Format.VALUE_WITH_FAKE_GLOBALS`: Đánh giá với không gian tên giả lập (dùng nội bộ/tooling).
+  - `annotationlib.Format.FORWARDREF`: Trả về đối tượng `ForwardRef` thay cho các tên chưa được định nghĩa/import.
+  - `annotationlib.Format.STRING`: Trả về chú thích dưới dạng chuỗi mã nguồn thô.
 
 ```python
 import annotationlib
@@ -114,9 +115,60 @@ import annotationlib
 def tinh_toan(x: int) -> str:
     return str(x)
 
-# Lấy annotations một cách an toàn và tối ưu:
-ann = annotationlib.get_annotations(tinh_toan, format=annotationlib.Format.VALUE)
-print(ann) # {'x': <class 'int'>, 'return': <class 'str'>}
+# Lấy annotations theo nhiều định dạng an toàn:
+print(annotationlib.get_annotations(tinh_toan, format=annotationlib.Format.VALUE))
+# {'x': <class 'int'>, 'return': <class 'str'>}
+print(annotationlib.get_annotations(tinh_toan, format=annotationlib.Format.STRING))
+# {'x': 'int', 'return': 'str'}
+```
+
+---
+
+## 4.1. Tính Năng Typing Chính Thức Mới Của Python 3.15 (PEP 728, PEP 747, PEP 800)
+
+Python 3.15 (phát hành 10/2026) bổ sung 3 nâng cấp quan trọng cho hệ thống kiểu tĩnh:
+
+1. **`TypedDict` với `extra_items` (PEP 728)**: Cho phép quy định rõ kiểu dữ liệu của các khóa mở rộng (extra keys) bên cạnh các khóa cố định, hoặc khóa chặt bằng `closed=True`:
+   ```python
+   from typing import TypedDict
+
+   class CauHinhMoRong(TypedDict, extra_items=int):
+       ten: str  # Bắt buộc là str; mọi khóa thừa khác phải có giá trị kiểu int!
+   ```
+2. **Chú thích biểu thức kiểu với `typing.TypeForm` (PEP 747)**: Khắc phục hạn chế cũ khi `type[T]` chỉ nhận class thực sự, còn `TypeForm[T]` chấp nhận cả các type expression như `int | None`, `list[str]`, `Literal["a"]`:
+   ```python
+   from typing import TypeForm
+
+   def kiem_tra_kieu[T](kieu: TypeForm[T]) -> TypeForm[T]:
+       return kieu
+   ```
+3. **Lớp cơ sở rời nhau với `@typing.disjoint_base` (PEP 800)**: Đánh dấu các lớp cơ sở không thể đồng thời được đa kế thừa (thường dùng cho kiểu C/native hoặc phân cấp loại trừ nhau), giúp type checker phát hiện nhánh bất khả thi chính xác hơn.
+
+### Kết quả hiển thị khi chạy `python 03_he_thong_typing_hien_dai_315.py`:
+```text
+--- 1. TYPE ALIASES & UNION HIỆN ĐẠI ---
+--- OUTPUT ---: Kiểu mã: str, Trạng thái đơn: SHIPPED
+
+--- 2. PROTOCOL (STRUCTURAL SUBTYPING) ---
+  * Diện tích hình tròn: 28.27
+  * Diện tích hình vuông: 16.00
+  * Hình tròn thỏa mãn CoDienTich? True
+
+--- 3. CẤU TRÚC NGĂN XẾP GENERIC NGANXEP[T] (PEP 695) ---
+  * Số phần tử: 3 | Đỉnh: C | Pop: C | Đỉnh mới: B
+
+--- 4. GHÉP CẶP GENERIC HOP_NHAT_CAP[T, U] ---
+--- OUTPUT ---: (101, 'Máy tính xách tay') | Kiểu phần tử: (int, str)
+
+--- 5. CƠ CHẾ ANNOTATION HIỆN ĐẠI PYTHON 3.15 (PEP 649/749) ---
+  -> Format.VALUE     : {'a': T, 'b': U, 'return': tuple[T, U]}
+  -> Format.STRING    : {'a': 'T', 'b': 'U', 'return': 'tuple[T, U]'}
+  -> Format.FORWARDREF: {'node': ForwardRef('NutChuaDinhNghia'), 'return': <class 'NoneType'>}
+
+--- 6. TÍNH NĂNG TYPING MỚI PYTHON 3.15 (PEP 728, PEP 747, PEP 800) ---
+  -> PEP 728 TypedDict(extra_items=int): {'ten': 'api', 'timeout': 30}
+  -> PEP 747 typing.TypeForm khả dụng  : True
+  -> PEP 800 @typing.disjoint_base     : True
 ```
 
 ---

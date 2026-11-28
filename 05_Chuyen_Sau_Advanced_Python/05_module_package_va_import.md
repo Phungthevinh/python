@@ -28,6 +28,7 @@ Python giải quyết bài toán này bằng hai khái niệm cực kỳ trực 
 | `if __name__ == '__main__':` | Khối lệnh chỉ chạy khi tệp này được người dùng kích hoạt trực tiếp | 🌟 **Bắt buộc**: Ngăn code chạy tự do khi bị tệp khác import |
 | `__all__ = ['ham_a', 'LopB']` | Danh sách quy định các hàm/lớp được phép nạp khi ai đó dùng `import *` | ✅ Nên có trong tệp `__init__.py` của package |
 | `sys.path` | Danh sách các thư mục mà Python sẽ tìm kiếm khi gặp lệnh `import` | Hiểu cơ chế để xử lý lỗi `ModuleNotFoundError` |
+| `lazy import json` | Nạp hoãn lại (PEP 810 - **Python 3.15+**): chỉ tải module khi thực sự chạm tới | 🚀 **Rất tốt**: Tăng tốc khởi động cho CLI & ứng dụng lớn |
 
 ---
 
@@ -60,6 +61,39 @@ Khi bạn gõ lệnh `import abc_xyz`, Python sẽ lần lượt lùng sục the
 4. Thư mục `site-packages` (nơi chứa các thư viện cài qua `pip`).
 
 Nếu tìm hết danh sách `sys.path` mà không thấy, Python sẽ ném ra lỗi: `ModuleNotFoundError: No module named 'abc_xyz'`.
+
+### 3.3. Explicit Lazy Imports (PEP 810 - Tính Năng Chủ Lực Python 3.15)
+Trước Python 3.15, nếu bạn đặt `import` ở đầu file cho nhiều thư viện nặng (như `pandas`, `numpy`, `matplotlib`), chương trình CLI sẽ khởi động chậm dù người dùng chỉ chạy lệnh `--help`. Từ **Python 3.15**, từ khóa mềm `lazy` cho phép giữ lệnh import gọn gàng ở đầu file theo PEP 8 nhưng **chỉ thực sự nạp module vào RAM tại thời điểm đầu tiên biến được sử dụng**:
+
+```python
+lazy import statistics
+lazy from math import sqrt
+
+# Ở đây `statistics` và `math` CHƯA được thực sự nạp!
+# Chỉ khi dòng dưới chạy, Python mới tải module:
+print(sqrt(16))  # 4.0
+```
+> [!NOTE]
+> Theo **PEP 810**, `lazy import` chỉ được đặt ở **cấp độ module (top-level)**, không được viết bên trong thân hàm (`SyntaxError: lazy import not allowed inside functions`) hay khối `try/except`.
+
+### 3.4. Kết quả hiển thị khi chạy `python 05_module_package_va_import.py`:
+```text
+[PHẦN 1: BÍ MẬT BIẾN __name__]
+Giá trị hiện tại của __name__ trong tệp này là: '__main__'
+-> Tệp này đang được CHẠY TRỰC TIẾP từ dòng lệnh!
+
+[PHẦN 2: THỰC NGHIỆM TẠO VÀ IMPORT PACKAGE]
+Import thành công từ package: kho_tien_ich
+Kết quả cong(10, 5) = 15 | nhan(10, 5) = 50
+Danh sách public export (__all__): ['cong', 'nhan']
+
+[PHẦN 3: BẪY CIRCULAR IMPORT & CÁCH GIẢI QUYẾT]
+  => Lỗi: ImportError: cannot import name ... from partially initialized module
+
+[PHẦN 4: EXPLICIT LAZY IMPORTS (PEP 810 - PYTHON 3.15)]
+  * Trước khi truy cập, 'fractions' đã nạp trong sys.modules? False
+  * Sau khi dùng fractions.Fraction(3, 4) = 3/4 | đã nạp? True
+```
 
 ---
 
@@ -189,6 +223,6 @@ class Sach:
 def tim_sach_theo_tac_gia(ten_tac_gia: str):
     return [f"Sách lập trình của {ten_tac_gia}"]
 ```
-Khi import ở đầu file, cả hai file đều hoàn tất quá trình định nghĩa module mà không bị chặn lại giữa chừng!
+Khi đưa lệnh import vào trong thân hàm (Local Import), cả hai file đều hoàn tất quá trình định nghĩa module mà không bị chặn lại giữa chừng!
 </details>
 

@@ -18,18 +18,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+# PEP 810 (Python 3.15+): Explicit Lazy Import ở cấp module (không đặt trong hàm)
+lazy import fractions
+
 
 # ============================================================================
 # 1. BẢN CHẤT CỦA __name__ VÀ `if __name__ == '__main__':`
 # ============================================================================
-def tinh_tong(a: float, b: float) -> float:
-    return a + b
-
-
-def tinh_hieu(a: float, b: float) -> float:
-    return a - b
-
-
 def demo_bien_name():
     print("[PHẦN 1: BÍ MẬT BIẾN __name__]")
     print(f"Giá trị hiện tại của __name__ trong tệp này là: '{__name__}'")
@@ -99,6 +94,16 @@ def demo_circular_import():
     print("  3. Sử dụng 'import A' thay vì 'from A import ham_a' để truy cập qua namespace.")
 
 
+# ============================================================================
+# 4. EXPLICIT LAZY IMPORTS (PEP 810 - PYTHON 3.15+)
+# ============================================================================
+def demo_lazy_import():
+    print("\n[PHẦN 4: EXPLICIT LAZY IMPORTS (PEP 810 - PYTHON 3.15)]")
+    print(f"  * Trước khi truy cập, 'fractions' đã nạp trong sys.modules? {'fractions' in sys.modules}")
+    ket_qua = fractions.Fraction(3, 4)
+    print(f"  * Sau khi dùng fractions.Fraction(3, 4) = {ket_qua} | đã nạp? {'fractions' in sys.modules}")
+
+
 def main():
     print("=" * 70)
     print("BÀI 05: MODULE, PACKAGE VÀ CƠ CHẾ IMPORT TRONG PYTHON")
@@ -107,6 +112,7 @@ def main():
     demo_bien_name()
     demo_package_va_import()
     demo_circular_import()
+    demo_lazy_import()
 
     print("\n" + "=" * 70)
     print("HOÀN TẤT BÀI 05 MODULE VÀ PACKAGE!")

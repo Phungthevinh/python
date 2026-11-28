@@ -13,7 +13,7 @@ Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ 
 2. **Set (`{x, y, z}`)**: Tập hợp các phần tử **độc nhất, không trùng lặp**. Bất kỳ phần tử nào trùng nhau khi đưa vào Set đều tự động bị gộp thành một.
 3. **Tại sao Khóa bắt buộc phải Hashable (Bất biến)?**
    - Để tìm kiếm với tốc độ O(1), Python dùng hàm `hash(key)` để tính ra địa chỉ ô nhớ. Nếu giá trị của khóa bị thay đổi sau khi tạo, mã băm sẽ bị lệch và Python sẽ không bao giờ tìm lại được món đồ đó nữa!
-   - Do đó: `int`, `float`, `str`, `tuple`, `frozenset` là **Bất biến ➔ Làm Khóa được**.
+   - Do đó: `int`, `float`, `str`, `tuple`, `frozenset`, `frozendict` *(mới trên Python 3.15)* là **Bất biến ➔ Làm Khóa được**.
    - `list`, `dict`, `set` là **Khả biến (Mutable) ➔ KHÔNG THỂ làm Khóa** (ném lỗi `TypeError: unhashable type`).
 
 ---
@@ -32,6 +32,7 @@ Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ 
 | `d.popitem()` | Xóa và trả về cặp `(key, value)` chèn cuối cùng (LIFO) | O(1) | `k, v = d.popitem()` |
 | `d.update(other)` | Gộp các cặp khóa từ từ điển khác vào `d` | O(k) | `d.update({"a": 1})` |
 | `d1 \| d2` (PEP 584) | Toán tử hợp nhất tạo từ điển mới (bên phải ghi đè bên trái) | O(n) | `d_moi = d1 \| d2` |
+| `frozendict(d)` *(PEP 814 - Python 3.15)* | Từ điển **bất biến**, hashable (làm khóa Dict / phần tử Set được) | O(n) | `cfg = frozendict({"port": 8080})` |
 
 ### Bảng đại số tập hợp của Set:
 | Toán tử toán học | Phương thức tương đương | Ý nghĩa toán học | Minh họa |
@@ -74,6 +75,17 @@ print("Kỹ năng phù hợp:", da_co) # {'Python', 'Git'}
 # 2. Những kỹ năng còn thiếu cần học thêm (Hiệu -)
 con_thieu = ky_nang_yeu_cau - ky_nang_ung_vien
 print("Kỹ năng cần bổ sung:", con_thieu) # {'SQL', 'Docker'}
+```
+
+### 3.3. Từ điển bất biến `frozendict` dựng sẵn (Python 3.15 - PEP 814)
+```python
+# frozendict là đối trọng bất biến của dict (tương tự frozenset với set)
+cau_hinh_co_dinh = frozendict({"host": "localhost", "port": 8080})
+
+# Vì hashable, frozendict có thể làm khóa cho dict cache hoặc đưa vào set:
+bo_nho_dem = {cau_hinh_co_dinh: "Kết nối thành công"}
+print("Tra cứu từ cache:", bo_nho_dem[cau_hinh_co_dinh])
+# Output: Tra cứu từ cache: Kết nối thành công
 ```
 
 ---

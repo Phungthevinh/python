@@ -103,6 +103,11 @@ def nap_tien(so_tien: float):
   - Dùng `assert`: Chỉ để kiểm tra lỗi logic nội bộ của chính lập trình viên khi đang code/test.
   - Kiểm tra dữ liệu người dùng/API: Bắt buộc dùng `if ...: raise ValueError(...)`.
 
+> [!TIP]
+> **Gỡ lỗi & Profiling hiện đại trên Python 3.14 & 3.15**:
+> - **Python 3.14 (PEP 768)**: Giao diện gỡ lỗi từ xa an toàn không ảnh hưởng hiệu năng (`sys.remote_exec`), cho phép trình gỡ lỗi gắn vào tiến trình đang chạy.
+> - **Python 3.15 (PEP 799)**: Gói chuẩn `profiling.sampling` tích hợp **Tachyon** — bộ sampling profiler tần số cao với chi phí cực thấp, an toàn dùng trên môi trường production.
+
 ---
 
 ## 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
@@ -173,7 +178,7 @@ tinh_tong_v1(3, 4)
 ### 📝 Bài tập 3: Lưu trữ thông tin người dùng trong phiên đăng nhập với `contextvars`
 Giả sử bạn xây dựng hệ thống xử lý tác vụ nền:
 - Khai báo một `contextvars.ContextVar("current_user")`.
-- Viết hàm `chay_voi_user(user_info: dict, coroutine)` sử dụng `contextvars.copy_context()` để đảm bảo tác vụ chạy đúng trong ngữ cảnh người dùng đó.
+- Viết hàm `chay_voi_user(user_info: dict, coroutine)` sử dụng `contextvars.copy_context()` để đảm bảo tác vụ chạy đúng trong ngữ cảnh người dùng đó mà không làm ảnh hưởng tới ngữ cảnh bên ngoài.
 
 <details>
 <summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 3</summary>
@@ -181,23 +186,33 @@ Giả sử bạn xây dựng hệ thống xử lý tác vụ nền:
 ```python
 import asyncio
 import contextvars
+from collections.abc import Coroutine
+from typing import Any
 
-nguoi_dung_hien_tai = contextvars.ContextVar("user", default={"name": "Khách vãng lai"})
+nguoi_dung_hien_tai: contextvars.ContextVar[dict[str, str]] = contextvars.ContextVar(
+    "current_user", default={"name": "Khách vãng lai"}
+)
 
 async def xem_thong_tin():
     u = nguoi_dung_hien_tai.get()
     print(f"Xin chào: {u['name']}")
 
+async def chay_voi_user(user_info: dict[str, str], coro: Coroutine[Any, Any, Any]):
+    # Sao chép ngữ cảnh hiện tại thành một bản độc lập
+    ctx = contextvars.copy_context()
+    # Gán biến người dùng chỉ bên trong bản sao ngữ cảnh đó
+    ctx.run(nguoi_dung_hien_tai.set, user_info)
+    # Chạy task con bên trong ngữ cảnh tách biệt (Python 3.11+ hỗ trợ tham số context=)
+    task = asyncio.create_task(coro, context=ctx)
+    return await task
+
 async def main():
-    await xem_thong_tin() # Khách vãng lai
+    await xem_thong_tin()  # Khách vãng lai
 
-    # Thiết lập người dùng đăng nhập
-    token = nguoi_dung_hien_tai.set({"name": "Nguyễn Văn An"})
-    await xem_thong_tin() # Nguyễn Văn An
+    await chay_voi_user({"name": "Nguyễn Văn An"}, xem_thong_tin())  # Nguyễn Văn An
 
-    # Trả về trạng thái cũ
-    nguoi_dung_hien_tai.reset(token)
-    await xem_thong_tin() # Khách vãng lai
+    # Ngữ cảnh gốc hoàn toàn không bị thay đổi!
+    await xem_thong_tin()  # Khách vãng lai
 
 asyncio.run(main())
 ```

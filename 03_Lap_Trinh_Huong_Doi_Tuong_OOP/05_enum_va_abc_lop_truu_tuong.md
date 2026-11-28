@@ -157,20 +157,33 @@ class TrangThaiDon(Enum):
     DA_GIAO = 3
 
 class PhuongThucThanhToan(ABC):
+    @property
+    @abstractmethod
+    def ten_phuong_thuc(self) -> str:
+        """Thuộc tính trừu tượng: lớp con bắt buộc cung cấp tên."""
+
     @abstractmethod
     def thanh_toan(self, so_tien: int) -> str:
         """Lớp con bắt buộc tự viết."""
 
     def in_hoa_don(self, so_tien: int) -> str:
-        return f"HÓA ĐƠN: {self.thanh_toan(so_tien)}"
+        return f"HÓA ĐƠN [{self.ten_phuong_thuc}]: {self.thanh_toan(so_tien)}"
 
 class TienMat(PhuongThucThanhToan):
+    @property
+    def ten_phuong_thuc(self) -> str:
+        return "Tiền Mặt"
+
     def thanh_toan(self, so_tien: int) -> str:
         return f"Trả tiền mặt {so_tien:,}đ"
 
 class TheNganHang(PhuongThucThanhToan):
     def __init__(self, so_the: str):
         self.so_the = so_the
+
+    @property
+    def ten_phuong_thuc(self) -> str:
+        return "Thẻ Ngân Hàng"
 
     def thanh_toan(self, so_tien: int) -> str:
         return f"Quẹt thẻ ***{self.so_the[-4:]} số tiền {so_tien:,}đ"
@@ -211,10 +224,10 @@ except AttributeError as e:
 --- INPUT ---
   * Số tiền: 1500000, trạng thái: CHO_XAC_NHAN
 --- OUTPUT ---
-  * HÓA ĐƠN: Trả tiền mặt 1,500,000đ
-  * HÓA ĐƠN: Quẹt thẻ ***3456 số tiền 1,500,000đ
-  * Lỗi 1: Can't instantiate abstract class PhuongThucThanhToan without an implementation for abstract method 'thanh_toan'
-  * Lỗi 2: Can't instantiate abstract class ViThieHam without an implementation for abstract method 'thanh_toan'
+  * HÓA ĐƠN [Tiền Mặt]: Trả tiền mặt 1,500,000đ
+  * HÓA ĐƠN [Thẻ Ngân Hàng]: Quẹt thẻ ***3456 số tiền 1,500,000đ
+  * Lỗi 1: Can't instantiate abstract class PhuongThucThanhToan without an implementation for abstract methods 'ten_phuong_thuc', 'thanh_toan'
+  * Lỗi 2: Can't instantiate abstract class ViThieHam without an implementation for abstract methods 'ten_phuong_thuc', 'thanh_toan'
   * Lỗi 3: 99 is not a valid TrangThaiDon
   * Lỗi 4: cannot reassign member 'DA_GIAO'
 ```

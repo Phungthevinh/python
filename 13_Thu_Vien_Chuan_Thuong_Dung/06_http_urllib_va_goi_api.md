@@ -84,8 +84,12 @@ print("Mã phản hồi:", res_post.status_code)
 
 ## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
 
-### ⚠️ Bẫy 1: Quên giải mã `.decode('utf-8')`
-Khi đọc từ `phan_hoi.read()`, dữ liệu nhận về là kiểu **Bytes (`bytes`)** chứ không phải chuỗi `str`. Nếu bạn cố tình nhét thẳng vào `json.loads(phan_hoi.read())` trong các phiên bản Python cũ sẽ bị lỗi. Luôn giải mã sang `utf-8`!
+### ⚠️ Bẫy 1: Quên giải mã `.decode('utf-8')` khi xử lý chuỗi văn bản & quên đóng `HTTPError`
+- Khi đọc từ `phan_hoi.read()`, dữ liệu nhận về là **`bytes`** (từ Python 3.6+, `json.loads()` có thể nhận trực tiếp `bytes`, nhưng nếu bạn cần in, tách chuỗi hay chạy Regex thì bắt buộc phải `.decode("utf-8")` sang `str`).
+- Khi bắt `except urllib.error.HTTPError as loi:`, đối tượng `loi` cũng là một file-like response đang mở — hãy dùng `with loi:` trước khi đọc `loi.read()` để tránh `ResourceWarning` rò rỉ tài nguyên!
+
+> [!NOTE]
+> Từ **Python 3.14+**, `urllib.request` đã bổ sung hỗ trợ **SHA-256 Digest Authentication** (RFC 7616) giúp xác thực HTTP an toàn hơn so với MD5 cũ. File `06_http_urllib_va_goi_api.py` tự dựng server `http.server` tại `127.0.0.1` để bạn thử đầy đủ GET / POST / DELETE / 404 hoàn toàn offline.
 
 ### ⚠️ Bẫy 2: Không đặt `timeout`
 Nếu bạn viết `urllib.request.urlopen(url)` mà không truyền `timeout=...`, khi máy chủ đích bị treo mạng, chương trình Python của bạn sẽ bị **đơ vĩnh viễn không bao giờ kết thúc**! Luôn luôn đặt giới hạn thời gian chờ, ví dụ `timeout=10`.

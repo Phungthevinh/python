@@ -37,6 +37,7 @@ Trong Python 3.12+, ta sử dụng `typing.Protocol` để định nghĩa một 
 Mã nguồn triển khai hoàn chỉnh trong file [02_repository_pattern_crud.py](02_repository_pattern_crud.py):
 
 ```python
+from contextlib import closing
 import sqlite3
 import tempfile
 from dataclasses import dataclass
@@ -67,7 +68,7 @@ class SQLiteSanPhamRepository:
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS san_pham (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,21 +77,19 @@ class SQLiteSanPhamRepository:
                     so_luong INTEGER NOT NULL
                 )
             """)
-            conn.commit()
 
     def them(self, sp: SanPhamEntity) -> SanPhamEntity:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute(
                 "INSERT INTO san_pham (ten, gia, so_luong) VALUES (?, ?, ?)",
                 (sp.ten, sp.gia, sp.so_luong)
             )
-            conn.commit()
             sp.id = cursor.lastrowid
             return sp
 
     def tim_theo_id(self, sp_id: int) -> SanPhamEntity | None:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM san_pham WHERE id = ?", (sp_id,))
@@ -100,21 +99,19 @@ class SQLiteSanPhamRepository:
             return None
 
     def cap_nhat_gia(self, sp_id: int, gia_moi: float) -> bool:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute("UPDATE san_pham SET gia = ? WHERE id = ?", (gia_moi, sp_id))
-            conn.commit()
             return cursor.rowcount > 0
 
     def xoa(self, sp_id: int) -> bool:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM san_pham WHERE id = ?", (sp_id,))
-            conn.commit()
             return cursor.rowcount > 0
 
     def lay_tat_ca(self) -> list[SanPhamEntity]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM san_pham")
@@ -188,7 +185,7 @@ Hãy bổ sung vào `ISanPhamRepository` và `SQLiteSanPhamRepository` phương 
 
 ```python
 def tim_theo_ten(self, ten_can_tim: str) -> list[SanPhamEntity]:
-    with sqlite3.connect(self.db_path) as conn:
+    with closing(sqlite3.connect(self.db_path)) as conn:
         conn.row_factory = sqlite3.Row
         cursor = conn.cursor()
         mau = f"%{ten_can_tim}%"
@@ -203,6 +200,7 @@ repo = SQLiteSanPhamRepository(db_file)
 ds = repo.tim_theo_ten("Dell")
 print(f"Tìm thấy: {ds}")
 ```
+*Lưu ý:* Trong SQLite mặc định, toán tử `LIKE` chỉ không phân biệt chữ hoa/thường cho ký tự ASCII (`A-Z`); với chữ tiếng Việt có dấu (`Đ`/`đ`, `Ă`/`ă`), cần chuẩn hóa cột tìm kiếm (lưu thêm cột chữ thường/không dấu) hoặc đăng ký hàm Python tùy biến bằng `conn.create_function`.
 </details>
 
 ---
@@ -215,13 +213,14 @@ Hãy viết phương thức `giam_ton_kho(self, sp_id: int, so_luong_mua: int) -
 
 ```python
 def giam_ton_kho(self, sp_id: int, so_luong_mua: int) -> bool:
-    with sqlite3.connect(self.db_path) as conn:
+    if so_luong_mua <= 0:
+        return False
+    with closing(sqlite3.connect(self.db_path)) as conn, conn:
         cursor = conn.cursor()
         cursor.execute(
             "UPDATE san_pham SET so_luong = so_luong - ? WHERE id = ? AND so_luong >= ?",
             (so_luong_mua, sp_id, so_luong_mua)
         )
-        conn.commit()
         return cursor.rowcount > 0
 
 # Chạy thử:

@@ -26,7 +26,7 @@ Vì vậy, một lập trình viên chuyên nghiệp phải luôn áp dụng cơ
 | `while True: ... break` | Vòng lặp bất tận, chỉ thoát khi gặp `break` (khi dữ liệu đã hợp lệ) | Đảm bảo buộc người dùng phải nhập đúng mới cho qua |
 | `min_val <= so <= max_val` | Kiểm tra số có nằm trong giới hạn cho phép | Trả về `True` hoặc `False` |
 | `sdt.isdigit() and len(sdt) == 10` | Kiểm tra chuỗi toàn số và đủ 10 chữ số | Dùng cho kiểm tra nhanh số điện thoại |
-| `re.match(r"^[\w\.-]+@[\w\.-]+\.\w+$", email)` | Kiểm tra định dạng hòm thư điện tử bằng Regex | Trả về `None` nếu sai định dạng |
+| `re.match(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$", email)` | Kiểm tra định dạng hòm thư điện tử bằng Regex | Trả về `None` nếu sai định dạng |
 
 ---
 

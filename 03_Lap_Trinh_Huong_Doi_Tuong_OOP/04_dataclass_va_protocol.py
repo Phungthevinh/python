@@ -14,7 +14,7 @@ MỤC TIÊU BÀI HỌC:
 4. Phân biệt Kế thừa danh nghĩa (Nominal Subtyping) và Tương thích cấu trúc (Structural Subtyping).
 """
 
-from dataclasses import dataclass, field, asdict, astuple
+from dataclasses import dataclass, field, asdict, astuple, replace
 from typing import Protocol, runtime_checkable
 
 
@@ -38,6 +38,21 @@ class GioHang:
     chu_so_huu: str
     danh_sach_mon: list[str] = field(default_factory=list)
     tags: set[str] = field(default_factory=set)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CauHinh:
+    """Dataclass tối ưu RAM (slots=True), chỉ nhận keyword (kw_only=True) và dùng frozendict (Python 3.15)."""
+    host: str
+    port: int = 8080
+    meta: frozendict[str, str] = frozendict({"env": "prod"})
+
+
+@dataclass
+class TreeNode:
+    """Self-referencing dataclass không cần dấu nháy nhờ Deferred Annotations (PEP 649/749)."""
+    gia_tri: int
+    cha: TreeNode | None = None
 
 
 # 2. PROTOCOL: STRUCTURAL SUBTYPING
@@ -86,8 +101,8 @@ def main() -> None:
     for sp in danh_sach_da_sap_xep:
         print(f"  * {sp.ten:<18} : {sp.gia} USD")
 
-    # Demo asdict và default_factory
-    print("\n--- 1.2. DEFAULT_FACTORY VÀ TIỆN ÍCH ASDICT/ASTUPLE ---")
+    # Demo asdict, default_factory, slots/kw_only, replace và deferred annotations
+    print("\n--- 1.2. DEFAULT_FACTORY, SLOTS/KW_ONLY, REPLACE & DEFERRED ANNOTATIONS ---")
     gio1 = GioHang("Nguyễn Văn An")
     gio1.danh_sach_mon.append("Laptop ThinkPad")
     gio1.tags.add("VIP")
@@ -96,6 +111,14 @@ def main() -> None:
     print(f"  * Gio 1: {asdict(gio1)}")
     print(f"  * Gio 2 (list rỗng độc lập): {asdict(gio2)}")
     print(f"  * Chuyển sp1 sang tuple: {astuple(sp1)}")
+
+    cfg1 = CauHinh(host="localhost")
+    cfg2 = replace(cfg1, port=9000)
+    print(f"  * CauHinh gốc -> replace(port=9000): {cfg2}")
+
+    goc = TreeNode(1)
+    con = TreeNode(2, cha=goc)
+    print(f"  * TreeNode tự tham chiếu (PEP 649/749): {con}")
 
     # 2. Demo Protocol
     print("\n--- 2. PROTOCOL (STRUCTURAL DUCK TYPING) ---")

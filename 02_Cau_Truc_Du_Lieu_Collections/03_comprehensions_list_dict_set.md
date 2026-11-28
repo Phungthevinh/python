@@ -60,6 +60,18 @@ ma_tran = [
 phang = [o for hang in ma_tran for o in hang]
 print("Mảng phẳng 1D:", phang)
 # Output: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+# ✨ MỚI TRÊN PYTHON 3.15 (PEP 798 - Unpacking in Comprehensions):
+# Dùng trực tiếp dấu * hoặc ** bên trong Comprehension để làm phẳng / gộp siêu gọn!
+phang_315 = [*hang for hang in ma_tran]
+print("Mảng phẳng 1D (PEP 798):", phang_315)
+# Output: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+# Gộp nhiều dict bằng ** trong Dict Comprehension (PEP 798):
+cac_dict = [{"a": 1}, {"b": 2}, {"c": 3}]
+gop_dict = {**d for d in cac_dict}
+print("Gộp dict (PEP 798):", gop_dict)
+# Output: {'a': 1, 'b': 2, 'c': 3}
 ```
 
 ### 3.2. So sánh bộ nhớ: List Comp vs Generator Expression
@@ -87,7 +99,7 @@ print(f"Generator tiêu tốn : {sys.getsizeof(gen_expr):>10,} bytes RAM")
 [x for x in range(5) if x % 2 == 0 else -1] # SyntaxError: invalid syntax
 
 # ✅ CÁCH SỬA ĐÚNG: Khi có else, bắt buộc chuyển toàn bộ cụm if-else lên phía trước:
-[x if x % 2 == 0 else -1 for x in range(5)] # [-1, 1, -1, 3, -1]
+[x if x % 2 == 0 else -1 for x in range(5)] # [0, -1, 2, -1, 4]
 ```
 
 ### ⚠️ Bẫy 2: Lạm dụng Comprehension quá phức tạp (Mất tính dễ đọc)

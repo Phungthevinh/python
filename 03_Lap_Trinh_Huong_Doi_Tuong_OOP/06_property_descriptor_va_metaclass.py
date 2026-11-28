@@ -119,14 +119,6 @@ class PluginBase:
         print(f"  [Đăng ký Plugin mới]: Đã nạp plugin '{cls.__name__}'")
 
 
-class PluginBaoCaoPDF(PluginBase):
-    pass
-
-
-class PluginXuatExcel(PluginBase):
-    pass
-
-
 def main():
     print("=" * 70)
     print("BÀI 06: PROPERTY, DESCRIPTOR VÀ METACLASS TRONG PYTHON")
@@ -168,6 +160,13 @@ def main():
 
     # 4. Thử nghiệm Plugin __init_subclass__
     print("\n[PHẦN 4: __init_subclass__ & Metaprogramming]")
+
+    class PluginBaoCaoPDF(PluginBase):
+        pass
+
+    class PluginXuatExcel(PluginBase):
+        pass
+
     print(f"Tổng số plugin đã tự động đăng ký: {len(PluginBase.danh_sach_plugin)}")
     for p in PluginBase.danh_sach_plugin:
         print(" -", p.__name__)

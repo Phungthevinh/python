@@ -54,6 +54,8 @@ BaseException (Cấp cao nhất hệ thống - KHÔNG ĐƯỢC kế thừa lớp
  ├── KeyboardInterrupt (Người dùng bấm Ctrl + C để dừng chương trình)
  ├── SystemExit (Khi gọi lệnh sys.exit())
  ├── GeneratorExit
+ ├── BaseExceptionGroup (Chùm lỗi có thể chứa cả BaseException - PEP 654)
+ │    └── ExceptionGroup (Chùm lỗi chỉ chứa Exception - đồng thời kế thừa Exception)
  └── Exception (Lớp Cha Gốc của TẤT CẢ các lỗi phần mềm thông thường)
       ├── ArithmeticError
       │    └── ZeroDivisionError (Lỗi chia cho 0)
@@ -64,8 +66,7 @@ BaseException (Cấp cao nhất hệ thống - KHÔNG ĐƯỢC kế thừa lớp
       │    ├── FileNotFoundError (Không tìm thấy tệp)
       │    └── PermissionError (Không đủ quyền đọc/ghi)
       ├── TypeError (Sai kiểu dữ liệu: ví dụ cộng chuỗi với số)
-      ├── ValueError (Đúng kiểu nhưng giá trị sai: ví dụ int("abc"))
-      └── ExceptionGroup (Chùm nhiều lỗi cùng lúc - PEP 654)
+      └── ValueError (Đúng kiểu nhưng giá trị sai: ví dụ int("abc"))
 ```
 
 ### ⚠️ Ba Quy Tắc Vàng Về Thứ Tự Bắt Lỗi (Exception Handling Rules):
@@ -247,6 +248,30 @@ except* TypeError as eg:
     print(f"Bắt được {len(eg.exceptions)} lỗi kiểu TypeError")
 ```
 
+### ✨ Cú pháp mới Python 3.14+ / 3.15: `except` và `except*` không cần ngoặc đơn (PEP 758)
+Từ Python 3.14 trở đi, khi bắt nhiều loại ngoại lệ mà **không dùng `as e`**, bạn có thể bỏ cặp dấu ngoặc đơn bao quanh:
+```python
+# Trước Python 3.14:
+try:
+    int("abc")
+except (ValueError, TypeError):
+    print("Dữ liệu không hợp lệ!")
+
+# Python 3.14 / 3.15+ (PEP 758 - gọn gàng hơn):
+try:
+    int("abc")
+except ValueError, TypeError:
+    print("Dữ liệu không hợp lệ!")
+
+# Tương tự cho except* (khi không dùng as):
+try:
+    raise ExceptionGroup("Lỗi", [ValueError("x"), KeyError("y")])
+except* ValueError, KeyError:
+    print("Đã xử lý nhóm lỗi ValueError / KeyError!")
+```
+> [!NOTE]
+> Nếu bạn cần đặt tên biến bằng `as e`, vẫn **bắt buộc** giữ dấu ngoặc đơn: `except (ValueError, TypeError) as e:`.
+
 ---
 
 ## 📥📤 6. Ví Dụ Chạy Thử Hoàn Chỉnh (Input / Output)
@@ -328,3 +353,77 @@ for tien_rut in [-100_000, 5_000_000, 500_000]:
 >     logger.error(f"Lỗi: {e}")
 >     raise  # Hoặc xử lý phương án dự phòng
 > ```
+
+---
+
+## 📝 8. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Tạo Custom Exception cho hệ thống đặt hàng
+Tạo ngoại lệ `HetHangError(Exception)` lưu thuộc tính `ten_sp` và `so_luong_con`. Viết hàm `dat_hang(ten_sp, ton_kho, so_mua)` ném `HetHangError` nếu `so_mua > ton_kho`, rồi bắt lỗi và in thông báo thân thiện.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class HetHangError(Exception):
+    def __init__(self, ten_sp: str, so_luong_con: int) -> None:
+        self.ten_sp = ten_sp
+        self.so_luong_con = so_luong_con
+        super().__init__(f"Sản phẩm '{ten_sp}' chỉ còn {so_luong_con} chiếc!")
+
+def dat_hang(ten_sp: str, ton_kho: int, so_mua: int) -> str:
+    if so_mua <= 0:
+        raise ValueError("Số lượng mua phải > 0")
+    if so_mua > ton_kho:
+        raise HetHangError(ten_sp, ton_kho)
+    return f"Đặt thành công {so_mua} x {ten_sp}"
+
+try:
+    dat_hang("Bàn phím cơ", ton_kho=2, so_mua=5)
+except HetHangError as e:
+    print("Thông báo:", e)
+```
+</details>
+
+### Bài 2: Exception Chaining (`raise ... from ...`) & `add_note()`
+Viết hàm `doc_cau_hinh_so(raw: str) -> int` chuyển `raw` sang `int`. Nếu gặp `ValueError`, bọc lại thành `RuntimeError("Cấu hình không hợp lệ") from err` và gắn thêm ghi chú bằng `.add_note("Kiểm tra lại file config.json")`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+def doc_cau_hinh_so(raw: str) -> int:
+    try:
+        return int(raw)
+    except ValueError as err:
+        loi = RuntimeError("Cấu hình không hợp lệ")
+        loi.add_note("Kiểm tra lại file config.json")
+        raise loi from err
+
+try:
+    doc_cau_hinh_so("abc")
+except RuntimeError as e:
+    print("Lỗi:", e)
+    print("Nguyên nhân gốc:", repr(e.__cause__))
+    print("Ghi chú:", e.__notes__)
+```
+</details>
+
+### Bài 3: Bóc tách `ExceptionGroup` bằng `except*` và cú pháp PEP 758
+Tạo một `ExceptionGroup` chứa `ValueError("Tuổi âm")`, `KeyError("email")`, `TypeError("Sai kiểu")`. Dùng `except* ValueError, TypeError:` (PEP 758) và `except* KeyError as eg:` để xử lý.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+try:
+    raise ExceptionGroup(
+        "Lỗi form đăng ký",
+        [ValueError("Tuổi âm"), KeyError("email"), TypeError("Sai kiểu")],
+    )
+except* ValueError, TypeError:
+    print("Đã xử lý lỗi giá trị/kiểu dữ liệu (PEP 758)")
+except* KeyError as eg:
+    print("Thiếu trường:", [str(e) for e in eg.exceptions])
+```
+</details>

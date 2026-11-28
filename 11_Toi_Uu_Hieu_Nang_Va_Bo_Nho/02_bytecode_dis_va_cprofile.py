@@ -3,20 +3,20 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho
 Bài học: 02_bytecode_dis_va_cprofile.py
-Tags: #bytecode #dis #cprofile #pstats #jit #profiling #bottlenecks
+Tags: #bytecode #dis #cprofile #pstats #profiling_sampling #tachyon #pep799 #adaptive_interpreter
 Cấp độ: Chuyên sâu
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
-1. "Mổ xẻ" mã máy ảo Python Bytecode với module `dis` tích hợp sẵn.
-2. Hiểu cơ chế Bộ dịch chuyên biệt thích ứng (Specializing Adaptive Interpreter) và JIT trong Python 3.15.
-3. Sử dụng `cProfile` và `pstats` để định vị chính xác "nút thắt cổ chai" (Bottlenecks) trong ứng dụng.
+1. "Mổ xẻ" mã máy ảo Python 3.15 Bytecode với module `dis` (và chế độ `adaptive=True`).
+2. Sử dụng `cProfile` / `profiling.tracing` và `pstats` để định vị "nút thắt cổ chai" (Bottlenecks).
+3. Làm quen gói `profiling` mới của Python 3.15 (PEP 799), nổi bật là Tachyon (`profiling.sampling`).
 """
 
-import dis
 import cProfile
-import pstats
+import dis
 import io
+import pstats
 
 
 # 1. HÀM MẪU ĐỂ DÙNG DIS "MỔ XẺ" BYTECODE
@@ -70,6 +70,20 @@ def main() -> None:
 
     print("--- OUTPUT ---: Thống kê 5 lời gọi hàm tốn nhiều thời gian nhất:")
     print(stream.getvalue())
+
+    # 3. Specializing Adaptive Interpreter & PEP 799 (profiling.sampling - Tachyon)
+    print("--- 3. ADAPTIVE INTERPRETER & PROFILING.SAMPLING (TACHYON - PYTHON 3.15) ---")
+    for _ in range(100):
+        tinh_bieu_thuc_don_gian(10, 20)
+    print("  * Đã chạy ấm hàm 100 lần để CPython chuyên biệt hóa lệnh (xem bằng dis.dis(..., adaptive=True)).")
+    try:
+        import profiling.sampling  # noqa: F401
+        import profiling.tracing  # noqa: F401
+        print("  * PEP 799 khả dụng: `profiling.tracing` (cProfile) & `profiling.sampling` (Tachyon)")
+        print("  * Lệnh Tachyon gợi ý: python -m profiling.sampling run <script.py>")
+        print("  * Gắn vào tiến trình đang chạy: python -m profiling.sampling attach <PID>")
+    except ImportError:
+        print("  * Lưu ý: Gói `profiling.sampling` (Tachyon) yêu cầu Python 3.15+.")
 
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")

@@ -121,20 +121,19 @@ print("Điểm 95 :", tinh_xep_loai(95)) # A
 
 ## 5. Cạm Bẫy & Lỗi Sai Về Kiểu Dữ Liệu Người Mới Thường Gặp
 
-### ⚠️ Bẫy 1: Quên rằng Python chỉ có Min-Heap, muốn làm Max-Heap thì làm sao?
-`heapq` trong Python mặc định luôn là **Min-Heap** (phần tử nhỏ nhất ở đỉnh). Nếu bạn muốn tạo **Max-Heap** (phần tử lớn nhất ở đỉnh):
-- **Mẹo kinh điển**: Nhân giá trị với `-1` khi đẩy vào đống:
+### ⚠️ Bẫy 1: Dùng Max-Heap trong Python (`heapq.*_max` từ Python 3.14+ vs mẹo `-1` cũ)
+`heapq` mặc định với `heapify`/`heappush`/`heappop` là **Min-Heap** (phần tử nhỏ nhất ở đỉnh).
+- **✅ Cách chuẩn hiện đại (Python 3.14 / 3.15+)**: `heapq` đã hỗ trợ **Max-Heap bản địa** với các hàm `heapify_max`, `heappush_max`, `heappop_max`, `heappushpop_max`, `heapreplace_max`:
   ```python
-  # Đẩy số 10, 50, 20 vào Max-Heap
-  max_heap = []
-  heapq.heappush(max_heap, -10)
-  heapq.heappush(max_heap, -50)
-  heapq.heappush(max_heap, -20)
+  import heapq
 
-  # Khi rút ra, đổi dấu lại thành dương:
-  lon_nhat = -heapq.heappop(max_heap)
-  print(lon_nhat) # 50 (Phần tử lớn nhất!)
+  max_heap = [10, 50, 20]
+  heapq.heapify_max(max_heap)      # Tạo Max-Heap bản địa (đỉnh là 50)
+  heapq.heappush_max(max_heap, 80) # Đẩy 80 lên đỉnh
+  lon_nhat = heapq.heappop_max(max_heap)
+  print(lon_nhat)                  # 80 (Phần tử lớn nhất!)
   ```
+- **Mẹo tương thích ngược (Python < 3.14)**: Với các phiên bản cũ hơn, lập trình viên thường nhân giá trị số với `-1` khi đẩy vào Min-Heap và đổi dấu lại khi rút ra (`-heapq.heappop(h)`).
 
 ### ⚠️ Bẫy 2: Lỗi Crash khi 2 Tuple có độ ưu tiên bằng nhau và phần tử sau không so sánh được!
 Khi dùng tuple `(độ_ưu_tiên, dữ_liệu_gốc)` trong Priority Queue:
@@ -241,12 +240,14 @@ cac_moc_trieu = [5, 10, 18, 32]
 thue_suat = [0.05, 0.10, 0.15, 0.20, 0.25]
 
 def tra_cuu_thue_suat(thu_nhap_trieu: float) -> float:
-    idx = bisect.bisect_right(cac_moc_trieu, thu_nhap_trieu)
+    # Dùng bisect_left vì mốc biên tính theo "đến" (<= 5 là 5%, trên 5 mới sang 10%)
+    idx = bisect.bisect_left(cac_moc_trieu, thu_nhap_trieu)
     return thue_suat[idx]
 
-print("Thu nhập 4 triệu  -> Thuế suất:", tra_cuu_thue_suat(4))  # 5%
-print("Thu nhập 15 triệu -> Thuế suất:", tra_cuu_thue_suat(15)) # 15%
-print("Thu nhập 50 triệu -> Thuế suất:", tra_cuu_thue_suat(50)) # 25%
+print("Thu nhập 4 triệu  -> Thuế suất:", tra_cuu_thue_suat(4))  # 0.05 (5%)
+print("Thu nhập 5 triệu  -> Thuế suất:", tra_cuu_thue_suat(5))  # 0.05 (5% - đúng mốc 'đến 5 triệu')
+print("Thu nhập 15 triệu -> Thuế suất:", tra_cuu_thue_suat(15)) # 0.15 (15%)
+print("Thu nhập 50 triệu -> Thuế suất:", tra_cuu_thue_suat(50)) # 0.25 (25%)
 ```
 </details>
 

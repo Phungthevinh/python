@@ -48,7 +48,7 @@ print(fib.cache_info())  # CacheInfo(hits=48, misses=51, maxsize=None, currsize=
 ```
 
 > [!WARNING]
-> Chỉ dùng `@cache` cho các hàm **thuần khiết (Pure function)** và các tham số phải là kiểu dữ liệu có thể băm (Hashable types như `int`, `str`, `tuple`). Tuyệt đối không dùng cho hàm nhận vào `list` hoặc `dict`!
+> Chỉ dùng `@cache` cho các hàm **thuần khiết (Pure function)** và các tham số phải là kiểu dữ liệu có thể băm (Hashable types như `int`, `str`, `tuple`, `frozenset`, hoặc `frozendict` built-in mới của Python 3.15). Tuyệt đối không dùng cho hàm nhận trực tiếp `list` hoặc `dict` thường!
 
 ---
 
@@ -80,7 +80,27 @@ print(tinh_vat_10(100_000))  # 110,000.0
 | `combinations(iterable, r)` | Chọn r phần tử từ n phần tử (không phân biệt thứ tự) | `combinations(['A', 'B', 'C'], 2)` -> `(A,B), (A,C), (B,C)` |
 | `permutations(iterable, r)` | Hoán vị chọn r phần tử (có phân biệt thứ tự) | `permutations(['A', 'B'], 2)` -> `(A,B), (B,A)` |
 | `islice(iterable, n)` | Cắt lát lười từ một Iterator (kể cả Iterator vô hạn) | `islice(count(10), 3)` -> `10, 11, 12` |
+| `batched(iterable, n)` | Chia luồng thành từng lô (batch) có kích thước `n` (Python 3.12+) | `batched([1, 2, 3, 4, 5], 2)` -> `(1, 2), (3, 4), (5,)` |
 | `groupby(iterable, key)` | Gom nhóm các phần tử liên tiếp có cùng giá trị khóa `key` | ⚠️ **BẮT BUỘC dữ liệu phải được `sorted()` trước!** |
+
+### Kết quả hiển thị khi chạy `python 04_functional_programming_itertools_functools.py`:
+```text
+--- 1. MEMOIZATION VỚI @FUNCTOOLS.CACHE ---
+  * Fibonacci(50) = 12,586,269,025
+  * Thông tin cache hit/miss: CacheInfo(hits=48, misses=51, maxsize=None, currsize=51)
+
+--- 2. CỐ ĐỊNH THAM SỐ (PARTIAL) VÀ TÍCH LŨY (REDUCE) ---
+  * Giá sau thuế VAT 10%: 550,000 VND
+  * Giá sau thuế VAT 8% : 540,000 VND
+  * Tích lũy phép nhân 2*3*4*5 (reduce): 120
+
+--- 3. CÔNG CỤ TỔ HỢP VÀ GOM NHÓM ITERTOOLS ---
+  * itertools.chain([1, 2, 3], [4, 5, 6]) -> [1, 2, 3, 4, 5, 6]
+  * itertools.batched([1..7], 3) -> [(1, 2, 3), (4, 5, 6), (7,)]
+  * itertools.groupby (Nhóm doanh thu theo vùng miền sau khi sorted):
+    - Miền Bắc: Tổng doanh thu = 300 triệu VND
+    - Miền Nam: Tổng doanh thu = 450 triệu VND
+```
 
 ---
 

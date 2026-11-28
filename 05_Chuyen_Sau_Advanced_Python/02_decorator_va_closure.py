@@ -17,7 +17,8 @@ MỤC TIÊU BÀI HỌC:
 
 import functools
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 
 # ==============================================================================
@@ -77,7 +78,7 @@ def thu_lai_khi_loi(so_lan: int = 3) -> Callable[..., Any]:
                     lan_thu += 1
                     print(f"  ⚠️ Lần thử {lan_thu}/{so_lan} thất bại ({e}). Thử lại...")
                     if lan_thu >= so_lan:
-                        raise e
+                        raise
         return wrapper
     return decorator
 

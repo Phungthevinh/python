@@ -27,7 +27,7 @@ Trong bài này, bạn sẽ làm chủ toàn bộ kỹ năng thao tác với t�
 Khi chương trình Python của bạn kết thúc (hoặc khi máy tính bị mất điện, khởi động lại), mọi biến số và danh sách trong RAM đều bốc hơi. Để lưu giữ dữ liệu cho ngày mai tiếp tục làm việc, bạn bắt buộc phải **ghi dữ liệu xuống ổ cứng dưới dạng Tệp tin (File)**!
 
 ### 1.2. Phân Biệt Tệp Văn Bản (Text) vs Tệp Nhị Phân (Binary):
-- **Tệp văn bản (Text File)**: Chứa các ký tự con người đọc được (`.txt`, `.py`, `.csv`, `.json`, `.md`). Luôn phải quy định bảng mã khi mở: `encoding="utf-8"` để không bao giờ bị lỗi dấu tiếng Việt.
+- **Tệp văn bản (Text File)**: Chứa các ký tự con người đọc được (`.txt`, `.py`, `.csv`, `.json`, `.md`). Luôn nên ghi rõ `encoding="utf-8"` để đảm bảo tương thích mọi phiên bản Python. *(Lưu ý: Từ **Python 3.15 (PEP 686)**, UTF-8 đã trở thành bảng mã mặc định toàn cục trên cả Windows, Linux và macOS, nhưng ghi tường minh `encoding="utf-8"` vẫn là thói quen tốt để code chạy an toàn cả trên Python 3.12–3.14).*
 - **Tệp nhị phân (Binary File)**: Chứa các chuỗi byte thô `0` và `1` (`.png`, `.jpg`, `.mp3`, `.pdf`, `.zip`, `.exe`). Khi đọc ghi, ta dùng chế độ `"rb"` / `"wb"` hoặc hàm `.read_bytes()` / `.write_bytes()`.
 
 ---
@@ -188,9 +188,24 @@ for tep_py in thu_muc.rglob("*.py"):
 
 ---
 
+### 3.8. Sao Chép & Di Chuyển Tệp Trực Tiếp Với `Pathlib` (Mới Từ Python 3.14 / 3.15)
+Trước Python 3.14, muốn copy hoặc move file bạn phải import thêm `shutil`. Từ **Python 3.14+**, `pathlib.Path` tích hợp sẵn các phương thức tiện lợi:
+- **`p.copy(target)`** / **`p.copy_into(target_dir)`**: Sao chép tệp hoặc thư mục.
+- **`p.move(target)`** / **`p.move_into(target_dir)`**: Di chuyển tệp hoặc thư mục.
+
+```python
+goc = Path("doanh_thu.txt")
+ban_sao = goc.copy(Path("doanh_thu_backup.txt"))  # Sao chép không cần shutil!
+dich = ban_sao.move(Path("luu_tru/doanh_thu_backup.txt"))
+```
+> [!NOTE]
+> **Thay đổi dọn dẹp trên Python 3.14–3.15**: `PurePath.as_uri()` bị deprecated từ 3.14 (hãy dùng `Path.as_uri()`), và `PurePath.is_reserved()` đã bị gỡ bỏ trong Python 3.15.
+
+---
+
 ## 📋 4. Bảng So Sánh Tra Cứu: `os.path` vs `pathlib.Path`
 
-| Thao tác nghiệp vụ | Cú pháp cũ (`os`, `os.path`) | Cú pháp chuẩn hiện đại (`pathlib.Path`) |
+| Thao tác nghiệp vụ | Cú pháp cũ (`os`, `os.path`, `shutil`) | Cú pháp chuẩn hiện đại (`pathlib.Path`) |
 | :--- | :--- | :--- |
 | **Ghép đường dẫn** | `os.path.join(a, b)` | `a / b` |
 | **Lấy tên file** | `os.path.basename(path)` | `path.name` |
@@ -203,10 +218,110 @@ for tep_py in thu_muc.rglob("*.py"):
 | **Lấy đường dẫn tuyệt đối** | `os.path.abspath(p)` | `path.resolve()` |
 | **Tạo thư mục đa cấp** | `os.makedirs(p, exist_ok=True)` | `path.mkdir(parents=True, exist_ok=True)` |
 | **Xóa tệp tin** | `os.remove(p)` | `path.unlink(missing_ok=True)` |
+| **Sao chép / Di chuyển (3.14+)** | `shutil.copy(a, b)` / `shutil.move(a, b)` | `a.copy(b)` / `a.move(b)` |
 | **Tìm kiếm đệ quy** | Dùng `os.walk()` viết 10 dòng | `path.rglob("*.txt")` |
 
 ---
 
-## 📥📤 5. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh
+## 📥📤 5. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh (Input / Output)
 
-Toàn bộ mã nguồn thực thi độc lập an toàn được cung cấp trong tệp [02_lam_viec_voi_file_va_pathlib.py](02_lam_viec_voi_file_va_pathlib.py).
+Toàn bộ mã nguồn thực thi độc lập an toàn (dùng `tempfile.TemporaryDirectory`) được cung cấp trong tệp [02_lam_viec_voi_file_va_pathlib.py](02_lam_viec_voi_file_va_pathlib.py).
+
+### Kết quả hiển thị khi chạy `python 02_lam_viec_voi_file_va_pathlib.py`:
+```text
+--- 1. KHỞI TẠO ĐƯỜNG DẪN VÀ BÓC TÁCH THÀNH PHẦN ---
+  * Tên tệp đầy đủ (.name)      : bao_cao.final.pdf
+  * Tên tệp bỏ đuôi (.stem)     : bao_cao.final
+  * Phần mở rộng (.suffix)      : .pdf
+  * Tất cả các đuôi (.suffixes) : ['.final', '.pdf']
+
+--- 2. BIẾN ĐỔI ĐƯỜNG DẪN LINH HOẠT ---
+  * Đổi đuôi sang .docx (.with_suffix) : D:\HocTap\Python\du_an\bao_cao.final.docx
+  * Đổi tên file mới (.with_name)      : D:\HocTap\Python\du_an\tong_ket_nam.xlsx
+
+--- 3. THAO TÁC THƯ MỤC, ĐỌC GHI TỆP, COPY/MOVE (3.14+) VÀ TÌM KIẾM GLOB ---
+  * Dung lượng tệp: 72 bytes
+  * Copy bằng Path.copy() (3.14+): doanh_thu_backup.txt | exists() = True
+  * Move bằng Path.move() (3.14+): doanh_thu_archive.txt | exists() = True
+  [Tìm thấy]: chi_phi.txt (kích thước: 36 bytes)
+  [Tìm thấy]: doanh_thu.txt (kích thước: 72 bytes)
+```
+
+---
+
+## ⚠️ 6. Cạm Bẫy & Lỗi Sai Hay Gặp
+
+> [!WARNING]
+> **Cạm bẫy 1: Dùng `.read_text()` cho tệp khổng lồ (vài GB)**
+> `.read_text()` nạp **toàn bộ** nội dung tệp vào RAM một lúc, dễ gây tràn bộ nhớ (`MemoryError`). Với tệp lớn (log server, CSV triệu dòng), hãy đọc từng dòng bằng `with p.open("r", encoding="utf-8") as f: for line in f: ...`.
+
+> [!WARNING]
+> **Cạm bẫy 2: Quên `parents=True, exist_ok=True` khi tạo thư mục**
+> `Path("a/b/c").mkdir()` sẽ báo `FileNotFoundError` nếu `a/b` chưa có, hoặc `FileExistsError` nếu `c` đã tồn tại.
+
+> [!NOTE]
+> **Cạm bẫy 3: `Path.rmdir()` chỉ xóa được thư mục RỖNG**
+> Nếu thư mục còn tệp bên trong, `rmdir()` ném `OSError`. Muốn xóa cả cây thư mục, dùng `shutil.rmtree(p)`.
+
+---
+
+## 📝 7. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Bóc tách và đổi tên tệp hàng loạt
+Cho danh sách đường dẫn `["anh/pic1.jpeg", "anh/pic2.jpeg"]`. Dùng `Path` để tạo đường dẫn mới đổi đuôi sang `.png` và thêm tiền tố `"thumb_"` vào tên tệp.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+from pathlib import Path
+
+ds = ["anh/pic1.jpeg", "anh/pic2.jpeg"]
+ket_qua = [
+    Path(s).with_name(f"thumb_{Path(s).stem}.png")
+    for s in ds
+]
+print(ket_qua)
+# [WindowsPath('anh/thumb_pic1.png'), WindowsPath('anh/thumb_pic2.png')]
+```
+</details>
+
+### Bài 2: Tạo thư mục, ghi tệp và sao chép bằng `Path.copy()` (Python 3.14+)
+Trong `tempfile.TemporaryDirectory()`, tạo file `notes.txt` chứa `"Học Pathlib Python 3.15"`, sao chép nó sang `backup/notes_copy.txt` bằng `Path.copy()` rồi kiểm tra nội dung bản sao.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp:
+    goc = Path(tmp)
+    src = goc / "notes.txt"
+    src.write_text("Học Pathlib Python 3.15", encoding="utf-8")
+
+    backup_dir = goc / "backup"
+    backup_dir.mkdir(exist_ok=True)
+    dst = src.copy(backup_dir / "notes_copy.txt")
+    print(dst.name, "->", dst.read_text(encoding="utf-8"))
+```
+</details>
+
+### Bài 3: Quét và thống kê dung lượng tệp `.py` bằng `.rglob()`
+Viết hàm `thong_ke_py(thu_muc: Path)` trả về `(so_luong_file, tong_bytes)` của toàn bộ tệp `.py` trong `thu_muc` và các thư mục con.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+from pathlib import Path
+
+def thong_ke_py(thu_muc: Path) -> tuple[int, int]:
+    files = list(thu_muc.rglob("*.py"))
+    return len(files), sum(f.stat().st_size for f in files)
+
+so_file, tong_byte = thong_ke_py(Path("."))
+print(f"Tìm thấy {so_file} file .py, tổng {tong_byte:,} bytes")
+```
+</details>

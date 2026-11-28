@@ -20,13 +20,13 @@ Thư viện chuẩn `concurrent.futures` (ra đời từ Python 3.2+) mang đế
 
 ## 2. Bảng Lựa Chọn Kỹ Thuật & Cú Pháp Then Chốt
 
-### Khi nào dùng ThreadPool vs ProcessPool?
-| Tiêu chí | `ThreadPoolExecutor` | `ProcessPoolExecutor` |
-| :--- | :--- | :--- |
-| **Bản chất** | Đa luồng (chung một không gian bộ nhớ RAM) | Đa tiến trình (mỗi worker là một Python interpreter riêng) |
-| **Ảnh hưởng của GIL** | Bị khóa GIL chi phối (chỉ 1 luồng chạy mã bytecode Python tại một thời điểm) | Vượt qua GIL hoàn toàn (chạy trên nhiều lõi CPU thật) |
-| **Thích hợp nhất cho** | **Tác vụ nghẽn I/O**: Tải ảnh/web, gọi API, đọc ghi ổ đĩa, truy vấn database | **Tác vụ nghẽn CPU**: Xử lý ảnh, tính toán toán học, mã hóa dữ liệu, nén file |
-| **Chi phí khởi tạo** | Rất nhẹ, tạo nhanh | Tốn RAM hơn, thời gian tạo tiến trình con lâu hơn |
+### Khi nào dùng ThreadPool vs ProcessPool vs InterpreterPool?
+| Tiêu chí | `ThreadPoolExecutor` | `ProcessPoolExecutor` | `InterpreterPoolExecutor` *(Python 3.14+, PEP 734)* |
+| :--- | :--- | :--- | :--- |
+| **Bản chất** | Đa luồng (chung 1 không gian RAM & 1 interpreter) | Đa tiến trình (mỗi worker là 1 tiến trình OS riêng) | Nhiều Sub-interpreter độc lập trong **cùng 1 tiến trình** |
+| **Ảnh hưởng của GIL** | Bị khóa GIL chi phối (trừ bản Free-threaded) | Vượt qua GIL hoàn toàn (nhiều lõi CPU thật) | Mỗi sub-interpreter có **GIL riêng (PEP 684)** ➔ chạy song song đa nhân |
+| **Thích hợp nhất cho** | **Tác vụ nghẽn I/O**: Tải web, gọi API, đọc ghi đĩa | **Tác vụ nghẽn CPU**: Xử lý ảnh, mã hóa, tính toán nặng | **Tác vụ CPU nhẹ hơn Process**, cách ly trạng thái tốt hơn Thread |
+| **Chi phí khởi tạo** | Rất nhẹ, tạo nhanh | Nặng nhất (tốn RAM, chi phí pickle & spawn tiến trình) | Nhẹ hơn `ProcessPoolExecutor`, an toàn chia sẻ dữ liệu hơn Thread |
 
 ### Bảng phương thức cốt lõi:
 | Phương thức | Ý nghĩa hoạt động | Trường hợp nên dùng |
@@ -188,7 +188,8 @@ Khi gọi các dịch vụ bên ngoài, có những tác vụ bị "treo" vĩnh 
 
 ```python
 import time
-from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from concurrent.futures import ThreadPoolExecutor
+# Lưu ý: Từ Python 3.11+, concurrent.futures.TimeoutError là bí danh của built-in TimeoutError
 
 def tac_vu_lau():
     time.sleep(3.0) # Ngủ 3 giây

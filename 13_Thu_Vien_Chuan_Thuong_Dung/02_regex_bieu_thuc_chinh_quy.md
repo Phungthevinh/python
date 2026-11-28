@@ -46,7 +46,7 @@ Mô-đun `re` là thư viện chuẩn tích hợp sẵn trong Python, chuyên cu
 | :--- | :--- | :--- | :--- |
 | **Email** | `r"^[\w\.-]+@[\w\.-]+\.\w+$"` | `user.name_01@gmail.com` | Chấp nhận chữ, số, chấm, gạch dưới |
 | **SĐT Việt Nam** | `r"^(?:0|\+84)(?:3|5|7|8|9)\d{8}$"` | `0912345678`, `+84987654321` | Đầu số 10 chữ số chuẩn nhà mạng VN |
-| **Ngày (YYYY-MM-DD)**| `r"^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$"` | `2026-11-20` | Kiểm tra đúng tháng 01-12, ngày 01-31 |
+| **Ngày (YYYY-MM-DD)**| `r"^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$"` | `2026-11-20` | Chỉ kiểm tra hình thức (vẫn khớp `2026-02-31`); kiểm tra ngày thật bằng `date.fromisoformat()` |
 | **IPv4 Address** | `r"^(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)$"` | `192.168.1.1` | Khớp từng octet từ 0 đến 255 |
 | **URL Web (HTTP/S)** | `r"^https?://[a-zA-Z0-9.-]+(?::\d+)?(?:/[^\s]*)?$"` | `https://python.org/doc` | Hỗ trợ cổng port tùy chọn |
 | **Slug URL (SEO)** | `r"^[a-z0-9]+(?:-[a-z0-9]+)*$"` | `hoc-lap-trinh-python-315` | Chữ thường nối nhau bằng gạch ngang |
@@ -91,6 +91,11 @@ if m:
     thong_tin = m.groupdict()
     print("Từ điển trích xuất:", thong_tin)
     print(f"Ngày {thong_tin['ngay']} tháng {thong_tin['thang']} năm {thong_tin['nam']}")
+```
+**Output tương ứng:**
+```text
+Từ điển trích xuất: {'nam': '2026', 'thang': '11', 'ngay': '20'}
+Ngày 20 tháng 11 năm 2026
 ```
 
 ---

@@ -25,13 +25,17 @@ Vào những năm 1990, khi Guido van Rossum tạo ra Python:
 
 ---
 
-## 2. Bước Ngoặt Lịch Sử: PEP 703 & Free-Threaded CPython (Python 3.13+)
+## 2. Bước Ngoặt Lịch Sử: PEP 703, PEP 779 & Lộ Trình Free-Threaded CPython (3.13 ➔ 3.15)
 
 Được dẫn dắt bởi Sam Gross (kỹ sư tại Meta) và ban điều hành Python Core:
-- **Giải pháp cách mạng**:
+- **Giải pháp cách mạng (PEP 703)**:
   1. **Biased Reference Counting**: Luồng tạo ra đối tượng được phép thay đổi biến đếm mà không cần khóa. Chỉ khi luồng khác can thiệp mới kích hoạt khóa nguyên tử (Atomic operations).
   2. **Bộ cấp phát bộ nhớ Mimalloc**: Quản lý bộ nhớ phân tán theo từng luồng, giảm tối đa xung đột tranh chấp RAM.
   3. **Bỏ hoàn toàn khóa GIL**: Các luồng Python giờ đây có thể chạy song song thực sự 100% trên tất cả các nhân của chip CPU!
+- **Các cột mốc chính thức**:
+  - **Python 3.13 (2024)**: Ra mắt bản build free-threaded (`python3.13t`) ở trạng thái **thử nghiệm (experimental)**.
+  - **Python 3.14 (2025 - PEP 779)**: Free-threaded Python chính thức bước sang **Giai đoạn II (Officially Supported)** — không còn là thử nghiệm, được hỗ trợ chính thức bởi hệ sinh thái công cụ và phân phối wheel.
+  - **Python 3.15 (2026 - PEP 803 / 820 / 793)**: Mở rộng **Stable ABI cho Free-Threaded Builds**, giúp các thư viện C-extension hỗ trợ chạy không GIL bền vững hơn qua nhiều phiên bản.
 
 ---
 
@@ -69,14 +73,28 @@ else:
 ```
 
 ### Cách chạy với cờ vô hiệu hóa GIL:
-Trên các bản build thử nghiệm hoặc chính thức hỗ trợ free-threading (thường có ký tự `t` ở đuôi như `python3.13t`):
+Trên các bản build hỗ trợ free-threading (thường có ký tự `t` ở đuôi như `python3.14t` hoặc `python3.15t`):
 ```bash
-# Tắt GIL khi khởi chạy:
-python -X gil=0 script.py
+# Chạy trực tiếp bằng bản build free-threaded (GIL tắt mặc định):
+python3.15t script.py
+
+# Hoặc bật/tắt tường minh khi khởi chạy trên bản build free-threaded:
+python3.15t -X gil=0 script.py
 
 # Hoặc thiết lập qua biến môi trường:
 export PYTHON_GIL=0
-python script.py
+python3.15t script.py
+```
+
+### Ví dụ INPUT / OUTPUT (từ `02_free_threaded_python_no_gil.py`)
+```text
+--- INPUT ---: Kiểm tra qua sys._is_gil_enabled() trên Python 3.15.2 (Standard build)
+--- OUTPUT ---:
+  * Phiên bản Python hiện tại: 3.15.2
+  * Trạng thái GIL: BẬT (Standard GIL Mode).
+
+--- INPUT ---: 4 luồng cùng cập nhật biến đếm chung 5,000 lần có threading.Lock
+--- OUTPUT ---: Kết quả biến đếm có Lock: 20,000 (Đúng chuẩn 20,000)
 ```
 
 ---

@@ -16,9 +16,6 @@ MỤC TIÊU BÀI HỌC:
 ==============================================================================
 """
 
-import sys
-
-
 # ==============================================================================
 # 1. ĐỊNH NGHĨA CÁC CUSTOM EXCEPTION (NGOẠI LỆ TÙY BIẾN CHO DỰ ÁN)
 # ==============================================================================
@@ -226,6 +223,15 @@ def main() -> None:
         print(f"  * [Đã tóm được {len(eg.exceptions)} lỗi kiểu TypeError]:")
         for err in eg.exceptions:
             print(f"     -> {err}")
+
+    # --------------------------------------------------------------------------
+    # DEMO 7: Cú pháp except / except* không ngoặc đơn (PEP 758 - Python 3.14+)
+    # --------------------------------------------------------------------------
+    print("\n--- 7. CÚ PHÁP EXCEPT KHÔNG NGOẶC ĐƠN (PEP 758 - PYTHON 3.14+/3.15) ---")
+    try:
+        int("khong_phai_so")
+    except ValueError, TypeError:
+        print("  * Bắt gọn ValueError, TypeError không cần dấu ngoặc đơn (PEP 758)!")
 
     print("\n" + "=" * 75)
     print("✅ BÀI HỌC HOÀN THÀNH: Bạn đã nắm vững 100% cách dùng lệnh raise trong Python!")

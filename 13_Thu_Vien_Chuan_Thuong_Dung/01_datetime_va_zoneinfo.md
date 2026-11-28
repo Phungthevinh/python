@@ -35,7 +35,7 @@ dt = datetime(2026, 1, 10, 14, 30, 45) # đủ cả ngày lẫn giờ
 print(dt.year, dt.month, dt.day)       # lấy từng phần
 print(dt.weekday())                    # 0=Thứ Hai ... 6=Chủ Nhật
 ```
-Muốn lấy thời điểm hiện tại: `datetime.now()` và `date.today()` (kết quả mỗi lần chạy mỗi khác, nên trong bài này ta dùng ngày cố định để ví dụ ra kết quả giống nhau).
+Muốn lấy thời điểm hiện tại: `datetime.now()` (giờ máy) hoặc `datetime.now(timezone.utc)` (khuyến nghị cho server/database — **không dùng** `datetime.utcnow()` vì đã bị deprecated từ Python 3.12). Trong bài này ta dùng ngày cố định để ví dụ ra kết quả giống nhau mỗi lần chạy.
 
 ### 2.2. Cộng trừ với `timedelta`
 ```python

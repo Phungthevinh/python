@@ -1,6 +1,6 @@
 """
 ==============================================================================
-HỌC PHẦN PYTHON TOÀN DIỆN
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 01_Co_Ban_Core_Syntax
 Bài học: 08_pham_vi_bien_de_quy_lambda_sorted.py
 Tags: #scope #LEGB #global #nonlocal #recursion #lambda #sorted #map #filter

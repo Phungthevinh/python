@@ -64,6 +64,18 @@ print(f"Lệnh: {args.action} | Nguồn: {args.nguon} | Đích: {args.dich} | Gh
 Lệnh: copy | Nguồn: a.txt | Đích: b.txt | Ghi đè: True
 ```
 
+### 3.2. Kết quả khi chạy file `03_argparse_lam_cong_cu_dong_lenh.py`
+```text
+[THỰC THI 1: Chạy lệnh 'chao' cơ bản]
+  👋 Chào Văn An! Năm nay 18 tuổi rồi hả?
+
+[THỰC THI 2: Chạy lệnh 'chao' có cờ --tuoi và --trang-trong]
+  👔 Kính gửi ông/bà Nguyễn Văn An (28 tuổi), chúc một ngày tốt lành!
+
+[THỰC THI 3: Chạy lệnh 'xuat-file' với --dinh-dang csv]
+  💾 Đang xuất báo cáo ra file 'bao_cao_doanh_thu.csv' với định dạng: CSV...
+```
+
 ---
 
 ## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp

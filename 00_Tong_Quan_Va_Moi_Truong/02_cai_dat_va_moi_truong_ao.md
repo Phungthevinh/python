@@ -17,19 +17,41 @@ Nếu Dự án 1 cần thư viện `requests` bản cũ 2.25, còn Dự án 2 c�
 
 ---
 
-## 🛠️ 2. Bảng Cú Pháp & Quy Trình Quản Lý Môi Trường Ảo
+## 🛠️ 2. Cài Đặt Python 3.15 & Bảng Cú Pháp Quản Lý Môi Trường Ảo
 
-| Thao tác | Cú pháp lệnh | Mục đích |
-| :--- | :--- | :--- |
-| **Kiểm tra phiên bản** | `python --version` hoặc `py --version` | Xác nhận Python đã cài đặt thành công |
-| **Tạo môi trường ảo** | `python -m venv .venv` | Tạo thư mục `.venv` cách ly độc lập |
-| **Kích hoạt trên Windows (PowerShell)** | `.venv\Scripts\Activate.ps1` | Bật môi trường ảo trên PowerShell |
-| **Kích hoạt trên Windows (CMD)** | `.venv\Scripts\activate.bat` | Bật môi trường ảo trên Command Prompt |
-| **Kích hoạt trên macOS / Linux** | `source .venv/bin/activate` | Bật môi trường ảo trên Bash / Zsh |
-| **Cài đặt gói thư viện** | `pip install <tên_gói>` | Tải gói từ PyPI vào riêng `.venv` |
-| **Xuất danh sách thư viện** | `pip freeze > requirements.txt` | Lưu danh sách gói để chia sẻ dự án |
-| **Cài đặt từ danh sách** | `pip install -r requirements.txt` | Cài đặt lại toàn bộ gói trên máy khác |
-| **Hủy kích hoạt (Thoát)** | `deactivate` | Trở về môi trường dòng lệnh thông thường |
+### 2.1. Cài đặt Python 3.15 trên Windows / macOS / Linux (Chuẩn 2026)
+- **Windows — Python Install Manager (`pymanager` / `py`, PEP 773)**: Từ Python 3.14–3.15, cộng đồng Python khuyến nghị dùng **Python Install Manager** (phân phối qua MSIX / Microsoft Store hoặc trang chủ `python.org`), thay thế dần trình cài đặt `.exe` cũ và giải quyết triệt để xung đột `PATH`:
+  ```powershell
+  # Cài đặt và quản lý nhiều phiên bản Python song song bằng lệnh py
+  py install 3.15
+  py list
+  py -3.15 --version
+  ```
+- **Công cụ hiện đại tất-cả-trong-một — `uv` (Astral)**: Viết bằng Rust, nhanh gấp 10–100 lần `pip`, thay thế đồng thời `pip`, `venv`, `pyenv` và `pipx`:
+  ```powershell
+  # Cài đặt uv trên Windows PowerShell:
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+  # Cài Python 3.15, khởi tạo dự án, thêm thư viện và chạy không cần kích hoạt thủ công:
+  uv python install 3.15
+  uv init my_project && cd my_project
+  uv add rich
+  uv run python main.py
+  ```
+
+### 2.2. Quy trình tiêu chuẩn với `venv` & `pip` (tích hợp sẵn trong Python)
+
+| Thao tác | Cú pháp chuẩn (`venv` / `pip`) | Cú pháp hiện đại (`uv`) | Mục đích |
+| :--- | :--- | :--- | :--- |
+| **Kiểm tra phiên bản** | `python --version` hoặc `py --version` | `uv python list` | Xác nhận Python đã cài đặt thành công |
+| **Tạo môi trường ảo** | `python -m venv .venv` | `uv venv` | Tạo thư mục `.venv` cách ly độc lập |
+| **Kích hoạt (PowerShell)** | `.venv\Scripts\Activate.ps1` | *(Không bắt buộc nếu dùng `uv run`)* | Bật môi trường ảo trên PowerShell |
+| **Kích hoạt (CMD)** | `.venv\Scripts\activate.bat` | *(Không bắt buộc nếu dùng `uv run`)* | Bật môi trường ảo trên Command Prompt |
+| **Kích hoạt (macOS / Linux)** | `source .venv/bin/activate` | *(Không bắt buộc nếu dùng `uv run`)* | Bật môi trường ảo trên Bash / Zsh |
+| **Cài đặt gói thư viện** | `pip install <tên_gói>` | `uv add <tên_gói>` (hoặc `uv pip install`) | Tải gói từ PyPI vào riêng `.venv` |
+| **Xuất danh sách thư viện** | `pip freeze > requirements.txt` | Tự động quản lý qua `pyproject.toml` & `uv.lock` | Lưu danh sách gói để chia sẻ dự án |
+| **Cài đặt từ danh sách** | `pip install -r requirements.txt` | `uv sync` (hoặc `uv pip install -r requirements.txt`) | Cài đặt lại toàn bộ gói trên máy khác |
+| **Hủy kích hoạt (Thoát)** | `deactivate` | *(Không cần nếu dùng `uv run`)* | Trở về môi trường dòng lệnh thông thường |
 
 ---
 
@@ -53,8 +75,8 @@ pip install rich
 pip freeze > requirements.txt
 
 # --- BƯỚC 4: KIỂM TRA NỘI DUNG FILE REQUIREMENTS.TXT ---
-cat requirements.txt
-# Output hiển thị: rich==13.9.4 (kèm các phụ thuộc markdown-it-py, pygments...)
+Get-Content requirements.txt   # Trên Windows PowerShell (macOS/Linux dùng: cat requirements.txt)
+# Output hiển thị: rich==14.x.x (phiên bản mới nhất kèm các phụ thuộc markdown-it-py, pygments...)
 
 # --- BƯỚC 5: KẾT THÚC LÀM VIỆC ---
 deactivate

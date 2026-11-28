@@ -59,6 +59,12 @@ def demo_ma_tran_va_generator_memory() -> None:
     ma_tran_phang = [gia_tri for hang in ma_tran for gia_tri in hang]
     print(f"Làm phẳng ma trận 2D thành 1D: {ma_tran_phang}")
 
+    # PEP 798 (Python 3.15+): Unpacking trực tiếp trong Comprehension (* và **)
+    ma_tran_phang_315 = [*hang for hang in ma_tran]
+    gop_dict_315 = {**d for d in ({"a": 1}, {"b": 2}, {"c": 3})}
+    print(f"Làm phẳng với PEP 798 (*hang): {ma_tran_phang_315}")
+    print(f"Gộp dict với PEP 798 (**d)   : {gop_dict_315}")
+
     # So sánh bộ nhớ: List Comprehension vs Generator Expression
     n = 1_000_000
     list_comp = [x for x in range(n)]

@@ -130,9 +130,10 @@ def demo_ep_kieu_va_tham_chieu() -> None:
     print(f"str({so_thuc_goc})  -> '{chuoi_nguoc_lai}' (kiểu: {type(chuoi_nguoc_lai).__name__})")
 
     # Cơ chế biến tham chiếu và id()
-    a = 1000
-    b = 1000
-    print(f"\nKiểm tra vùng nhớ: id(a)={id(a)}, id(b)={id(b)}")
+    # Hai đối tượng list độc lập có cùng nội dung nhưng nằm ở 2 vùng nhớ khác nhau
+    a = [1, 2, 3]
+    b = [1, 2, 3]
+    print(f"\nKiểm tra vùng nhớ (a = {a}, b = {b}): id(a)={id(a)}, id(b)={id(b)}")
     print(f"Giá trị bằng nhau (a == b): {a == b}")
     print(f"Cùng đối tượng bộ nhớ (a is b): {a is b}")
 

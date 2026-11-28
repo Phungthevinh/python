@@ -14,6 +14,7 @@ MỤC TIÊU BÀI HỌC:
 4. Quản trị Giao dịch (Transaction) an toàn với cơ chế tự động Commit và Rollback khi có lỗi.
 """
 
+from contextlib import closing
 import sqlite3
 from pathlib import Path
 import tempfile
@@ -21,7 +22,7 @@ import tempfile
 
 def khoi_tao_database(db_path: Path) -> None:
     """Tạo bảng người dùng mẫu."""
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn, conn:
         cursor = conn.cursor()
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS nguoi_dung (
@@ -31,7 +32,6 @@ def khoi_tao_database(db_path: Path) -> None:
                 so_du REAL DEFAULT 0.0
             )
         """)
-        conn.commit()
 
 
 def them_nguoi_dung_an_toan(db_path: Path, username: str, email: str, so_du: float) -> int:
@@ -39,20 +39,19 @@ def them_nguoi_dung_an_toan(db_path: Path, username: str, email: str, so_du: flo
     Thêm bản ghi an toàn với tham số Parameterized Query.
     TUYỆT ĐỐI KHÔNG dùng f-string ghép chuỗi SQL vì sẽ bị SQL Injection!
     """
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn, conn:
         cursor = conn.cursor()
         # Dùng dấu ? làm placeholder tham số
         cursor.execute(
             "INSERT INTO nguoi_dung (username, email, so_du) VALUES (?, ?, ?)",
             (username, email, so_du)
         )
-        conn.commit()
         return cursor.lastrowid or 0
 
 
 def tim_nguoi_dung(db_path: Path, username: str) -> dict[str, str | float | int] | None:
     """Tra cứu người dùng với sqlite3.Row giúp đọc dữ liệu theo tên cột."""
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row  # Cho phép truy cập record["email"]
         cursor = conn.cursor()
         cursor.execute("SELECT * FROM nguoi_dung WHERE username = ?", (username,))
@@ -67,7 +66,11 @@ def chuyen_khoan_an_toan(db_path: Path, nguoi_gui: str, nguoi_nhan: str, so_tien
     Minh họa Transaction: Trừ tiền người gửi và cộng tiền người nhận trong cùng 1 phiên.
     Nếu có bất kỳ lỗi nào xảy ra ở giữa, toàn bộ giao dịch sẽ bị Rollback.
     """
-    with sqlite3.connect(db_path) as conn:
+    if so_tien <= 0:
+        print("  ❌ Giao dịch thất bại: Số tiền chuyển phải lớn hơn 0!")
+        return False
+
+    with closing(sqlite3.connect(db_path)) as conn:
         try:
             cursor = conn.cursor()
             # Bước 1: Trừ tiền người gửi

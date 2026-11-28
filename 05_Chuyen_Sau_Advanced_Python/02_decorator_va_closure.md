@@ -107,7 +107,7 @@ def thu_lai_khi_loi(so_lan=3):
                 except Exception as e:
                     print(f"Lần {i} lỗi: {e}")
                     if i == so_lan:
-                        raise e
+                        raise  # Dùng bare `raise` để giữ nguyên traceback gốc!
         return wrapper
     return decorator
 ```
@@ -129,14 +129,37 @@ def xin_chao(ten):
 # Kết quả với 'nam': "<STRONG>CHÀO NAM</STRONG>"
 ```
 
+### Kết quả hiển thị khi chạy `python 02_decorator_va_closure.py`:
+```text
+--- 1. CLOSURE (BAO ĐÓNG HÀM) VÀ TỪ KHÓA NONLOCAL ---
+  * 5^2 (Bình phương): 25
+  * 5^3 (Lập phương) : 125
+  * Vé phát số: #101 -> #102 -> #103
+
+--- 2. DECORATOR ĐO THỜI GIAN CHẠY CODE ---
+  ⏱️ Hàm [tinh_giai_thua] chạy trong: ~0.05 ms
+  * Số chữ số của 500! là: 1135 chữ số.
+  * Tên hàm được bảo toàn nhờ wraps: tinh_giai_thua
+
+--- 3. DECORATOR NHẬN THAM SỐ (@THU_LAI_KHI_LOI) ---
+  ⚠️ Lần thử 1/3 thất bại (Kết nối timeout!). Thử lại...
+  ⚠️ Lần thử 2/3 thất bại (Kết nối timeout!). Thử lại...
+  * Kết quả cuối: Đã kết nối máy chủ thành công!
+
+--- 4. XẾP CHỒNG NHIỀU DECORATOR (STACKING) ---
+--- OUTPUT ---: <STRONG>CHÀO MỪNG PYTHON</STRONG>
+```
+
 ---
 
-## 6. Tại Sao Bắt Buộc Phải Dùng `@functools.wraps`?
+## ⚠️ 6. Cạm Bẫy & Lỗi Sai Hay Gặp Với Closure & Decorator
 
-Nếu không có `@functools.wraps(func)`:
-- `func.__name__` bị đổi thành `"wrapper"`.
-- `func.__doc__` bị mất sạch.
-- Các framework như FastAPI, Flask hay Sphinx không thể nhận diện đúng hàm và route API!
+1. **Quên `@functools.wraps(func)`**:
+   - `func.__name__` bị đổi thành `"wrapper"`, `func.__doc__` bị mất sạch.
+   - Các framework như FastAPI, Flask hay Sphinx không nhận diện đúng hàm và route API!
+2. **Quên `nonlocal` khi cập nhật biến của hàm cha**: Gây ra `UnboundLocalError`.
+3. **Dùng `raise e` thay vì bare `raise` khi ném lại lỗi trong `wrapper`**: `raise e` tạo thêm một tầng traceback không cần thiết; luôn dùng `raise` đứng một mình.
+4. **Nhầm thời điểm chạy của Decorator**: Code nằm trong thân hàm `decorator(func)` (bên ngoài `wrapper`) chạy **ngay lúc định nghĩa/import hàm**, không phải lúc gọi hàm!
 
 ---
 

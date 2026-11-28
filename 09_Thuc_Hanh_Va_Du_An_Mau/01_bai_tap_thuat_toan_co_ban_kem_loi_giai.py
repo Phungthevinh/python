@@ -3,7 +3,7 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 09_Thuc_Hanh_Va_Du_An_Mau
 Bài học: 01_bai_tap_thuat_toan_co_ban_kem_loi_giai.py
-Tags: #algorithms #two_sum #valid_parentheses #merge_intervals #top_k #lru_cache
+Tags: #algorithms #two_sum #valid_parentheses #merge_intervals #top_k
 Cấp độ: Luyện tập Thực hành
 ==============================================================================
 

@@ -91,7 +91,7 @@ python 12_Bao_Mat_Va_Cryptography/02_phong_chong_lo_hong_web_va_injection.py
 
 --- INPUT 2 ---: Chuỗi chứa mã độc: __import__('os').system('echo HACKED')
 --- OUTPUT 2 ---:
-  ❌ Phát hiện chuỗi không hợp lệ hoặc chứa mã độc: malformed node or string
+  ❌ Phát hiện chuỗi không hợp lệ hoặc chứa mã độc: malformed node or string on line 1: Call(...)
   * Kết quả: None (Mã độc bị vô hiệu hóa an toàn 100%!)
 
 --- 2. PHÒNG CHỐNG TẤN CÔNG DUYỆT THƯ MỤC (PATH TRAVERSAL) ---
@@ -169,10 +169,17 @@ CAC_PHEP_TOAN = {
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
 }
+CAC_PHEP_TOAN_MOT_NGOI = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
 
 def tinh_node(node):
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+    # Loại trừ bool vì trong Python isinstance(True, int) == True!
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
         return node.value
+    elif isinstance(node, ast.UnaryOp) and type(node.op) in CAC_PHEP_TOAN_MOT_NGOI:
+        return CAC_PHEP_TOAN_MOT_NGOI[type(node.op)](tinh_node(node.operand))
     elif isinstance(node, ast.BinOp) and type(node.op) in CAC_PHEP_TOAN:
         trai = tinh_node(node.left)
         phai = tinh_node(node.right)

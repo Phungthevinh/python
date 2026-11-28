@@ -1,6 +1,6 @@
 """
 ==============================================================================
-HỌC PHẦN PYTHON TOÀN DIỆN
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 01_Co_Ban_Core_Syntax
 Bài học: 07_nhap_du_lieu_input_va_kiem_tra.py
 Tags: #input #try_except #ValueError #validate #while_true
@@ -14,7 +14,7 @@ MỤC TIÊU BÀI HỌC:
 4. Kiểm tra email, số điện thoại, số trong khoảng.
 
 LƯU Ý: File này KHÔNG chờ gõ phím. Ta mô phỏng người dùng bằng một danh sách
-câu trả lời cố định; hàm nhap_gia() đóng vai input().
+câu trả lời cố định; lớp NguoiDungGia với phương thức .input() đóng vai hàm input().
 """
 
 import re

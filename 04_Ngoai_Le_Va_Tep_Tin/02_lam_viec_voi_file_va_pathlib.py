@@ -79,6 +79,14 @@ def demo_thao_tac_tep_va_thu_muc() -> None:
         thong_tin = tep_1.stat()
         print(f"  * Dung lượng tệp: {thong_tin.st_size} bytes")
 
+        # 4.1 Sao chép và di chuyển tệp trực tiếp với Path.copy() / Path.move() (Python 3.14+)
+        thu_muc_backup = goc / "backup"
+        thu_muc_backup.mkdir(exist_ok=True)
+        tep_sao = tep_1.copy(thu_muc_backup / "doanh_thu_backup.txt")
+        print(f"  * Copy bằng Path.copy() (3.14+): {tep_sao.name} | exists() = {tep_sao.exists()}")
+        tep_dich = tep_sao.move(thu_muc_backup / "doanh_thu_archive.txt")
+        print(f"  * Move bằng Path.move() (3.14+): {tep_dich.name} | exists() = {tep_dich.exists()}")
+
         # 5. Tìm kiếm tệp với .glob() (cấp thư mục hiện tại)
         print("\n--- Tìm kiếm với .glob('*.txt') trong thư mục thang_11 ---")
         for f in thu_muc_con.glob("*.txt"):

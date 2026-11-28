@@ -95,21 +95,40 @@ class SanPhamNangCao:
 >     mon_hang: list[str] = field(default_factory=list)  # ✅ Mỗi đối tượng sinh ra một list mới toanh!
 > ```
 
-### 1.4. Chuyển Đổi Siêu Tốc Sang Dict và Tuple: `asdict()` & `astuple()`
-Để gửi dữ liệu qua API hoặc lưu vào file JSON, thư viện `dataclasses` cung cấp 2 hàm tiện ích cực mạnh:
-```python
-from dataclasses import asdict, astuple
+### 1.4. Chuyển Đổi & Tạo Bản Sao Hiện Đại: `asdict()`, `astuple()`, `replace()`, `slots=True`, `kw_only=True`
+Để tối ưu hiệu năng và xử lý dữ liệu bất biến chuẩn Python 3.10–3.15:
+- **`slots=True`**: Bỏ `__dict__` của instance ➔ giảm ~40–50% RAM và tăng tốc truy cập thuộc tính.
+- **`kw_only=True`**: Bắt buộc truyền tham số bằng tên (keyword) khi khởi tạo ➔ tránh nhầm thứ tự đối số.
+- **`dataclasses.replace(obj, ...)`**: Tạo bản sao mới với một vài trường thay đổi (cực hữu ích với `frozen=True`).
+- **Tương thích Python 3.14–3.15**:
+  - Nhờ **PEP 649/749 (Deferred Annotations)**, dataclass tự tham chiếu (như `parent: TreeNode | None = None`) hoạt động tự nhiên **không cần dấu ngoặc kép**.
+  - Nhờ **PEP 814 (`frozendict` built-in trên Python 3.15)**, bạn có thể lưu từ điển bất biến/hashable trực tiếp trong `@dataclass(frozen=True)`.
 
-sp = SanPhamMoi("Chuột Không Dây", 250_000)
-thong_tin_dict = asdict(sp)    # {'ten': 'Chuột Không Dây', 'gia': 250000, 'the_loai': 'Chung'}
-thong_tin_tuple = astuple(sp)  # ('Chuột Không Dây', 250000, 'Chung')
+```python
+from dataclasses import dataclass, asdict, astuple, replace
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CauHinh:
+    host: str
+    port: int = 8080
+    meta: frozendict[str, str] = frozendict({"env": "prod"})
+
+cfg1 = CauHinh(host="localhost")
+cfg2 = replace(cfg1, port=9000)  # Bản sao mới, cfg1 không đổi!
+print(asdict(cfg1))
+print(astuple(cfg2))
 ```
 
 ---
 
 ## 📜 2. Protocol (PEP 544) Là Gì? Vì Sao Lại Cần Nó Khi Đã Có `ABC`?
 
-Đây là phần khiến rất nhiều lập trình viên trung cấp bối rối. Hãy cùng so sánh:
+| Tiêu chí | `abc.ABC` (Nominal Subtyping) | `typing.Protocol` (Structural Subtyping) |
+| :--- | :--- | :--- |
+| **Cách ràng buộc** | Lớp con bắt buộc kế thừa tường minh `class A(Cha):` | Chỉ cần có đủ tên phương thức/thuộc tính khớp chữ ký |
+| **Áp dụng cho lớp bên thứ 3** | Khó (không sửa được mã nguồn thư viện ngoài) | ✅ Rất dễ — lớp ngoài tự động thỏa mãn |
+| **Kiểm tra lúc chạy** | Chặn ngay khi khởi tạo đối tượng thiếu `@abstractmethod` | Cần `@runtime_checkable` để dùng `isinstance()` |
+| **Khi nào nên dùng** | Khi muốn chia sẻ code dùng chung (Template Method) | Khi định nghĩa giao diện thuần túy theo triết lý Duck Typing |
 
 ### 2.1. Lớp trừu tượng `ABC` (Nominal Subtyping - Kế thừa danh nghĩa)
 - Bắt buộc lớp con phải **ghi rõ ràng tên cha** trong dấu ngoặc đơn:
@@ -150,79 +169,113 @@ Cả hai lớp trên hoàn toàn độc lập, nhưng nhờ có **`Protocol`**, 
 
 ## 📥📤 3. Ví Dụ Chạy Thử Hoàn Chỉnh
 
+Toàn bộ mã nguồn thực thi nằm tại tệp [04_dataclass_va_protocol.py](04_dataclass_va_protocol.py).
+
+### Kết quả hiển thị khi chạy `python 04_dataclass_va_protocol.py`:
+```text
+--- 1. DATACLASS SẮP XẾP VÀ BẤT BIẾN (FROZEN) ---
+Danh sách sau khi sắp xếp tự động theo giá tiền (order=True):
+  * Chuột Gaming       : 80.0 USD
+  * Bàn phím cơ        : 150.0 USD
+  * Tai nghe Hi-Res    : 250.0 USD
+
+--- 1.2. DEFAULT_FACTORY, SLOTS/KW_ONLY, REPLACE & DEFERRED ANNOTATIONS ---
+  * Gio 1: {'chu_so_huu': 'Nguyễn Văn An', 'danh_sach_mon': ['Laptop ThinkPad'], 'tags': {'VIP'}}
+  * Gio 2 (list rỗng độc lập): {'chu_so_huu': 'Trần Thị Bình', 'danh_sach_mon': [], 'tags': set()}
+  * Chuyển sp1 sang tuple: (150.0, 'Bàn phím cơ', 150.0, 'Phụ kiện')
+  * CauHinh gốc -> replace(port=9000): CauHinh(host='localhost', port=9000, meta=frozendict({'env': 'prod'}))
+  * TreeNode tự tham chiếu (PEP 649/749): TreeNode(gia_tri=2, cha=TreeNode(gia_tri=1, cha=None))
+
+--- 2. PROTOCOL (STRUCTURAL DUCK TYPING) ---
+  * LoaBluetooth là PhatAmThanh: True
+  * CoiBaoDong là PhatAmThanh : True
+  * Kích hoạt loa: Loa Bluetooth: 🎵 Đang phát nhạc chất lượng cao stereo...
+  * Kích hoạt còi: Còi báo động: 🚨 Bíp bíp bíp! Cảnh báo nguy hiểm!
+```
+
+---
+
+## ⚠️ 4. Cạm Bẫy & Lỗi Sai Hay Gặp
+
+> [!CAUTION]
+> **Cạm bẫy 1: Mutable Default (`mon_hang: list[str] = []`)**
+> Python chặn ngay lúc định nghĩa class bằng `ValueError`. Luôn dùng `field(default_factory=list)`.
+
+> [!WARNING]
+> **Cạm bẫy 2: `frozen=True` chỉ khóa gán lại thuộc tính, không khóa nội dung bên trong `list`/`dict`**
+> Nếu một trường của dataclass `frozen=True` là `list`, người ta vẫn gọi được `obj.ds.append(1)`. Để bất biến thật sự, hãy dùng `tuple`, `frozenset` hoặc `frozendict` (Python 3.15+).
+
+> [!NOTE]
+> **Cạm bẫy 3: `@runtime_checkable` chỉ kiểm tra sự tồn tại của tên phương thức/thuộc tính**
+> `isinstance(obj, MyProtocol)` **không kiểm tra kiểu tham số hay kiểu trả về** lúc chạy — việc kiểm tra chữ ký đầy đủ thuộc về static type checker (`mypy`, `pyright`, `ty`).
+
+---
+
+## 📝 5. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Tạo `@dataclass` bất biến và tạo bản sao bằng `replace()`
+Tạo `@dataclass(frozen=True, slots=True)` tên `TaiKhoan(ma: str, so_du: float)`. Dùng `dataclasses.replace()` tạo bản sao mới sau khi cộng thêm `500_000` vào số dư mà không thay đổi đối tượng gốc.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
 ```python
-# File: 04_dataclass_va_protocol.py
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True, slots=True)
+class TaiKhoan:
+    ma: str
+    so_du: float
+
+tk1 = TaiKhoan("TK01", 1_000_000)
+tk2 = replace(tk1, so_du=tk1.so_du + 500_000)
+print(tk1)  # TaiKhoan(ma='TK01', so_du=1000000)
+print(tk2)  # TaiKhoan(ma='TK01', so_du=1500000)
+```
+</details>
+
+### Bài 2: Dùng `default_factory` và `order=True`
+Tạo `@dataclass(order=True)` tên `HocVien(diem: float, ten: str, ky_nang: list[str] = field(default_factory=list))`. Sắp xếp danh sách 3 học viên theo điểm tăng dần.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
 from dataclasses import dataclass, field
+
+@dataclass(order=True)
+class HocVien:
+    diem: float
+    ten: str
+    ky_nang: list[str] = field(default_factory=list)
+
+ds = [HocVien(8.5, "An"), HocVien(9.2, "Bình"), HocVien(7.0, "Chi")]
+for hv in sorted(ds):
+    print(hv.ten, hv.diem)
+```
+</details>
+
+### Bài 3: Định nghĩa `Protocol` cho bộ lưu trữ dữ liệu
+Viết `@runtime_checkable class BoLuuTru(Protocol)` yêu cầu phương thức `luu(self, khoa: str, gia_tri: str) -> None`. Tạo lớp `BoLuuTruRAM` (không kế thừa `BoLuuTru`) thỏa mãn giao thức và kiểm chứng bằng `isinstance()`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
 from typing import Protocol, runtime_checkable
 
-
-# --- PHẦN 1: DATACLASS TỰ ĐỘNG SẮP XẾP THEO GIÁ TIỀN ---
-@dataclass(order=True, frozen=True)
-class SanPham:
-    sort_index: float = field(init=False, repr=False)
-    ten: str
-    gia: float
-    the_loai: str = "Phụ kiện"
-
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "sort_index", self.gia)
-
-
-# --- PHẦN 2: PROTOCOL ĐA HÌNH KHÔNG CẦN KẾ THỪA ---
 @runtime_checkable
-class PhatAmThanh(Protocol):
-    def phat(self) -> str:
-        ...
+class BoLuuTru(Protocol):
+    def luu(self, khoa: str, gia_tri: str) -> None: ...
 
+class BoLuuTruRAM:
+    def __init__(self) -> None:
+        self._data: dict[str, str] = {}
+    def luu(self, khoa: str, gia_tri: str) -> None:
+        self._data[khoa] = gia_tri
 
-class LoaBluetooth:
-    def phat(self) -> str:
-        return "Loa Bluetooth: 🎵 Đang phát nhạc stereo sống động..."
-
-
-class CoiBaoDong:
-    def phat(self) -> str:
-        return "Còi báo động: 🚨 Bíp bíp bíp! Cảnh báo đột nhập!"
-
-
-def kich_hoat_thiet_bi(thiet_bi: PhatAmThanh) -> str:
-    """Hàm chỉ yêu cầu đối tượng tuân thủ giao thức PhatAmThanh."""
-    return thiet_bi.phat()
-
-
-# --- THỰC THI CHƯƠNG TRÌNH VÀ KIỂM TRA ĐẦU VÀO / ĐẦU RA ---
-if __name__ == "__main__":
-    print("=" * 70)
-    print("📘 DEMO BÀI 04: DATACLASS VÀ PROTOCOL HIỆN ĐẠI")
-    print("=" * 70)
-
-    # 1. Dataclass demo
-    sp1 = SanPham("Bàn phím cơ", 150.0)
-    sp2 = SanPham("Chuột Gaming", 80.0)
-    sp3 = SanPham("Tai nghe Hi-Res", 250.0)
-
-    print("\n--- 1. DATACLASS TỰ ĐỘNG SẮP XẾP (ORDER=TRUE) ---")
-    print("--- INPUT ---: 3 sản phẩm với giá [$150, $80, $250]")
-    
-    # Nhờ order=True và sort_index=self.gia, hàm sorted() tự biết cách xếp hạng theo giá
-    danh_sach_sap_xep = sorted([sp1, sp2, sp3])
-    print("--- OUTPUT ---: Danh sách sau khi tự động sắp xếp theo giá tăng dần:")
-    for sp in danh_sach_sap_xep:
-        print(f"  * {sp.ten:<18} : ${sp.gia}")
-
-    # 2. Protocol demo
-    print("\n--- 2. PROTOCOL VÀ KIỂM TRA TƯƠNG THÍCH VỚI ISINSTANCE ---")
-    loa = LoaBluetooth()
-    coi = CoiBaoDong()
-
-    print("--- INPUT ---: Kiểm tra 2 đối tượng độc lập không hề kế thừa chung:")
-    print("--- OUTPUT ---:")
-    print(f"  * LoaBluetooth có tuân thủ PhatAmThanh? : {isinstance(loa, PhatAmThanh)}")
-    print(f"  * CoiBaoDong có tuân thủ PhatAmThanh?  : {isinstance(coi, PhatAmThanh)}")
-    print(f"  * Thực thi loa: {kich_hoat_thiet_bi(loa)}")
-    print(f"  * Thực thi còi: {kich_hoat_thiet_bi(coi)}")
-
-    print("\n" + "=" * 70)
-    print("✅ Hoàn tất bài học!")
-    print("=" * 70)
+ram = BoLuuTruRAM()
+print("Thỏa mãn BoLuuTru?", isinstance(ram, BoLuuTru))  # True
+ram.luu("token", "abc123")
 ```
+</details>

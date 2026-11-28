@@ -150,7 +150,7 @@ mode = statistics.mode(diem)
 
 print(f"Điểm trung bình (Mean)  : {tb:.2f}") # 7.88
 print(f"Điểm trung vị (Median) : {tv:.2f}") # 8.50 (điểm chia đôi lớp)
-print(f"Điểm phổ biến (Mode)   : {mode}")   # 8 hoặc 8.5 tùy phiên bản
+print(f"Điểm phổ biến (Mode)   : {mode}")   # 8 (từ Python 3.8+, mode() luôn trả giá trị xuất hiện đầu tiên khi hòa; dùng statistics.multimode(diem) -> [8, 9, 8.5])
 ```
 </details>
 

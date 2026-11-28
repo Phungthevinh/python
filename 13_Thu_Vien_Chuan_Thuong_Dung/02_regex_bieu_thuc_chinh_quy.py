@@ -1,6 +1,6 @@
 """
 ==============================================================================
-HỌC PHẦN PYTHON TOÀN DIỆN
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 13_Thu_Vien_Chuan_Thuong_Dung
 Bài học: 02_regex_bieu_thuc_chinh_quy.py
 Tags: #regex #re #pattern #search #match #findall #sub #named_groups

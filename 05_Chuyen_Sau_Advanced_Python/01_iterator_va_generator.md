@@ -117,8 +117,10 @@ ds_list = [i for i in range(so_phan_tu)]
 # Generator: Chưa tính toán gì cả, chỉ sinh ra khi được hỏi
 ds_gen = (i for i in range(so_phan_tu))
 
-print(f"Kích thước List     : {sys.getsizeof(ds_list):>10,} bytes (~8.4 MB)")
-print(f"Kích thước Generator: {sys.getsizeof(ds_gen):>10,} bytes (~200 bytes)")
+ram_list = sys.getsizeof(ds_list)
+ram_gen = sys.getsizeof(ds_gen)
+print(f"Kích thước List     : {ram_list:>10,} bytes (~{ram_list / (1024*1024):.2f} MB)")
+print(f"Kích thước Generator: {ram_gen:>10,} bytes (~{ram_gen / 1024:.2f} KB)")
 ```
 
 > [!TIP]
@@ -194,7 +196,7 @@ def doc_file_log(duong_dan: str):
 
 ---
 
-### 📝 Bài tập 2: Tự viết lại hàm `chuoi_range(start, stop, step)` bằng Generator
+### 📝 Bài tập 2: Tự viết lại hàm `my_range(start, stop, step)` bằng Generator
 Hãy viết một generator function tên là `my_range(start, stop, step)` hoạt động tương tự như hàm `range()` tích hợp sẵn của Python, hỗ trợ cả số thực (`float`).
 
 <details>

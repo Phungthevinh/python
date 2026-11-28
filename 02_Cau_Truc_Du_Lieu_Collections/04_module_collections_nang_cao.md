@@ -30,6 +30,11 @@ Module `collections` cung cấp các kiểu dữ liệu container thay thế nâ
 | **`namedtuple`** | Chiếc thẻ căn cước có in rõ tên từng ô | Tuple có tên trường, bất biến, hỗ trợ `_asdict()`, `_replace()` | `Point = namedtuple("Point", ["x", "y"])` |
 | **`ChainMap`** | Xếp chồng các tấm kính trong suốt | Tìm kiếm khóa xuyên qua nhiều từ điển theo thứ tự ưu tiên | `ChainMap(cli, env, default)` |
 
+> [!TIP]
+> **Mở rộng hiện đại:**
+> - Nếu dự án dùng Type Hints đầy đủ, hãy ưu tiên `typing.NamedTuple` (`class Point(NamedTuple): x: int; y: int`) thay cho `collections.namedtuple`.
+> - Module `collections` còn có `OrderedDict` (dù `dict` thường đã giữ thứ tự chèn từ Python 3.7+, `OrderedDict` vẫn hữu ích khi cần `move_to_end()` làm LRU Cache hoặc so sánh `==` có xét thứ tự khóa).
+
 ---
 
 ## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết

@@ -167,7 +167,7 @@ def phan_6_nang_cao(thu_muc: Path) -> None:
         w.writerow(["TR02", "Trà Sen Vàng", "45,000"])
 
     print("\n--- Đọc CSV dấu chấm phẩy với csv.Sniffer tự động dò tìm ---")
-    with open(tep_csv_vn, "r", encoding="utf-8-sig") as f:
+    with open(tep_csv_vn, "r", newline="", encoding="utf-8-sig") as f:
         sample = f.read(1024)
         f.seek(0)
         dialect = csv.Sniffer().sniff(sample)
@@ -189,8 +189,8 @@ def main() -> None:
         phan_2_json_tep(thu_muc)
         phan_3_csv_co_ban(thu_muc)
         phan_4_csv_dict(thu_muc)
+        phan_5_dung_chung()
         phan_6_nang_cao(thu_muc)
-    phan_5_dung_chung()
 
     print("\n" + "=" * 70)
     print("✅ HOÀN TẤT BÀI HỌC 04 (thư mục tạm đã được dọn sạch)")

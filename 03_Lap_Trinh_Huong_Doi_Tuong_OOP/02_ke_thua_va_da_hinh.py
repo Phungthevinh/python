@@ -82,7 +82,8 @@ def main() -> None:
     print("--- OUTPUT ---")
     print(thanh_toan_hoa_don(phuong_thuc_1, 2_500_000))
     print(thanh_toan_hoa_don(phuong_thuc_2, 350_000))
-    print(thanh_toan_hoa_don(phuong_thuc_3, 100_000))  # Vẫn chạy trơn tru nhờ Duck Typing!
+    # Chạy trơn tru ở runtime nhờ Duck Typing (để kiểm tra tĩnh chuẩn, dùng typing.Protocol ở Bài 04)
+    print(thanh_toan_hoa_don(phuong_thuc_3, 100_000))  # type: ignore[arg-type]
 
     # 2. Đa kế thừa và MRO
     print("\n--- 2. ĐA KẾ THỪA VÀ MRO (METHOD RESOLUTION ORDER) ---")

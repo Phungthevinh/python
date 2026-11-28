@@ -96,7 +96,7 @@ Danh sách điểm thi  : [9.0, 8.5, 9.5]
   * Bạn Bình   đạt: 8.5 điểm
   * Bạn Chi    đạt: 9.5 điểm
 
-=> Tìm thấy thủ khoa An đạt điểm 9.5!
+=> Tìm thấy thủ khoa Chi đạt điểm 9.5!
 ```
 
 ---

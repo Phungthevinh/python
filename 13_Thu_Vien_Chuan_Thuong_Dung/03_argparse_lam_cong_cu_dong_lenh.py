@@ -1,6 +1,6 @@
 """
 ==============================================================================
-HỌC PHẦN PYTHON TOÀN DIỆN
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 13_Thu_Vien_Chuan_Thuong_Dung
 Bài học: 03_argparse_lam_cong_cu_dong_lenh.py
 Tags: #argparse #cli #command_line #sys_argv #subparser #flag
@@ -15,7 +15,6 @@ MỤC TIÊU BÀI HỌC:
 """
 
 import argparse
-import sys
 
 
 def tao_trinh_phan_tich():

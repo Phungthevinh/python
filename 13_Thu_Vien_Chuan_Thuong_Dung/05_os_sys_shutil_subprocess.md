@@ -87,8 +87,8 @@ def ghi_tep_an_toan(duong_dan: Path, noi_dung: str) -> None:
     if dung_luong.free < len(noi_dung.encode("utf-8")) + 1024 * 1024:
         raise OSError("Ổ đĩa không đủ dung lượng trống!")
 
-    # 2. Ghi ra tệp tạm cùng thư mục
-    tep_tam = duong_dan.with_suffix(".tmp")
+    # 2. Ghi ra tệp tạm cùng thư mục (dùng with_name để không đụng file cùng tên khác đuôi)
+    tep_tam = duong_dan.with_name(f"{duong_dan.name}.tmp")
     tep_tam.write_text(noi_dung, encoding="utf-8")
 
     # 3. Tráo đổi nguyên tử (Atomic Replace)

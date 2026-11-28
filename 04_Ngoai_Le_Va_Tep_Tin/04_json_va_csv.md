@@ -51,7 +51,7 @@ with open("a.json", "w", encoding="utf-8") as f:
 with open("a.json", "r", encoding="utf-8") as f:
     du_lieu = json.load(f)
 ```
-Luôn ghi rõ `encoding="utf-8"` – trên Windows mặc định có thể là bảng mã khác, gây lỗi tiếng Việt.
+Luôn nên ghi rõ `encoding="utf-8"` để tương thích mọi phiên bản Python (từ **Python 3.15 / PEP 686**, UTF-8 đã là mặc định toàn cục trên cả Windows, nhưng ghi tường minh giúp code chạy an toàn cả trên Python 3.12–3.14).
 
 ### 2.3. CSV bằng list: `csv.writer` / `csv.reader`
 ```python
@@ -125,7 +125,7 @@ with open("du_lieu_vn.csv", "w", newline="", encoding="utf-8-sig") as f:
     writer.writerow(["SP01", "Cà phê", "25,000"])
 
 # Tự động nhận diện dấu phân cách bằng csv.Sniffer:
-with open("du_lieu_vn.csv", "r", encoding="utf-8-sig") as f:
+with open("du_lieu_vn.csv", "r", newline="", encoding="utf-8-sig") as f:
     sample = f.read(1024)
     f.seek(0)
     dialect = csv.Sniffer().sniff(sample)

@@ -40,6 +40,11 @@ def demo_dictionary_toan_dien() -> None:
     gop = sinh_vien | them # Bên phải ghi đè bên trái
     print(f"  * Hợp nhất với PEP 584 (|)     : {gop}")
 
+    # 5. frozendict (PEP 814 - Python 3.15+): Từ điển bất biến & hashable
+    cau_hinh_dong_bang = frozendict({"host": "localhost", "port": 8080})
+    cache = {cau_hinh_dong_bang: "OK"}
+    print(f"  * frozendict làm khóa Dict (PEP 814): {cache[cau_hinh_dong_bang]} | {cau_hinh_dong_bang}")
+
 
 def demo_tap_hop_va_frozenset() -> None:
     print("\n--- 2. TẬP HỢP (SET) VÀ FROZENSET BẤT BIẾN ---")

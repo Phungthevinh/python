@@ -91,9 +91,37 @@ logger = logging.getLogger(__name__)
 ```
 Nhờ vậy, tên của file/module chứa code sẽ tự động hiển thị trong dòng log, giúp bạn biết chính xác dòng code nào ở module nào vừa phát ra thông báo!
 
+### Ví dụ INPUT / OUTPUT (từ `01_logging_va_debugging.py`)
+```text
+--- INPUT ---: Xử lý 3 đơn hàng: DH-001 (1,500,000), DH-002 (-500,000), DH-003 (120,000,000)
+--- OUTPUT ---:
+2026-11-28 20:12:00 [INFO    ] (DonHangService): Bắt đầu tiếp nhận đơn hàng #DH-001 với giá trị 1,500,000 VND.
+2026-11-28 20:12:00 [ERROR   ] (DonHangService): Đơn hàng #DH-002 thất bại: Số tiền không hợp lệ (-500000)!
+2026-11-28 20:12:00 [WARNING ] (DonHangService): Đơn hàng #DH-003 có giá trị lớn bất thường. Cần xác minh.
+```
+
 ---
 
-## 6. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+## 6. Cạm Bẫy Phổ Biến & Cách Phòng Tránh
+
+### ⚠️ Bẫy 1: Dùng f-string trong `logger.debug()` khi đã tắt DEBUG
+```python
+# ❌ Kém tối ưu: Python luôn định dạng chuỗi trước khi gọi hàm, kể cả khi level=INFO
+logger.debug(f"Dữ liệu lớn: {du_lieu_khong_lo}")
+
+# ✅ Tối ưu (Lazy formatting): Chỉ định dạng chuỗi khi cấp độ DEBUG thực sự được bật
+logger.debug("Dữ liệu lớn: %s", du_lieu_khong_lo)
+```
+
+### ⚠️ Bẫy 2: Gắn trùng lặp Handler khiến mỗi dòng log in ra 2–3 lần
+Nếu gọi `logger.addHandler(...)` nhiều lần trên cùng một tên logger mà không kiểm tra `if not logger.handlers:`, mỗi sự kiện sẽ bị ghi lặp lại nhiều lần.
+
+### ⚠️ Bẫy 3: Quên đóng `FileHandler` trên Windows
+Khi dùng `FileHandler`/`RotatingFileHandler` với file tạm, Windows sẽ khóa file đang mở; hãy gọi `handler.close()` và `logger.removeHandler(handler)` trước khi xóa thư mục log.
+
+---
+
+## 7. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
 
 ### 📝 Bài tập 1: Cấu hình Logger ghi log vào 2 file riêng biệt
 Cấu hình một logger sao cho:

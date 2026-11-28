@@ -59,6 +59,9 @@ Chỉ số âm (phải qua trái)   :  -6   -5   -4   -3   -2   -1
 | `f"{val:^10}"` | Căn lề giữa tâm độ rộng 10 ký tự | `f"{'Sale':^10}"` | `'   Sale   '` |
 | `f"{val=}"` | In cả tên biến và giá trị (dành cho Debug) | `x = 10; f"{x=}"` | `'x=10'` |
 
+> [!TIP]
+> **Mở rộng Python 3.14+ — Template Strings (`t"..."`, PEP 750):** Bên cạnh `f"..."` (trả về chuỗi `str` ngay lập tức), Python 3.14+ bổ sung **t-string** (`t"SELECT * FROM users WHERE name = {ten}"`) trả về đối tượng `string.templatelib.Template` tách biệt phần tĩnh và phần nội suy, giúp xử lý an toàn chống SQL Injection / XSS trước khi ghép thành chuỗi cuối.
+
 ---
 
 ## 3. Ví Dụ Thực Tế Kèm Input & Output Chi Tiết
@@ -138,7 +141,7 @@ print(ten)  # In ra: "Nguyen Van An"
 ```python
 # SAI LẦM:
 path = "C:\new_project\test.txt"
-# \n bị Python hiểu nhầm là ký tự xuống dòng (Newline)!
+# \n bị hiểu nhầm là xuống dòng (Newline), còn \t bị hiểu nhầm là ký tự Tab!
 
 # CÁCH SỬA ĐÚNG: Dùng Raw string (thêm tiền tố r) hoặc dấu gạch chéo xuôi /
 path_dung = r"C:\new_project\test.txt"
@@ -215,8 +218,8 @@ def phan_tich_cau(cau: str):
 
 cau_mau = "Học lập trình Python hiện đại cùng Antigravity thật là thú vị!"
 so_tu, tu_max = phan_tich_cau(cau_mau)
-print(f"Tổng số từ: {so_tu}")          # 11
-print(f"Từ dài nhất: '{tu_max}' ({len(tu_max)} ký tự)") # 'Antigravity' (12 ký tự)
+print(f"Tổng số từ: {so_tu}")          # 12
+print(f"Từ dài nhất: '{tu_max}' ({len(tu_max)} ký tự)") # 'Antigravity' (11 ký tự)
 ```
 </details>
 

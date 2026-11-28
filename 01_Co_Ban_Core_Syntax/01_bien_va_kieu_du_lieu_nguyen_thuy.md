@@ -55,7 +55,7 @@ Trong Python, mọi giá trị đều có thể được tự động chuyển �
 1. Số `0`, `0.0`
 2. Chuỗi rỗng `""`
 3. Giá trị `None`
-4. Bộ sưu tập rỗng: danh sách rỗng `[]`, bộ rỗng `()`, từ điển rỗng `{}`
+4. Bộ sưu tập rỗng: danh sách rỗng `[]`, bộ rỗng `()`, từ điển rỗng `{}`, tập hợp rỗng `set()`
 5. Giá trị logic `False`
 
 ### Những giá trị được coi là ĐÚNG (Truthy):

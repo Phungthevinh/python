@@ -47,7 +47,7 @@ class NguoiDungToiUu:
 | Tiêu chí | Lớp thông thường (`__dict__`) | Lớp tối ưu (`__slots__`) |
 | :--- | :--- | :--- |
 | **Cơ chế lưu trữ** | Dictionary băm linh hoạt | Mảng con trỏ C cố định (C-level Array) |
-| **Tiêu tốn RAM / đối tượng** | ~150 - 200 Bytes | ~48 - 64 Bytes (**Giảm tới ~60% - 70% RAM**) |
+| **Tiêu tốn RAM / đối tượng** | ~100 - 200 Bytes (tùy phiên bản CPython) | ~48 - 64 Bytes (**Giảm ~35% - 60% RAM**) |
 | **Tốc độ truy cập thuộc tính** | Nhanh | **Nhanh hơn 15% - 20%** vì truy cập chỉ số trực tiếp |
 | **Thêm thuộc tính linh hoạt** | Thoải mái gán thuộc tính mới | Bị chặn, chỉ được dùng các trường đã định nghĩa |
 
@@ -104,7 +104,7 @@ def so_sanh_bo_nho(so_luong: int = 100_000):
 python 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/01_slots_va_tracemalloc_tiet_kiem_ram.py
 ```
 
-### Kết quả hiển thị thực tế:
+### Kết quả hiển thị thực tế (trên Python 3.15.2):
 ```text
 ======================================================================
 📘 BÀI 11_01: TỐI ƯU HÓA BỘ NHỚ RAM VỚI __SLOTS__ VÀ TRACEMALLOC
@@ -113,14 +113,17 @@ python 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/01_slots_va_tracemalloc_tiet_kiem_ram.py
 --- 1. ĐO ĐẠC BỘ NHỚ VỚI TRACEMALLOC VÀ __SLOTS__ ---
 --- INPUT ---: Khởi tạo 100,000 đối tượng DiemToaDo
 --- OUTPUT ---:
-  * Bộ nhớ DiemToaDoThuong: 15.26 MB
-  * Bộ nhớ DiemToaDoToiUu : 5.72 MB
-  🚀 Tiết kiệm được: 62.5% RAM nhờ __slots__!
+  * Bộ nhớ DiemToaDoThuong: 9.92 MB
+  * Bộ nhớ DiemToaDoToiUu : 6.10 MB
+  🚀 Tiết kiệm được: 38.5% RAM nhờ __slots__!
 
 ======================================================================
 ✅ Hoàn tất bài học!
 ======================================================================
 ```
+
+> [!NOTE]
+> Từ CPython 3.11+ đến 3.15, đối tượng thường đã được tối ưu bộ nhớ nhờ cơ chế **inline / shared-key `__dict__`** (nên lớp thường giảm từ ~15 MB xuống ~9.9 MB). Tuy vậy, `__slots__` vẫn tiết kiệm ~35–40% RAM và truy cập thuộc tính nhanh hơn — cực kỳ đáng giá khi xử lý hàng triệu bản ghi!
 
 ---
 

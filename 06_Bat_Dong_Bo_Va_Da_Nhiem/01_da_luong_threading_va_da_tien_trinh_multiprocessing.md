@@ -68,13 +68,25 @@ if __name__ == "__main__":
     p.join()
 ```
 
+### Ví dụ INPUT / OUTPUT (từ `01_da_luong_threading_va_da_tien_trinh_multiprocessing.py`)
+```text
+--- INPUT ---: Tải 5 trang web: [101, 102, 103, 104, 105] với ThreadPoolExecutor(max_workers=5)
+--- OUTPUT ---:
+  * Nội dung trang #101 (Kích thước: 15 KB)
+  ...
+  ⏱️ Tổng thời gian chạy: ~0.102 giây (thay vì 0.5s tuần tự)
+
+--- INPUT ---: 5 luồng cùng tăng biến đếm 10,000 lần với threading.Lock
+--- OUTPUT ---: Giá trị biến đếm thực tế: 50,000 (Chính xác tuyệt đối)
+```
+
 ---
 
 ## 4. Cạm Bẫy Phổ Biến & Cách Phòng Tránh
 
 ### ⚠️ Bẫy 1: Dùng Threading cho các thuật toán tính toán nặng
 Nhiều bạn thắc mắc: *"Tại sao em tạo 8 threads để tính số nguyên tố mà thời gian chạy lại lâu hơn cả chạy 1 luồng đơn lẻ?"*.  
-➔ **Lý do**: Vì khóa GIL trong CPython buộc các thread phải thay phiên nhau chạy trên đúng 1 nhân CPU, cộng thêm chi phí chuyển đổi ngữ cảnh (Context Switching) khiến nó chạy chậm hơn! Với CPU-bound, **bắt buộc phải dùng `multiprocessing`** (hoặc Free-threaded Python 3.13+).
+➔ **Lý do**: Vì khóa GIL trong CPython chuẩn buộc các thread phải thay phiên nhau chạy trên đúng 1 nhân CPU, cộng thêm chi phí chuyển đổi ngữ cảnh (Context Switching) khiến nó chạy chậm hơn! Với CPU-bound, hãy dùng **`multiprocessing`**, **`InterpreterPoolExecutor` (Python 3.14+)**, hoặc bản build **Free-threaded Python** (thử nghiệm từ 3.13, **được hỗ trợ chính thức từ Python 3.14 theo PEP 779**).
 
 ### ⚠️ Bẫy 2: Deadlock (Khóa chết đôi bên)
 Xảy ra khi Luồng A đang giữ Khóa 1 và chờ Khóa 2, trong khi Luồng B đang giữ Khóa 2 và chờ Khóa 1. Cả 2 luồng đứng đợi nhau mãi mãi khiến chương trình bị đóng băng.  

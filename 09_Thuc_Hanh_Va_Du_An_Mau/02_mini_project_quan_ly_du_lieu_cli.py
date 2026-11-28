@@ -13,7 +13,7 @@ MỤC TIÊU BÀI HỌC:
    - Structural Pattern Matching `match ... case`.
    - Lưu trữ dữ liệu lâu bền với `pathlib.Path` và `json`.
    - Xử lý ngoại lệ, Type Annotations và chuẩn PEP 8.
-2. Cung cấp cả chế độ mô phỏng tự động có INPUT/OUTPUT và chế độ tương tác.
+2. Chạy kịch bản mô phỏng tự động đầy đủ INPUT/OUTPUT với tệp lưu trữ tạm an toàn.
 """
 
 import json
@@ -23,13 +23,16 @@ from pathlib import Path
 from typing import Literal
 
 type TrangThaiNhiemVu = Literal["TODO", "IN_PROGRESS", "DONE"]
+type MucUuTien = Literal["CAO", "TRUNG_BINH", "THAP"]
+
+UU_TIEN_HOP_LE: set[str] = {"CAO", "TRUNG_BINH", "THAP"}
 
 
 @dataclass
 class NhiemVu:
     id: int
     tieu_de: str
-    uu_tien: str = "TRUNG_BINH"
+    uu_tien: MucUuTien = "TRUNG_BINH"
     trang_thai: TrangThaiNhiemVu = "TODO"
 
 
@@ -44,7 +47,7 @@ class QuanLyCongViecCLI:
             try:
                 du_lieu_raw = json.loads(self.duong_dan_file.read_text(encoding="utf-8"))
                 self.danh_sach = [NhiemVu(**item) for item in du_lieu_raw]
-            except Exception:
+            except (json.JSONDecodeError, TypeError, OSError):
                 self.danh_sach = []
         else:
             self.danh_sach = []
@@ -58,8 +61,10 @@ class QuanLyCongViecCLI:
         match lenh:
             case ["THEM", tieu_de, *uu_tien]:
                 muc_uu_tien = uu_tien[0] if uu_tien else "TRUNG_BINH"
+                if muc_uu_tien not in UU_TIEN_HOP_LE:
+                    return f"❌ Mức ưu tiên không hợp lệ: '{muc_uu_tien}'. Chỉ nhận: CAO, TRUNG_BINH, THAP"
                 moi_id = (max([nv.id for nv in self.danh_sach], default=0)) + 1
-                nv_moi = NhiemVu(id=moi_id, tieu_de=tieu_de, uu_tien=muc_uu_tien)
+                nv_moi = NhiemVu(id=moi_id, tieu_de=tieu_de, uu_tien=muc_uu_tien)  # type: ignore[arg-type]
                 self.danh_sach.append(nv_moi)
                 self._luu_du_lieu()
                 return f"✅ Đã thêm nhiệm vụ #{nv_moi.id}: '{nv_moi.tieu_de}' (Ưu tiên: {nv_moi.uu_tien})"

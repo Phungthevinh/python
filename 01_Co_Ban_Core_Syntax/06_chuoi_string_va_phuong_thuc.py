@@ -1,6 +1,6 @@
 """
 ==============================================================================
-HỌC PHẦN PYTHON TOÀN DIỆN
+HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 01_Co_Ban_Core_Syntax
 Bài học: 06_chuoi_string_va_phuong_thuc.py
 Tags: #string #split #join #strip #f_string #slicing #unicode #raw_string

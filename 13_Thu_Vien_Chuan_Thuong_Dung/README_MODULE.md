@@ -14,7 +14,7 @@
 | **04** | [04_math_random_statistics.md](04_math_random_statistics.md) | [04_math_random_statistics.py](04_math_random_statistics.py) | Toán học math, sinh số ngẫu nhiên an toàn với secrets, thống kê và xử lý lỗi float bằng Decimal |
 | **05** | [05_os_sys_shutil_subprocess.md](05_os_sys_shutil_subprocess.md) | [05_os_sys_shutil_subprocess.py](05_os_sys_shutil_subprocess.py) | Tương tác hệ điều hành, biến môi trường, thao tác tệp cấp cao shutil, gọi tiến trình subprocess |
 | **06** | [06_http_urllib_va_goi_api.md](06_http_urllib_va_goi_api.md) | [06_http_urllib_va_goi_api.py](06_http_urllib_va_goi_api.py) | Giao thức HTTP, gọi API web bằng urllib, mã trạng thái và hướng dẫn tiếp theo với requests/httpx |
-| **07** | [07_pandas_phan_tich_du_lieu_co_ban.md](07_pandas_phan_tich_du_lieu_co_ban.md) | [07_pandas_phan_tich_du_lieu_co_ban.py](07_pandas_phan_tich_du_lieu_co_ban.py) | Nhập môn phân tích dữ liệu DataFrame, lọc dữ liệu, groupby và xuất báo cáo CSV/Excel |
+| **07** | [07_pandas_phan_tich_du_lieu_co_ban.md](07_pandas_phan_tich_du_lieu_co_ban.md) | [07_pandas_phan_tich_du_lieu_co_ban.py](07_pandas_phan_tich_du_lieu_co_ban.py) | Nhập môn phân tích dữ liệu với Pandas 3.0 (thư viện ngoài, có bản fallback bằng thư viện chuẩn `csv`/`collections`/`statistics`) |
 
 ---
 

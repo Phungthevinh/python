@@ -97,6 +97,47 @@ class DonHang:
         self.so_luong = so_luong
 ```
 
+### 3.3. Nhập môn Metaclass (Bản thiết kế tạo ra Class)
+```python
+class BatBuocDocstringMeta(type):
+    """Metaclass kiểm tra mọi class tạo ra đều phải có docstring."""
+    def __new__(mcls, name, bases, namespace):
+        if not namespace.get("__doc__"):
+            raise TypeError(f"Lớp '{name}' bắt buộc phải có docstring!")
+        return super().__new__(mcls, name, bases, namespace)
+
+class DichVuHopLe(metaclass=BatBuocDocstringMeta):
+    """Lớp hợp lệ vì có docstring."""
+    pass
+```
+
+### 3.4. Kết quả hiển thị khi chạy `python 06_property_descriptor_va_metaclass.py`:
+```text
+[PHẦN 1: @property & Setter]
+Chủ tài khoản: Nguyễn Văn An | Số dư: 5,000,000 VND
+Số dư mới cập nhật: 8000000.0
+Bắt lỗi khi gán số dư âm: Số dư không thể là số âm! Bạn đã truyền: -200000
+Bắt lỗi khi cố tình xóa số dư (Deleter): Bảo mật: Không được phép xóa thuộc tính số dư tài khoản!
+
+[PHẦN 2: @classmethod & @staticmethod]
+Người dùng 1: Xin chào, tôi là Bình, 25 tuổi.
+Người dùng 2: Xin chào, tôi là Cường, 30 tuổi.
+Tổng số người dùng đã tạo: 2
+Tuổi 15 có đủ tuổi lao động? False
+Tuổi 25 có đủ tuổi lao động? True
+
+[PHẦN 3: Descriptor Protocol]
+Sản phẩm: Bàn phím cơ - Giá: 1,500,000 - SL: 10
+Descriptor bắt lỗi gán sai: Thuộc tính 'gia' phải lớn hơn 0!
+
+[PHẦN 4: __init_subclass__ & Metaprogramming]
+  [Đăng ký Plugin mới]: Đã nạp plugin 'PluginBaoCaoPDF'
+  [Đăng ký Plugin mới]: Đã nạp plugin 'PluginXuatExcel'
+Tổng số plugin đã tự động đăng ký: 2
+ - PluginBaoCaoPDF
+ - PluginXuatExcel
+```
+
 ---
 
 ## 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp

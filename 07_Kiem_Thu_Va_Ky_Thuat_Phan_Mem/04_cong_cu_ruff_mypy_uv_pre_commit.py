@@ -15,63 +15,73 @@ MỤC TIÊU BÀI HỌC:
 5. Thiết lập quy trình tự động hóa chất lượng code với Pre-commit Hook.
 """
 
-import sys
 import shutil
-import subprocess
 
 
 # ============================================================================
-# 1. MINH HỌA CODE CẦN ĐƯỢC RUFF VÀ MYPY KIỂM TRA
+# 1. MINH HỌA CODE CẦN ĐƯỢC RUFF VÀ TYPE CHECKER KIỂM TRA
 # ============================================================================
 def ham_mau_chuan(ten: str, tuoi: int) -> str:
-    """Hàm viết chuẩn Type Hinting theo phong cách Python hiện đại"""
+    """Hàm viết chuẩn Type Hinting theo phong cách Python hiện đại."""
     return f"Xin chào {ten.title()}, năm nay bạn {tuoi} tuổi."
 
 
-def ham_loi_type_hint():
-    """Hàm cố tình chứa lỗi kiểu dữ liệu để minh họa Mypy phát hiện"""
-    # ten là int thay vì str, tuoi là str thay vì int
-    # Python vẫn chạy bình thường lúc runtime (duck typing)
-    # NHƯNG Mypy sẽ báo lỗi ngay từ trước khi chạy code!
-    pass
+def kiem_tra_tuoi_hop_le(tuoi: int | None) -> str:
+    """Minh họa narrowing kiểu dữ liệu an toàn cho ty / Pyrefly / Mypy."""
+    if tuoi is None:
+        return "Chưa cung cấp tuổi"
+    return f"Tuổi hợp lệ: {tuoi}"
 
 
 # ============================================================================
 # 2. KIỂM TRA MÔI TRƯỜNG VÀ CÔNG CỤ HIỆN CÓ
 # ============================================================================
-def kiem_tra_cong_cu():
-    print("[PHẦN 1: KIỂM TRA BỘ CÔNG CỤ PYTHON HIỆN ĐẠI]")
-    cong_cu = ["uv", "ruff", "mypy", "git"]
+def kiem_tra_cong_cu() -> None:
+    print("[PHẦN 1: KIỂM TRA BỘ CÔNG CỤ PYTHON HIỆN ĐẠI (2026)]")
+    cong_cu = ["uv", "ruff", "ty", "pyrefly", "mypy", "git"]
+    print(f"--- INPUT ---: Danh sách công cụ kiểm tra = {cong_cu}")
+    print("--- OUTPUT ---:")
     for cc in cong_cu:
         duong_dan = shutil.which(cc)
-        trang_thai = f"🟢 ĐÃ CÀI ĐẶT ({duong_dan})" if duong_dan else "⚪ Chưa cài (có thể cài thêm)"
+        trang_thai = (
+            f"🟢 ĐÃ CÀI ĐẶT ({duong_dan})"
+            if duong_dan
+            else "⚪ Chưa cài (có thể cài thêm)"
+        )
         print(f"  - Công cụ {cc:<10}: {trang_thai}")
 
 
 # ============================================================================
-# 3. MẪU CẤU HÌNH PYPROJECT.TOML CHUẨN DOANH NGHIỆP
+# 3. MẪU CẤU HÌNH PYPROJECT.TOML CHUẨN DOANH NGHIỆP (PEP 735)
 # ============================================================================
-def in_mau_cau_hinh_pyproject():
-    print("\n[PHẦN 2: MẪU CẤU HÌNH PYPROJECT.TOML TÍCH HỢP RUFF & MYPY]")
+def in_mau_cau_hinh_pyproject() -> None:
+    print("\n[PHẦN 2: MẪU CẤU HÌNH PYPROJECT.TOML TÍCH HỢP PEP 735, RUFF & TYPE CHECKER]")
     mau_toml = """
 [project]
 name = "du-an-python-chuan"
 version = "0.1.0"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
-    "pydantic>=2.0",
+    "pydantic>=2.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+    "ty", # Hoặc "pyrefly" / "mypy>=1.14"
 ]
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
+target-version = "py315"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"] # Pyflakes, Pycodestyle, Isort, Pyupgrade, Bugbear
-ignore = ["E501"] # Bỏ qua cảnh báo dòng dài quá 88 ký tự nếu có
+select = ["E", "F", "I", "UP", "B"] # Pycodestyle, Pyflakes, Isort, Pyupgrade, Bugbear
+ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.15"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
@@ -82,23 +92,26 @@ warn_unused_configs = true
 # ============================================================================
 # 4. HƯỚNG DẪN DÙNG CÁC LỆNH NHANH
 # ============================================================================
-def huong_dan_lenh():
+def huong_dan_lenh() -> None:
     print("\n[PHẦN 3: CÁC LỆNH BỎ TÚI CỦA LẬP TRÌNH VIÊN]")
-    print("1. Với UV (Trình quản lý siêu tốc):")
-    print("   uv venv                 -> Tạo môi trường ảo chỉ trong 10 mili-giây")
-    print("   uv pip install ruff mypy -> Cài đặt thư viện với tốc độ tên lửa")
-    print("   uv run python main.py   -> Chạy script trong môi trường ảo ngay")
+    print("1. Với UV (Trình quản lý dự án & môi trường siêu tốc):")
+    print("   uv init my-app          -> Khởi tạo dự án chuẩn pyproject.toml")
+    print("   uv add --dev ruff ty    -> Thêm công cụ dev vào [dependency-groups]")
+    print("   uv sync                 -> Đồng bộ toàn bộ thư viện từ uv.lock")
+    print("   uv run pytest           -> Chạy test ngay trong môi trường ảo")
     print("\n2. Với RUFF (Format & Lint):")
-    print("   ruff check .            -> Quét và phát hiện toàn bộ lỗi code trong dự án")
-    print("   ruff check --fix .      -> Tự động sửa luôn các lỗi có thể sửa được")
-    print("   ruff format .           -> Định dạng toàn bộ code đẹp mắt chuẩn chỉ")
-    print("\n3. Với MYPY (Soi lỗi kiểu dữ liệu):")
-    print("   mypy .                  -> Quét toàn bộ lỗi sai type hint mà không cần chạy code")
+    print("   uv run ruff check .     -> Quét và phát hiện toàn bộ lỗi code")
+    print("   uv run ruff check --fix . -> Tự động sửa lỗi có thể sửa được")
+    print("   uv run ruff format .    -> Định dạng toàn bộ code chuẩn PEP 8")
+    print("\n3. Với TYPE CHECKER (ty / Pyrefly / Mypy):")
+    print("   uv run ty check         -> Kiểm tra kiểu siêu tốc (Astral, Rust)")
+    print("   uv run pyrefly check    -> Kiểm tra kiểu hiệu năng cao (Meta, Rust)")
+    print("   uv run mypy .           -> Kiểm tra kiểu truyền thống ổn định")
 
 
-def main():
+def main() -> None:
     print("=" * 70)
-    print("BÀI 04: BỘ CÔNG CỤ NÂNG CAO NĂNG SUẤT LẬP TRÌNH (UV, RUFF, MYPY)")
+    print("BÀI 04: BỘ CÔNG CỤ NÂNG CAO NĂNG SUẤT (UV, RUFF, TY/PYREFLY/MYPY)")
     print("=" * 70)
 
     kiem_tra_cong_cu()
@@ -106,8 +119,10 @@ def main():
     huong_dan_lenh()
 
     # Chạy thử nghiệm hàm chuẩn
+    print("\n--- INPUT ---: ham_mau_chuan('nguyễn văn an', 25), kiem_tra_tuoi_hop_le(None)")
     ket_qua = ham_mau_chuan("nguyễn văn an", 25)
-    print(f"\nKiểm tra hàm mẫu: {ket_qua}")
+    ket_qua_tuoi = kiem_tra_tuoi_hop_le(None)
+    print(f"--- OUTPUT ---: {ket_qua} | {ket_qua_tuoi}")
 
     print("\n" + "=" * 70)
     print("HOÀN TẤT BÀI 04 CÔNG CỤ CHUYÊN NGHIỆP!")

@@ -13,6 +13,7 @@ MỤC TIÊU BÀI HỌC:
 3. Triển khai đầy đủ các thao tác CRUD (Create, Read, Update, Delete) chuẩn chỉnh.
 """
 
+from contextlib import closing
 import sqlite3
 import tempfile
 from dataclasses import dataclass
@@ -43,7 +44,7 @@ class SQLiteSanPhamRepository:
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS san_pham (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,21 +53,19 @@ class SQLiteSanPhamRepository:
                     so_luong INTEGER NOT NULL
                 )
             """)
-            conn.commit()
 
     def them(self, sp: SanPhamEntity) -> SanPhamEntity:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute(
                 "INSERT INTO san_pham (ten, gia, so_luong) VALUES (?, ?, ?)",
                 (sp.ten, sp.gia, sp.so_luong)
             )
-            conn.commit()
             sp.id = cursor.lastrowid
             return sp
 
     def tim_theo_id(self, sp_id: int) -> SanPhamEntity | None:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM san_pham WHERE id = ?", (sp_id,))
@@ -76,21 +75,19 @@ class SQLiteSanPhamRepository:
             return None
 
     def cap_nhat_gia(self, sp_id: int, gia_moi: float) -> bool:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute("UPDATE san_pham SET gia = ? WHERE id = ?", (gia_moi, sp_id))
-            conn.commit()
             return cursor.rowcount > 0
 
     def xoa(self, sp_id: int) -> bool:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM san_pham WHERE id = ?", (sp_id,))
-            conn.commit()
             return cursor.rowcount > 0
 
     def lay_tat_ca(self) -> list[SanPhamEntity]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM san_pham")

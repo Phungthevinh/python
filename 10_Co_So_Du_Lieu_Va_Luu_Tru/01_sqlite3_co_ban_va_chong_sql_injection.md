@@ -35,6 +35,7 @@ Giao dịch đảm bảo nguyên lý **Tất cả hoặc Không gì cả (All or
 Mã nguồn trong file [01_sqlite3_co_ban_va_chong_sql_injection.py](01_sqlite3_co_ban_va_chong_sql_injection.py):
 
 ```python
+from contextlib import closing
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -42,7 +43,8 @@ from pathlib import Path
 db_file = Path(tempfile.gettempdir()) / "test_bank.db"
 
 # 1. Khởi tạo bảng với ràng buộc kiểu dữ liệu
-with sqlite3.connect(db_file) as conn:
+# Lưu ý: closing(...) đảm bảo ĐÓNG kết nối; khối `, conn:` tự động commit/rollback transaction
+with closing(sqlite3.connect(db_file)) as conn, conn:
     cursor = conn.cursor()
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS nguoi_dung (
@@ -52,21 +54,23 @@ with sqlite3.connect(db_file) as conn:
             so_du REAL DEFAULT 0.0
         )
     """)
-    conn.commit()
 
 # 2. Thêm người dùng an toàn bằng Parameterized Query
 def them_nguoi_dung(username: str, email: str, so_du: float):
-    with sqlite3.connect(db_file) as conn:
+    with closing(sqlite3.connect(db_file)) as conn, conn:
         cursor = conn.cursor()
         cursor.execute(
             "INSERT INTO nguoi_dung (username, email, so_du) VALUES (?, ?, ?)",
             (username, email, so_du)
         )
-        conn.commit()
 
-# 3. Giao dịch chuyển khoản an toàn (Có Rollback)
+# 3. Giao dịch chuyển khoản an toàn (Có kiểm tra số tiền dương & Rollback)
 def chuyen_khoan(nguoi_gui: str, nguoi_nhan: str, so_tien: float) -> bool:
-    with sqlite3.connect(db_file) as conn:
+    if so_tien <= 0:
+        print("  ❌ Giao dịch thất bại: Số tiền chuyển phải lớn hơn 0!")
+        return False
+
+    with closing(sqlite3.connect(db_file)) as conn:
         try:
             cursor = conn.cursor()
             # Bước 1: Trừ tiền người gửi
@@ -145,9 +149,16 @@ cursor.execute("SELECT * FROM nguoi_dung WHERE username = ?", ("alice",))
 ### ⚠️ Bẫy 2: Quên gọi `conn.commit()` sau lệnh INSERT / UPDATE
 Nếu không gọi `conn.commit()`, dữ liệu vừa thêm chỉ tồn tại trong bộ nhớ tạm thời của tiến trình đó. Khi tắt chương trình, cơ sở dữ liệu sẽ trống trơn và không lưu lại bất cứ thứ gì!
 
-### ⚠️ Bẫy 3: Lỗi khóa cơ sở dữ liệu `sqlite3.OperationalError: database is locked`
-Xảy ra khi một kết nối đang mở câu lệnh ghi (write transaction) mà chưa đóng hoặc chưa commit, trong khi một kết nối khác cố gắng ghi đè lên file `.db`.  
-**Cách khắc phục:** Luôn sử dụng cú pháp `with sqlite3.connect(...) as conn:` để các kết nối tự động đóng tài nguyên ngay khi hoàn tất.
+### ⚠️ Bẫy 3: Hiểu nhầm `with sqlite3.connect(...) as conn:` tự đóng kết nối & lỗi `database is locked`
+Một hiểu lầm cực kỳ phổ biến trong Python là nghĩ `with sqlite3.connect(...) as conn:` sẽ tự động đóng file `.db`. **Thực tế KHÔNG PHẢI VẬY!** Context manager của `sqlite3.Connection` **chỉ tự động `commit()` hoặc `rollback()` transaction**, còn kết nối vẫn mở (gây `ResourceWarning: unclosed database` và dễ dẫn đến `sqlite3.OperationalError: database is locked`).  
+**Cách khắc phục chuẩn:**
+- Kết hợp `contextlib.closing` để đóng kết nối chắc chắn: `with closing(sqlite3.connect(db_path)) as conn, conn:`
+- Bật chế độ ghi song song WAL nếu có nhiều tiến trình đọc/ghi: `conn.execute("PRAGMA journal_mode=WAL;")`
+
+> [!NOTE]
+> **Lưu ý thực tế & Python 3.14 / 3.15:**
+> - **Tiền tệ trong thực tế:** Ví dụ dùng `REAL` cho đơn giản, nhưng trong hệ thống tài chính thực tế hãy lưu tiền bằng `INTEGER` (đơn vị nhỏ nhất như đồng/xu) hoặc `TEXT` kết hợp `decimal.Decimal` để tránh sai số dấu phẩy động.
+> - **Cập nhật Python 3.14+:** `sqlite3.version` và `sqlite3.version_info` đã bị xóa (hãy dùng `sqlite3.sqlite_version`). Khi dùng named placeholder (`:username`), bắt buộc truyền `dict` (truyền `list`/`tuple` sẽ báo lỗi).
 
 ---
 
@@ -160,8 +171,10 @@ Hãy viết hàm `tim_kiem_theo_email(db_path: Path, duoi_email: str) -> list[st
 <summary>👉 Bấm vào đây để xem lời giải chi tiết</summary>
 
 ```python
+from contextlib import closing
+
 def tim_kiem_theo_email(db_path: Path, duoi_email: str) -> list[str]:
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         cursor = conn.cursor()
         # Chú ý: Dấu % ký tự đại diện phải nằm trong giá trị tham số, KHÔNG ghép vào chuỗi SQL!
         mau_tim = f"%{duoi_email}%"
@@ -183,8 +196,10 @@ Hãy viết hàm `tinh_tong_tien_trong_ngan_hang(db_path: Path) -> float` sử d
 <summary>👉 Bấm vào đây để xem lời giải chi tiết</summary>
 
 ```python
+from contextlib import closing
+
 def tinh_tong_tien_trong_ngan_hang(db_path: Path) -> float:
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT COALESCE(SUM(so_du), 0.0) FROM nguoi_dung")
         tong = cursor.fetchone()[0]

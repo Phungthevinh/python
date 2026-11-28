@@ -19,7 +19,7 @@ Dưới đây là 4 bài toán phỏng vấn kinh điển được giải thích
 | **1. Two Sum** | Cuốn sổ tay ghi nhớ bù trừ | `dict` (Bảng băm) | O(n) |
 | **2. Valid Parentheses** | Chồng đĩa (LIFO - Vào sau ra trước) | `list` (Ngăn xếp - Stack) | O(n) |
 | **3. Merge Intervals** | Xếp lịch họp phòng chung | `sorted()` + duyệt tuyến tính | O(n log n) |
-| **4. Top K Elements** | Bảng xếp hạng đếm lượt bình chọn | `collections.Counter` | O(n log k) hoặc O(n) |
+| **4. Top K Elements** | Bảng xếp hạng đếm lượt bình chọn | `collections.Counter` | O(n log k) (hoặc O(n log n) nếu lấy toàn bộ) |
 
 ---
 

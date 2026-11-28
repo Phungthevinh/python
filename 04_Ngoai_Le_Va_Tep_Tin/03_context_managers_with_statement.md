@@ -66,9 +66,9 @@ bien = mgr.__enter__()    # 1. Gọi __enter__(), kết quả trả về đượ
 co_loi = False
 try:
     lam_viec()            # 2. Thực thi nội dung bên trong khối with
-except Exception as e:
+except BaseException as e:
     co_loi = True
-    # 3. Nếu có lỗi: Gọi __exit__(exc_type, exc_val, traceback)
+    # 3. Nếu có lỗi (kể cả KeyboardInterrupt/SystemExit): Gọi __exit__(exc_type, exc_val, traceback)
     if not mgr.__exit__(type(e), e, e.__traceback__):
         raise             # Nếu __exit__ không trả về True -> Ném tiếp lỗi ra ngoài
 finally:
@@ -197,8 +197,133 @@ with redirect_stdout(buffer):
 ket_qua = buffer.getvalue()
 ```
 
+### 5.3. `contextlib.ExitStack`: Quản lý số lượng Context Manager động
+Khi số lượng tệp cần mở cùng lúc chỉ biết lúc chạy (ví dụ một danh sách `ds_file` dài tùy ý), `ExitStack` giúp mở lần lượt và tự động đóng tất cả theo thứ tự ngược lại (LIFO) khi thoát khối `with`:
+```python
+from contextlib import ExitStack
+
+with ExitStack() as stack:
+    cac_file = [stack.enter_context(open(p, "r", encoding="utf-8")) for p in ds_file]
+    noi_dung_gop = [f.read() for f in cac_file]
+# Tất cả các file trong cac_file đều được đóng sạch khi rời khối with!
+```
+
 ---
 
-## 📥📤 6. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh
+## 📥📤 6. Mã Nguồn Mẫu Chạy Thử Hoàn Chỉnh (Input / Output)
 
-Mã nguồn thực thi nằm tại tệp [03_context_managers_with_statement.py](03_context_managers_with_statement.py).
+Mã nguồn thực thi đầy đủ nằm tại tệp [03_context_managers_with_statement.py](03_context_managers_with_statement.py).
+
+### Kết quả hiển thị khi chạy `python 03_context_managers_with_statement.py`:
+```text
+--- 1. CONTEXT MANAGER DẠNG CLASS (BỘ ĐẾM THỜI GIAN) ---
+  [START] Bắt đầu tác vụ: 'Tính toán số học lớn'...
+  [END] Tác vụ 'Tính toán số học lớn' hoàn tất trong: ~2.9 ms
+  Kết quả tính được: 124,999,750,000
+
+--- 2. CƠ CHẾ DẬP TẮT LỖI (EXCEPTION SUPPRESSION) VỚI RETURN TRUE ---
+  🛡️ [DẬP TẮT NGOẠI LỆ]: Đã phát hiện division by zero, dập tắt lỗi an toàn để code chạy tiếp!
+  -> Dòng code này VẪN CHẠY BÌNH THƯỜNG nhờ __exit__ trả về True!
+
+--- 3. CONTEXT MANAGER DẠNG HÀM (@CONTEXTMANAGER) ---
+  🔌 Thiết lập kết nối an toàn tới [PaymentGateway]...
+     * Đang xử lý giao dịch qua cổng: SESSION_PAYMENTGATEWAY_999
+  🔒 Đã ngắt kết nối [PaymentGateway] và dọn dẹp bộ nhớ.
+
+--- 4. GOM NHIỀU CONTEXT MANAGER VỚI CÚ PHÁP NGOẶC ĐƠN WITH (...) ---
+  * Kết quả sao chép sang tệp đích: 'DỮ LIỆU QUAN TRỌNG CẦN SAO CHÉP'
+
+--- 5. TIỆN ÍCH CONTEXTLIB.SUPPRESS ---
+  -> Lỗi FileNotFoundError được bỏ qua an toàn mà không làm sập ứng dụng!
+
+--- 6. TIỆN ÍCH CONTEXTLIB.REDIRECT_STDOUT ---
+  * Dữ liệu đã hứng thành công từ lệnh print:
+Dòng 1: Bí mật hệ thống
+Dòng 2: Mã bảo mật OTP = 8899
+
+--- 7. TIỆN ÍCH CONTEXTLIB.EXITSTACK (MỞ ĐỘNG NHIỀU TỆP) ---
+  * Đọc đồng thời 3 tệp bằng ExitStack: ['Tệp 1', 'Tệp 2', 'Tệp 3']
+  * Tất cả tệp đã đóng sau khi thoát with? True
+```
+
+---
+
+## 📝 7. Bài Tập Thực Hành Tự Luyện
+
+### Bài 1: Viết Context Manager đổi thư mục tạm thời bằng `@contextmanager`
+Viết `@contextmanager def doi_thu_muc(duong_dan: Path)` tạm chuyển `os.chdir()` sang `duong_dan` và luôn trả lại thư mục ban đầu trong `finally`.
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+import os
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+@contextmanager
+def doi_thu_muc(duong_dan: Path):
+    cu = Path.cwd()
+    os.chdir(duong_dan)
+    try:
+        yield Path.cwd()
+    finally:
+        os.chdir(cu)
+
+with tempfile.TemporaryDirectory() as tmp:
+    with doi_thu_muc(Path(tmp)) as hien_tai:
+        print("Bên trong with:", hien_tai)
+print("Sau khi thoát with:", Path.cwd())
+```
+</details>
+
+### Bài 2: Class Context Manager ghi nhật ký bắt đầu / lỗi / hoàn tất
+Viết lớp `TheoDoiTacVu(ten: str)` in thông báo khi vào `__enter__`, và trong `__exit__` in `"THẤT BẠI: <exc_val>"` nếu có lỗi hoặc `"THÀNH CÔNG"` nếu không có lỗi (không nuốt lỗi).
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+class TheoDoiTacVu:
+    def __init__(self, ten: str) -> None:
+        self.ten = ten
+
+    def __enter__(self) -> TheoDoiTacVu:
+        print(f"[START] {self.ten}")
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
+        if exc_type is not None:
+            print(f"[FAIL] {self.ten}: {exc_val}")
+        else:
+            print(f"[OK] {self.ten}")
+        return False
+
+with TheoDoiTacVu("Sao lưu dữ liệu"):
+    pass
+```
+</details>
+
+### Bài 3: Gộp nội dung nhiều tệp bằng `ExitStack`
+Cho 3 tệp văn bản trong thư mục tạm, dùng `contextlib.ExitStack` mở đồng thời cả 3 tệp để gộp nội dung rồi xác nhận tất cả đã được đóng (`f.closed`).
+
+<details>
+<summary>👉 Bấm vào đây để xem đáp án gợi ý</summary>
+
+```python
+import tempfile
+from contextlib import ExitStack
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as tmp:
+    paths = [Path(tmp) / f"f{i}.txt" for i in range(1, 4)]
+    for i, p in enumerate(paths, 1):
+        p.write_text(f"Dòng {i}", encoding="utf-8")
+
+    with ExitStack() as stack:
+        handles = [stack.enter_context(open(p, encoding="utf-8")) for p in paths]
+        print("Gộp:", " | ".join(h.read() for h in handles))
+    print("Đóng hết chưa?", all(h.closed for h in handles))  # True
+```
+</details>

@@ -3,17 +3,16 @@
 HỌC PHẦN PYTHON TOÀN DIỆN - CHUẨN PYTHON 3.15+
 Mô-đun: 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho
 Bài học: 01_slots_va_tracemalloc_tiet_kiem_ram.py
-Tags: #memory_optimization #slots #tracemalloc #sys_getsizeof #profiling
+Tags: #memory_optimization #slots #tracemalloc #profiling
 Cấp độ: Chuyên sâu
 ==============================================================================
 
 MỤC TIÊU BÀI HỌC:
-1. Tối ưu hóa bộ nhớ cho hàng triệu đối tượng với `__slots__` (giảm 50-70% RAM).
+1. Tối ưu hóa bộ nhớ cho hàng triệu đối tượng với `__slots__` (giảm đáng kể RAM).
 2. Sử dụng thư viện chuẩn `tracemalloc` để chụp ảnh bộ nhớ (Memory Snapshot) và tìm rò rỉ RAM.
 3. So sánh chi phí lưu trữ giữa đối tượng thông thường có `__dict__` và đối tượng dùng `__slots__`.
 """
 
-import sys
 import tracemalloc
 
 

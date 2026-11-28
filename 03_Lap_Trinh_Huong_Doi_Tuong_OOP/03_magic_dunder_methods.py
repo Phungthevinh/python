@@ -49,7 +49,7 @@ class SanPham:
             return False
         return self.gia == other.gia
 
-    def __lt__(self, other: "SanPham") -> bool:
+    def __lt__(self, other: SanPham) -> bool:
         if not isinstance(other, SanPham):
             return NotImplemented
         return self.gia < other.gia
@@ -68,12 +68,12 @@ class Vector2D:
     def __str__(self) -> str:
         return f"({self.x}, {self.y})"
 
-    def __add__(self, other: "Vector2D") -> "Vector2D":
+    def __add__(self, other: Vector2D) -> Vector2D:
         if not isinstance(other, Vector2D):
             return NotImplemented
         return Vector2D(self.x + other.x, self.y + other.y)
 
-    def __mul__(self, scalar: float | int) -> "Vector2D":
+    def __mul__(self, scalar: float | int) -> Vector2D:
         return Vector2D(self.x * scalar, self.y * scalar)
 
     def __eq__(self, other: object) -> bool:

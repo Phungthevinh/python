@@ -22,13 +22,17 @@ Khi gọi `dis.dis(ham)`, bạn sẽ thấy các chỉ thị quen thuộc:
 
 | Tên chỉ lệnh Bytecode | Ý nghĩa thực thi |
 | :--- | :--- |
-| **`LOAD_FAST`** | Đẩy một biến cục bộ (Local Variable) lên đỉnh ngăn xếp tính toán |
-| **`LOAD_CONST`** | Đẩy một hằng số (như số `2`, chuỗi `"hello"`) lên đỉnh ngăn xếp |
+| **`LOAD_FAST` / `LOAD_FAST_BORROW`** | Đẩy biến cục bộ lên ngăn xếp (`BORROW` trong 3.14+ tránh tăng/giảm reference count thừa) |
+| **`LOAD_CONST` / `LOAD_SMALL_INT`** | Đẩy hằng số (`LOAD_SMALL_INT` trong 3.14+ nạp trực tiếp số nguyên nhỏ không cần bảng hằng) |
+| **`LOAD_FAST_BORROW_LOAD_FAST_BORROW`** | Superinstruction gộp 2 lần nạp biến cục bộ trong 1 chỉ lệnh duy nhất |
 | **`BINARY_OP`** | Thực hiện phép toán nhị phân (cộng, trừ, nhân, chia) trên 2 giá trị đỉnh ngăn xếp |
 | **`STORE_FAST`** | Lấy giá trị từ đỉnh ngăn xếp và lưu vào biến cục bộ |
 | **`RETURN_VALUE`** | Kết thúc hàm và trả giá trị đỉnh ngăn xếp về cho nơi gọi |
 
-### 2.2. Đo đạc nút thắt hiệu năng với `cProfile` & `pstats`
+> [!TIP]
+> CPython có **Specializing Adaptive Interpreter**: sau khi một hàm chạy nhiều lần với cùng kiểu dữ liệu (ví dụ `int`), chỉ lệnh `BINARY_OP` sẽ tự chuyên biệt hóa thành `BINARY_OP_MULTIPLY_INT` / `BINARY_OP_ADD_INT` để chạy nhanh hơn. Bạn có thể quan sát trực tiếp bằng `dis.dis(ham, adaptive=True)`.
+
+### 2.2. Đo đạc nút thắt hiệu năng với `cProfile` (`profiling.tracing`) & `pstats`
 
 > [!TIP]
 > **Quy tắc vàng của Knuth:** *"Tối ưu hóa sớm là nguồn gốc của mọi tội lỗi. Đừng đoán mò dòng nào chậm, hãy dùng Profiler để bắt bệnh chính xác!"*
@@ -42,6 +46,28 @@ Khi gọi `dis.dis(ham)`, bạn sẽ thấy các chỉ thị quen thuộc:
 | **`percall`** | Time per call | Thời gian trung bình cho 1 lần gọi (`tottime / ncalls`) |
 | **`cumtime`** | Cumulative time | Tổng thời gian tích lũy (tính cả thời gian chờ các hàm con chạy xong) |
 | **`filename:lineno`** | Function location | Tên file và số dòng định nghĩa hàm |
+
+### 2.3. Mới trên Python 3.15 (PEP 799): Gói `profiling` & Tachyon (`profiling.sampling`)
+Từ **Python 3.15**, thư viện chuẩn tổ chức lại công cụ profiling thành gói **`profiling`** với 2 phân hệ rõ ràng (module `profile` thuần Python cũ đã bị deprecated và sẽ xóa ở Python 3.17):
+
+| Tiêu chí | `profiling.tracing` (`cProfile`) | `profiling.sampling` (**Tachyon** - Mới 3.15) |
+| :--- | :--- | :--- |
+| **Cơ chế** | Tracing: ghi nhận **mọi** lần gọi/trả về hàm | Statistical Sampling: chụp nhanh call stack định kỳ |
+| **Overhead (độ chậm)** | Cao (có thể chậm 2x–3x) | **Gần như bằng 0**, an toàn chạy trực tiếp trên Production |
+| **Gắn vào tiến trình sống** | Không (phải chạy lại script) | **Có**: gắn vào bất kỳ PID đang chạy mà không cần restart |
+| **Khi nào dùng** | Test offline, cần số lần gọi (`ncalls`) chính xác | Production, dịch vụ chạy dài, xuất Flame Graph / Heatmap / Live TUI |
+
+```bash
+# Chạy và profile trực tiếp 1 script bằng Tachyon:
+python -m profiling.sampling run 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/02_bytecode_dis_va_cprofile.py
+
+# Gắn vào tiến trình Python đang chạy theo PID (hoặc xem chế độ live dashboard):
+python -m profiling.sampling attach <PID>
+python -m profiling.sampling attach --live <PID>
+
+# Chụp tức thời stack trace khi dịch vụ bị treo:
+python -m profiling.sampling dump <PID>
+```
 
 ---
 
@@ -80,7 +106,7 @@ def quy_trinh_tong_hop() -> None:
 python 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/02_bytecode_dis_va_cprofile.py
 ```
 
-### Kết quả hiển thị thực tế:
+### Kết quả hiển thị thực tế (trên Python 3.15.2):
 ```text
 ======================================================================
 📘 BÀI 11_02: PHÂN TÍCH BYTECODE VÀ ĐỊNH VỊ NÚT THẮT VỚI CPROFILE
@@ -89,43 +115,47 @@ python 11_Toi_Uu_Hieu_Nang_Va_Bo_Nho/02_bytecode_dis_va_cprofile.py
 --- 1. MỔ XẺ MÃ BYTECODE CỦA HÀM (MODULE DIS) ---
 --- INPUT ---: Hàm tinh_bieu_thuc_don_gian(a, b)
 --- OUTPUT ---: Các chỉ lệnh Bytecode thực tế mà CPython 3.15 thực thi:
-  1           0 RESUME                   0
+ 23           RESUME                   0
 
-  2           2 LOAD_FAST                0 (a)
-              4 LOAD_CONST               1 (2)
-              6 BINARY_OP                5 (*)
-             10 STORE_FAST               2 (x)
+ 24           LOAD_FAST_BORROW         0 (a)
+              LOAD_SMALL_INT           2
+              BINARY_OP                5 (*)
+              STORE_FAST               2 (x)
 
-  3          12 LOAD_FAST                1 (b)
-             14 LOAD_CONST               2 (3)
-             16 BINARY_OP                0 (+)
-             20 STORE_FAST               3 (y)
+ 25           LOAD_FAST_BORROW         1 (b)
+              LOAD_SMALL_INT           3
+              BINARY_OP                0 (+)
+              STORE_FAST               3 (y)
 
-  4          22 LOAD_FAST                2 (x)
-             24 LOAD_FAST                3 (y)
-             26 BINARY_OP                0 (+)
-             30 RETURN_VALUE
+ 26           LOAD_FAST_BORROW_LOAD_FAST_BORROW 35 (x, y)
+              BINARY_OP                0 (+)
+              RETURN_VALUE
 
 --- 2. ĐỊNH VỊ NÚT THẮT CỔ CHAI VỚI CPROFILE & PSTATS ---
 --- INPUT ---: Chạy quy_trinh_tong_hop() gồm 1 hàm nhanh và 1 hàm chậm
 --- OUTPUT ---: Thống kê 5 lời gọi hàm tốn nhiều thời gian nhất:
-         4 function calls in 0.016 seconds
+         4 function calls in 0.011 seconds
 
    Ordered by: cumulative time
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-        1    0.000    0.000    0.016    0.016 02_bytecode_dis_va_cprofile.py:41(quy_trinh_tong_hop)
-        1    0.015    0.015    0.015    0.015 02_bytecode_dis_va_cprofile.py:34(ham_chay_cham)
-        1    0.001    0.001    0.001    0.001 02_bytecode_dis_va_cprofile.py:30(ham_chay_nhanh)
-        1    0.000    0.000    0.000    0.000 02_bytecode_dis_va_cprofile.py:31(<listcomp>)
+        1    0.000    0.000    0.011    0.011 02_bytecode_dis_va_cprofile.py:41(quy_trinh_tong_hop)
+        1    0.011    0.011    0.011    0.011 02_bytecode_dis_va_cprofile.py:34(ham_chay_cham)
+        1    0.000    0.000    0.000    0.000 02_bytecode_dis_va_cprofile.py:30(ham_chay_nhanh)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
 
+--- 3. ADAPTIVE INTERPRETER & PROFILING.SAMPLING (TACHYON - PYTHON 3.15) ---
+  * Đã chạy ấm hàm 100 lần để CPython chuyên biệt hóa lệnh (xem bằng dis.dis(..., adaptive=True)).
+  * PEP 799 khả dụng: `profiling.tracing` (cProfile) & `profiling.sampling` (Tachyon)
+  * Lệnh Tachyon gợi ý: python -m profiling.sampling run <script.py>
+  * Gắn vào tiến trình đang chạy: python -m profiling.sampling attach <PID>
 
 ======================================================================
 ✅ Hoàn tất bài học!
 ======================================================================
 ```
 
-Nhìn vào cột `cumtime`, ta thấy ngay lập tức `ham_chay_cham` chiếm tới 0.015s trên tổng số 0.016s của toàn bộ chương trình (hơn 93% thời gian). Nhờ đó, bạn biết chính xác cần tập trung tối ưu hàm nào mà không lãng phí thời gian vào những chỗ không cần thiết!
+Nhìn vào cột `cumtime`, ta thấy ngay lập tức `ham_chay_cham` chiếm gần như toàn bộ thời gian thực thi (và từ Python 3.12+ theo PEP 709, list comprehension trong `ham_chay_nhanh` đã được inline trực tiếp nên không còn tạo frame `<listcomp>` riêng). Nhờ đó, bạn biết chính xác cần tập trung tối ưu hàm nào!
 
 ---
 

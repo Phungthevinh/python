@@ -117,8 +117,9 @@ def test_nem_loi_khi_gia_am():
 ## 6. Các Cờ Lệnh Thông Dụng Khi Chạy Pytest
 
 ```bash
-# 1. Chạy tất cả các test trong dự án:
+# 1. Chạy tất cả các test trong dự án (hoặc qua uv trong dự án hiện đại):
 pytest
+uv run pytest
 
 # 2. Chạy chi tiết kèm tên từng bài test (Verbose):
 pytest -v
@@ -133,9 +134,32 @@ pytest -k "giam_gia"
 pytest -x
 ```
 
+### Ví dụ INPUT / OUTPUT (từ `02_unit_testing_pytest.py`)
+```text
+--- INPUT ---: Chạy 3 test unittest + 4 kịch bản parametrize + 1 fixture yield
+--- OUTPUT ---:
+Ran 3 tests in 0.000s -> OK
+  * test_pytest_giam_gia_thanh_cong -> PASS ✅
+  * test_pytest_tham_so_hoa (4 kịch bản) -> PASS ✅
+  * [Fixture Setup] -> Tổng giá trị giỏ hàng: 650,000 VND -> [Fixture Teardown]
+```
+
 ---
 
-## 7. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+## 7. Cạm Bẫy Phổ Biến & Cách Phòng Tránh
+
+### ⚠️ Bẫy 1: Quên tiền tố `test_` ở tên file hoặc tên hàm
+Pytest chỉ tự động thu thập file `test_*.py` / `*_test.py` và hàm `def test_*():`. Nếu đặt tên `check_login()`, Pytest sẽ lặng lẽ bỏ qua mà không báo lỗi!
+
+### ⚠️ Bẫy 2: Làm bẩn dữ liệu dùng chung khi dùng `scope="module"` hoặc `scope="session"`
+Nếu một fixture trả về đối tượng khả biến (`list`, `dict`) với `scope="module"`, test A sửa dữ liệu đó sẽ làm test B chạy sau bị sai lệch khó hiểu. Mặc định hãy giữ `scope="function"` cho dữ liệu có thể thay đổi.
+
+### ⚠️ Bẫy 3: Phụ thuộc vào thứ tự chạy test
+Mỗi bài test phải **độc lập hoàn toàn** (isolated) — không được giả định `test_1` chạy trước `test_2`.
+
+---
+
+## 8. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
 
 ### 📝 Bài tập 1: Viết test kiểm tra hàm kiểm tra mật khẩu
 Viết một hàm `kiem_tra_mat_khau(mk: str) -> bool`: Mật khẩu hợp lệ nếu dài ít nhất 8 ký tự và chứa ít nhất 1 chữ số. Viết bộ test Pytest dùng `@pytest.mark.parametrize` kiểm tra 4 trường hợp (hợp lệ, quá ngắn, không có số, chuỗi rỗng).

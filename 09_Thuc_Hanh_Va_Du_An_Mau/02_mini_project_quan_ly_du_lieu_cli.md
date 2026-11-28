@@ -28,7 +28,7 @@ Dự án này được thiết kế để **kết nối tất cả các kiến t
 
 ---
 
-## 💻 3. Toàn Bộ Mã Nguồn Dự Án (Có Thể Chạy Ngay)
+## 📥📤 3. Mã Nguồn & Kết Quả Chạy Thử Thực Tế
 
 Dưới đây là mã nguồn trong file [02_mini_project_quan_ly_du_lieu_cli.py](02_mini_project_quan_ly_du_lieu_cli.py):
 
@@ -40,13 +40,16 @@ from pathlib import Path
 from typing import Literal
 
 type TrangThaiNhiemVu = Literal["TODO", "IN_PROGRESS", "DONE"]
+type MucUuTien = Literal["CAO", "TRUNG_BINH", "THAP"]
+
+UU_TIEN_HOP_LE: set[str] = {"CAO", "TRUNG_BINH", "THAP"}
 
 
 @dataclass
 class NhiemVu:
     id: int
     tieu_de: str
-    uu_tien: str = "TRUNG_BINH"
+    uu_tien: MucUuTien = "TRUNG_BINH"
     trang_thai: TrangThaiNhiemVu = "TODO"
 
 
@@ -61,7 +64,7 @@ class QuanLyCongViecCLI:
             try:
                 du_lieu_raw = json.loads(self.duong_dan_file.read_text(encoding="utf-8"))
                 self.danh_sach = [NhiemVu(**item) for item in du_lieu_raw]
-            except Exception:
+            except (json.JSONDecodeError, TypeError, OSError):
                 self.danh_sach = []
         else:
             self.danh_sach = []
@@ -75,8 +78,10 @@ class QuanLyCongViecCLI:
         match lenh:
             case ["THEM", tieu_de, *uu_tien]:
                 muc_uu_tien = uu_tien[0] if uu_tien else "TRUNG_BINH"
+                if muc_uu_tien not in UU_TIEN_HOP_LE:
+                    return f"❌ Mức ưu tiên không hợp lệ: '{muc_uu_tien}'. Chỉ nhận: CAO, TRUNG_BINH, THAP"
                 moi_id = (max([nv.id for nv in self.danh_sach], default=0)) + 1
-                nv_moi = NhiemVu(id=moi_id, tieu_de=tieu_de, uu_tien=muc_uu_tien)
+                nv_moi = NhiemVu(id=moi_id, tieu_de=tieu_de, uu_tien=muc_uu_tien)  # type: ignore[arg-type]
                 self.danh_sach.append(nv_moi)
                 self._luu_du_lieu()
                 return f"✅ Đã thêm nhiệm vụ #{nv_moi.id}: '{nv_moi.tieu_de}' (Ưu tiên: {nv_moi.uu_tien})"
@@ -117,11 +122,7 @@ class QuanLyCongViecCLI:
                 return f"❓ Lệnh không hợp lệ: {' '.join(lenh)}. Cú pháp hỗ trợ: THEM, CAP_NHAT, XOA, XEM"
 ```
 
----
-
-## 📥📤 4. Kết Quả Chạy Thử Thực Tế
-
-Khởi chạy bằng dòng lệnh:
+### Chạy file thực thi:
 ```bash
 python 09_Thuc_Hanh_Va_Du_An_Mau/02_mini_project_quan_ly_du_lieu_cli.py
 ```
@@ -186,7 +187,7 @@ python 09_Thuc_Hanh_Va_Du_An_Mau/02_mini_project_quan_ly_du_lieu_cli.py
 
 ---
 
-## ⚠️ 5. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
+## ⚠️ 4. Cạm Bẫy & Lỗi Sai Người Mới Học Hay Gặp
 
 ### ⚠️ Bẫy 1: Quên `ensure_ascii=False` và `encoding="utf-8"` khiến tiếng Việt bị lỗi font
 ```python
@@ -208,7 +209,7 @@ Nếu dùng kiểu cũ: `lenh[1]` khi người dùng chỉ gõ mỗi chữ `"THE
 
 ---
 
-## 📝 6. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
+## 📝 5. Bài Tập Tự Luyện Kèm Lời Giải Chi Tiết
 
 ### 📌 Bài tập 1: Thêm lệnh tìm kiếm nhiệm vụ theo từ khóa (`TIM <tu_khoa>`)
 Hãy mở rộng hàm `thuc_thi_lenh` để hỗ trợ lệnh: `TIM <tu_khoa>`. Chương trình sẽ tìm và liệt kê tất cả các nhiệm vụ mà tiêu đề có chứa từ khóa đó (không phân biệt chữ hoa, chữ thường).
@@ -246,9 +247,7 @@ Hãy thêm lệnh `THONG_KE` để hiển thị:
 <summary>👉 Bấm vào đây để xem lời giải chi tiết</summary>
 
 ```python
-from collections import Counter
-
-# Thêm nhánh này vào match lenh:
+# Thêm `from collections import Counter` ở đầu file, sau đó thêm nhánh này vào match lenh:
 case ["THONG_KE"]:
     dem = Counter(nv.trang_thai for nv in self.danh_sach)
     tong = len(self.danh_sach)
