@@ -24,15 +24,26 @@ Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ 
 | Phương thức / Cú pháp | Ý nghĩa hoạt động | Độ phức tạp | Ví dụ code |
 | :--- | :--- | :--- | :--- |
 | `d[key]` | Đọc giá trị theo khóa (ném `KeyError` nếu không có) | O(1) | `d["ten"]` |
+| `d[key] = value` | **Thêm mới** nếu `key` chưa có, hoặc **cập nhật (ghi đè)** nếu `key` đã có | O(1) | `d["tuoi"] = 21` |
 | `d.get(key, default)` | Đọc an toàn: trả về `default` nếu không có khóa | O(1) | `d.get("tuoi", 18)` |
-| `d.setdefault(key, default)` | Nếu chưa có thì chèn giá trị mặc định, trả về giá trị | O(1) | `d.setdefault("diem", 0)` |
+| `d.setdefault(key, default)` | **Chỉ thêm nếu chưa có** khóa (không ghi đè giá trị cũ), trả về giá trị | O(1) | `d.setdefault("diem", 0)` |
 | `d.keys()`, `d.values()` | Lấy danh sách toàn bộ khóa / toàn bộ giá trị | O(1) view | `list(d.keys())` |
 | `d.items()` | Lấy cặp `(key, value)` để duyệt vòng lặp `for` | O(1) view | `for k, v in d.items():` |
 | `d.pop(key, default)` | Rút và xóa cặp khóa-giá trị ra khỏi từ điển | O(1) | `val = d.pop("lop")` |
 | `d.popitem()` | Xóa và trả về cặp `(key, value)` chèn cuối cùng (LIFO) | O(1) | `k, v = d.popitem()` |
-| `d.update(other)` | Gộp các cặp khóa từ từ điển khác vào `d` | O(k) | `d.update({"a": 1})` |
-| `d1 \| d2` (PEP 584) | Toán tử hợp nhất tạo từ điển mới (bên phải ghi đè bên trái) | O(n) | `d_moi = d1 \| d2` |
+| `d.update(other)` | **Thêm / cập nhật hàng loạt tại chỗ (in-place)** từ dict khác, cặp `(k, v)` hoặc kwargs; trả về `None` | O(k) | `d.update({"a": 1}, b=2)` |
+| `d \|= other` (PEP 584) | Toán tử **cập nhật tại chỗ (in-place)** giống `update()` (bên phải ghi đè bên trái) | O(k) | `d \|= {"tuoi": 22}` |
+| `d1 \| d2` (PEP 584) | Toán tử hợp nhất **tạo từ điển mới** (không sửa `d1`, `d2`; bên phải ghi đè bên trái) | O(n) | `d_moi = d1 \| d2` |
 | `frozendict(d)` *(PEP 814 - Python 3.15)* | Từ điển **bất biến**, hashable (làm khóa Dict / phần tử Set được) | O(n) | `cfg = frozendict({"port": 8080})` |
+
+### Bảng so sánh 5 cách Thêm và Cập nhật (Update) phần tử trong Dictionary:
+| Cách dùng | Thêm khóa mới? | Ghi đè khóa cũ? | Sửa trực tiếp `d` (in-place)? | Khi nào nên dùng? |
+| :--- | :---: | :---: | :---: | :--- |
+| `d[key] = val` | ✅ Có | ✅ Có | ✅ Có | Thêm hoặc sửa **1 cặp** khóa–giá trị nhanh gọn nhất |
+| `d.setdefault(key, val)` | ✅ Có | ❌ **Không** | ✅ Có | Khởi tạo giá trị mặc định mà **không làm mất** dữ liệu đã có |
+| `d.update(other)` | ✅ Có | ✅ Có | ✅ Có (trả `None`) | Thêm/cập nhật **nhiều khóa cùng lúc** (hỗ trợ dict, list tuple, `key=val`) |
+| `d \|= other` | ✅ Có | ✅ Có | ✅ Có | Giống `update()` nhưng cú pháp ngắn gọn hiện đại (Python 3.9+) |
+| `d_moi = d1 \| d2` | ✅ Có | ✅ Có | ❌ **Tạo dict mới** | Hợp nhất 2 dict mà muốn **giữ nguyên bản gốc** `d1`, `d2` |
 
 ### Bảng đại số tập hợp của Set:
 | Toán tử toán học | Phương thức tương đương | Ý nghĩa toán học | Minh họa |
@@ -52,18 +63,46 @@ Dictionary (`dict`) và Set (`set`) là hai cấu trúc dữ liệu mạnh mẽ 
 
 Mã nguồn thực thi hoàn chỉnh nằm tại `02_dictionary_va_set.py`.
 
-### 3.1. Hợp nhất cấu hình hệ thống bằng toán tử `|` (PEP 584)
+### 3.1. Thêm mới và Cập nhật (Update) phần tử trong Dictionary
+```python
+sinh_vien = {"ten": "An", "tuoi": 20}
+
+# 1. Thêm khóa mới & Cập nhật khóa cũ bằng toán tử gán d[key] = value
+sinh_vien["email"] = "an@example.com"  # Chưa có 'email' -> THÊM MỚI
+sinh_vien["tuoi"] = 21                 # Đã có 'tuoi'    -> GHI ĐÈ (20 -> 21)
+
+# 2. Chỉ thêm nếu chưa tồn tại bằng setdefault() (KHÔNG ghi đè khóa đã có)
+sinh_vien.setdefault("ten", "Bình")    # 'ten' đã có -> giữ nguyên "An"
+sinh_vien.setdefault("diem", 8.5)      # 'diem' chưa có -> thêm 8.5
+
+# 3. Cập nhật hàng loạt tại chỗ (in-place) bằng .update()
+# Nhận được: dict khác, từ khóa (kwargs), hoặc danh sách các cặp (key, value)
+sinh_vien.update({"lop": "12A", "diem": 9.0})        # Truyền bằng dict
+sinh_vien.update(que_quan="Hà Nội", tuoi=22)         # Truyền bằng keyword arguments
+sinh_vien.update([("xep_loai", "Giỏi")])             # Truyền bằng list các tuple (k, v)
+
+# 4. Cập nhật tại chỗ gọn gàng bằng toán tử |= (PEP 584)
+sinh_vien |= {"hoc_bong": True, "diem": 9.5}
+
+print("Hồ sơ sau khi thêm & cập nhật:", sinh_vien)
+# Output:
+# Hồ sơ sau khi thêm & cập nhật: {'ten': 'An', 'tuoi': 22, 'email': 'an@example.com',
+# 'diem': 9.5, 'lop': '12A', 'que_quan': 'Hà Nội', 'xep_loai': 'Giỏi', 'hoc_bong': True}
+```
+
+### 3.2. Hợp nhất tạo Dictionary mới bằng toán tử `|` (PEP 584)
 ```python
 cau_hinh_mac_dinh = {"theme": "light", "font": 14, "auto_save": True}
 cau_hinh_nguoi_dung = {"theme": "dark", "zoom": 120}
 
+# Khác với update() và |=, toán tử | TẠO RA DICT MỚI và giữ nguyên 2 dict ban đầu.
 # Bên phải (người dùng) sẽ ghi đè các giá trị trùng lặp của bên trái:
 cau_hinh_tong_hop = cau_hinh_mac_dinh | cau_hinh_nguoi_dung
 print("Cấu hình cuối cùng:", cau_hinh_tong_hop)
 # Output: {'theme': 'dark', 'font': 14, 'auto_save': True, 'zoom': 120}
 ```
 
-### 3.2. Lọc danh sách kỹ năng ứng viên bằng đại số tập hợp
+### 3.3. Lọc danh sách kỹ năng ứng viên bằng đại số tập hợp
 ```python
 ky_nang_yeu_cau = {"Python", "SQL", "Docker", "Git"}
 ky_nang_ung_vien = {"Python", "Java", "Git", "HTML"}
@@ -77,7 +116,7 @@ con_thieu = ky_nang_yeu_cau - ky_nang_ung_vien
 print("Kỹ năng cần bổ sung:", con_thieu) # {'SQL', 'Docker'}
 ```
 
-### 3.3. Từ điển bất biến `frozendict` dựng sẵn (Python 3.15 - PEP 814)
+### 3.4. Từ điển bất biến `frozendict` dựng sẵn (Python 3.15 - PEP 814)
 ```python
 # frozendict là đối trọng bất biến của dict (tương tự frozenset với set)
 cau_hinh_co_dinh = frozendict({"host": "localhost", "port": 8080})
@@ -126,6 +165,19 @@ d = {ds: "dữ liệu"} # TypeError: unhashable type: 'list'
 # ✅ CÁCH SỬA: Chuyển List thành Tuple (hoặc Set thành frozenset)
 tp = tuple(ds)
 d = {tp: "dữ liệu"} # Hợp lệ 100%!
+```
+
+### ⚠️ Bẫy 4: Gán kết quả của `d.update(...)` ngược lại vào biến `d`
+```python
+# ❌ LỖI KINH ĐIỂN: .update() sửa trực tiếp tại chỗ và LUÔN trả về None!
+d = {"ten": "An"}
+d = d.update({"tuoi": 20})
+print(d) # None ! Toàn bộ dữ liệu từ điển đã bị mất!
+
+# ✅ CÁCH SỬA ĐÚNG: Gọi trực tiếp không gán, hoặc dùng toán tử | nếu muốn tạo dict mới
+d = {"ten": "An"}
+d.update({"tuoi": 20})       # Sửa tại chỗ -> {'ten': 'An', 'tuoi': 20}
+d_moi = d | {"lop": "12A"}   # Tạo bản mới -> {'ten': 'An', 'tuoi': 20, 'lop': '12A'}
 ```
 
 ---

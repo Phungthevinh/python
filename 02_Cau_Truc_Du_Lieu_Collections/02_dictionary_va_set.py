@@ -20,27 +20,38 @@ def demo_dictionary_toan_dien() -> None:
     sinh_vien = {"ten": "An", "tuoi": 20, "lop": "12A"}
     print(f"Từ điển ban đầu: {sinh_vien}")
 
-    # 1. Truy xuất an toàn với .get() và .setdefault()
+    # 1. Thêm mới & Cập nhật trực tiếp bằng d[key] = value
+    sinh_vien["email"] = "an@example.com"  # Khóa mới -> Thêm vào
+    sinh_vien["tuoi"] = 21                 # Khóa đã có -> Ghi đè (20 -> 21)
+    print(f"  * Sau gán d[key] = val   : {sinh_vien}")
+
+    # 2. Truy xuất an toàn với .get() và chèn không ghi đè với .setdefault()
     print(f"  * .get('diem', 0.0)      : {sinh_vien.get('diem', 0.0)}")
     # setdefault: Nếu chưa có thì chèn giá trị mặc định, nếu có rồi thì giữ nguyên
-    sinh_vien.setdefault("diem", 8.5)
+    sinh_vien.setdefault("ten", "Bình")    # 'ten' đã có -> giữ nguyên "An"
+    sinh_vien.setdefault("diem", 8.5)      # 'diem' chưa có -> thêm 8.5
     print(f"  * Sau setdefault('diem') : {sinh_vien}")
 
-    # 2. Duyệt keys, values, items
+    # 3. Cập nhật hàng loạt tại chỗ (in-place) với .update() và |=
+    sinh_vien.update({"diem": 9.0}, que_quan="Hà Nội")  # Sửa trực tiếp, trả về None
+    sinh_vien |= {"hoc_bong": True}                     # Toán tử |= (PEP 584) sửa tại chỗ
+    print(f"  * Sau .update() và |=    : {sinh_vien}")
+
+    # 4. Duyệt keys, values, items
     print("  * Duyệt .items():")
     for k, v in sinh_vien.items():
-        print(f"      - {k:<6}: {v}")
+        print(f"      - {k:<9}: {v}")
 
-    # 3. pop(key) và popitem()
+    # 5. pop(key) và popitem()
     lop = sinh_vien.pop("lop")
     print(f"  * Sau pop('lop') lấy ra '{lop}': {sinh_vien}")
 
-    # 4. update() và toán tử gộp | (PEP 584)
-    them = {"que_quan": "Hà Nội", "tuoi": 21}
-    gop = sinh_vien | them # Bên phải ghi đè bên trái
-    print(f"  * Hợp nhất với PEP 584 (|)     : {gop}")
+    # 6. Hợp nhất TẠO DICT MỚI với toán tử | (PEP 584) — không làm thay đổi dict gốc
+    bo_sung = {"que_quan": "Đà Nẵng", "tuoi": 22}
+    gop = sinh_vien | bo_sung  # Bên phải ghi đè bên trái, trả về dict mới
+    print(f"  * Hợp nhất tạo mới (|)   : {gop}")
 
-    # 5. frozendict (PEP 814 - Python 3.15+): Từ điển bất biến & hashable
+    # 7. frozendict (PEP 814 - Python 3.15+): Từ điển bất biến & hashable
     cau_hinh_dong_bang = frozendict({"host": "localhost", "port": 8080})
     cache = {cau_hinh_dong_bang: "OK"}
     print(f"  * frozendict làm khóa Dict (PEP 814): {cache[cau_hinh_dong_bang]} | {cau_hinh_dong_bang}")
