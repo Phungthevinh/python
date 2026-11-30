@@ -35,48 +35,73 @@ def demo_bien_name():
 
 
 # ============================================================================
-# 2. CƠ CHẾ SYS.PATH VÀ TẠO PACKAGE ĐỘC LẬP TẠM THỜI ĐỂ MINH HỌA
+# 2. CƠ CHẾ SYS.PATH, __init__.py VÀ TẠO PACKAGE ĐỘC LẬP TẠM THỜI
 # ============================================================================
 def demo_package_va_import():
-    print("\n[PHẦN 2: THỰC NGHIỆM TẠO VÀ IMPORT PACKAGE]")
+    print("\n[PHẦN 2: THỰC NGHIỆM __init__.py VÀ IMPORT PACKAGE]")
     # Tạo thư mục tạm thời để làm phòng thí nghiệm package
     with tempfile.TemporaryDirectory() as temp_dir:
         root = Path(temp_dir)
         pkg = root / "kho_tien_ich"
         pkg.mkdir()
 
-        # Tạo file __init__.py quy định __all__
-        init_file = pkg / "__init__.py"
-        init_file.write_text(
-            '"""Package kho_tien_ich"""\n'
-            'from .toan_hoc import cong, nhan\n'
-            '__all__ = ["cong", "nhan"]\n',
-            encoding="utf-8"
-        )
-
         # Tạo module con toan_hoc.py
         toan_file = pkg / "toan_hoc.py"
         toan_file.write_text(
             'def cong(x, y): return x + y\n'
             'def nhan(x, y): return x * y\n'
-            'def chia(x, y): return x / y\n',
+            'def _ham_noi_bo(): return "Không nên lộ ra ngoài"\n',
+            encoding="utf-8"
+        )
+
+        # Tạo module con nang_cao.py (chỉ nạp khi thực sự cần qua __getattr__)
+        nang_cao_file = pkg / "nang_cao.py"
+        nang_cao_file.write_text(
+            'PI_CHINH_XAC = 3.1415926535\n',
+            encoding="utf-8"
+        )
+
+        # Tạo file __init__.py:
+        # 1. Đánh dấu thư mục là Regular Package & chạy 1 lần khi import
+        # 2. Khai báo metadata (__version__)
+        # 3. Re-export hàm từ module con (Facade) và kiểm soát __all__
+        # 4. Lazy load thuộc tính nặng bằng __getattr__ (PEP 562)
+        init_file = pkg / "__init__.py"
+        init_file.write_text(
+            '"""Package kho_tien_ich"""\n'
+            'print("  [__init__.py] Đang khởi tạo package kho_tien_ich (chỉ chạy 1 lần!)")\n'
+            '__version__ = "1.0.0"\n'
+            'from .toan_hoc import cong, nhan\n'
+            '__all__ = ["cong", "nhan", "__version__"]\n\n'
+            'def __getattr__(name: str):\n'
+            '    if name == "PI_CHINH_XAC":\n'
+            '        from . import nang_cao\n'
+            '        return nang_cao.PI_CHINH_XAC\n'
+            '    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")\n',
             encoding="utf-8"
         )
 
         # Đưa thư mục tạm vào đầu danh sách sys.path để Python tìm thấy
         sys.path.insert(0, str(root))
 
-        # Thực hiện import module từ package vừa tạo động
+        # Lần import đầu tiên -> __init__.py tự động thực thi
         import kho_tien_ich
+        # Lần import thứ hai (hoặc import module con) -> dùng cache sys.modules, không chạy lại __init__.py
         from kho_tien_ich import cong, nhan
 
-        print("Import thành công từ package:", kho_tien_ich.__name__)
+        print("Import thành công từ package:", kho_tien_ich.__name__, "| version:", kho_tien_ich.__version__)
         print("Kết quả cong(10, 5) =", cong(10, 5))
         print("Kết quả nhan(10, 5) =", nhan(10, 5))
         print("Danh sách public export (__all__):", kho_tien_ich.__all__)
+        print("Trước khi gọi PI_CHINH_XAC, 'kho_tien_ich.nang_cao' đã nạp?", "kho_tien_ich.nang_cao" in sys.modules)
+        print("Truy cập lazy qua __getattr__:", kho_tien_ich.PI_CHINH_XAC)
+        print("Sau khi gọi PI_CHINH_XAC, 'kho_tien_ich.nang_cao' đã nạp?", "kho_tien_ich.nang_cao" in sys.modules)
 
-        # Dọn dẹp sys.path
+        # Dọn dẹp sys.path và sys.modules để giữ môi trường sạch
         sys.path.remove(str(root))
+        for mod_name in list(sys.modules):
+            if mod_name == "kho_tien_ich" or mod_name.startswith("kho_tien_ich."):
+                del sys.modules[mod_name]
 
 
 # ============================================================================
