@@ -17,6 +17,40 @@ MỤC TIÊU BÀI HỌC:
 from abc import ABC, abstractmethod
 
 
+# 0. Kế thừa cơ bản, Overriding, super() mở rộng phương thức & Name Mangling
+class TaiKhoanNganHang:
+    loai_tien = "VND"  # Class attribute được lớp con thừa hưởng
+
+    def __init__(self, chu_tai_khoan: str, so_du: float, ma_pin: str) -> None:
+        self.chu_tai_khoan = chu_tai_khoan
+        self._so_du = so_du          # Protected: quy ước dùng trong lớp & lớp con
+        self.__ma_pin = ma_pin       # Private: Python đổi tên thành _TaiKhoanNganHang__ma_pin
+
+    def thong_tin(self) -> str:
+        return f"Chủ TK: {self.chu_tai_khoan} | Số dư: {self._so_du:,.0f} {self.loai_tien}"
+
+
+class TaiKhoanTietKiem(TaiKhoanNganHang):
+    def __init__(self, chu_tai_khoan: str, so_du: float, ma_pin: str, lai_suat: float) -> None:
+        super().__init__(chu_tai_khoan, so_du, ma_pin)
+        self.lai_suat = lai_suat
+
+    # Ghi đè (Override) và mở rộng (Extend) bằng super().thong_tin()
+    def thong_tin(self) -> str:
+        thong_tin_cha = super().thong_tin()
+        return f"{thong_tin_cha} | Lãi suất: {self.lai_suat:.1%}/năm"
+
+    def kiem_tra_quyen_truy_cap(self) -> str:
+        try:
+            _ = self.__ma_pin  # type: ignore[attr-defined]
+            return "Truy cập được __ma_pin"
+        except AttributeError:
+            return (
+                f"Không truy cập trực tiếp được __ma_pin (Name Mangling)! "
+                f"Nhưng _so_du vẫn đọc được: {self._so_du:,.0f}"
+            )
+
+
 # 1. Định nghĩa Lớp Trừu tượng (Contract / Interface)
 class ThanhToan(ABC):
     @abstractmethod
@@ -59,6 +93,34 @@ class DonHang(ThanhToanTheTinDung, Loggable):
         self.ma_don = ma_don
 
 
+# Minh họa Diamond Problem & Cooperative super() (mỗi lớp chỉ __init__ đúng 1 lần)
+class ThietBi:
+    def __init__(self, ten: str, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self.ten = ten
+        self.lich_su_khoi_tao: list[str] = ["ThietBi"]
+
+
+class MayIn(ThietBi):
+    def __init__(self, toc_do_in: int, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self.toc_do_in = toc_do_in
+        self.lich_su_khoi_tao.append("MayIn")
+
+
+class MayQuet(ThietBi):
+    def __init__(self, dpi: int, **kwargs: object) -> None:
+        super().__init__(**kwargs)
+        self.dpi = dpi
+        self.lich_su_khoi_tao.append("MayQuet")
+
+
+class MayDaNang(MayIn, MayQuet):
+    def __init__(self, ten: str, toc_do_in: int, dpi: int) -> None:
+        super().__init__(ten=ten, toc_do_in=toc_do_in, dpi=dpi)
+        self.lich_su_khoi_tao.append("MayDaNang")
+
+
 # 3. Hàm thể hiện tính Đa hình (Polymorphism / Duck typing)
 def thanh_toan_hoa_don(cong_thanh_toan: ThanhToan, tong_tien: float) -> str:
     """Hàm này không cần biết chính xác là thẻ tín dụng hay ví điện tử, chỉ cần có xu_ly_giao_dich()."""
@@ -69,6 +131,12 @@ def main() -> None:
     print("=" * 70)
     print("📘 BÀI 03_02: KẾ THỪA, ĐA HÌNH VÀ LỚP TRỪU TƯỢNG (ABC)")
     print("=" * 70)
+
+    # 0. Kế thừa cơ bản, Overriding, super() & Name Mangling
+    print("\n--- 0. KẾ THỪA CƠ BẢN, OVERRIDING, SUPER() & NAME MANGLING ---")
+    tk = TaiKhoanTietKiem("Nguyễn Văn A", 50_000_000, "123456", 0.065)
+    print(f"  * Thông tin mở rộng: {tk.thong_tin()}")
+    print(f"  * Kiểm tra tầm vực : {tk.kiem_tra_quyen_truy_cap()}")
 
     # 1. Đa hình trong thực tế
     print("\n--- 1. TÍNH ĐA HÌNH (POLYMORPHISM) & DUCK TYPING ---")
@@ -92,9 +160,15 @@ def main() -> None:
     print("--- OUTPUT ---:")
     print(f"  * Xử lý giao dịch: {don.xu_ly_giao_dich(1_200_000)}")
     print(f"  * Ghi nhật ký: {don.ghi_nhat_ky('Giao dịch hoàn tất')}")
-    print(f"\n  * Thứ tự giải quyết phương thức (MRO):")
+    print(f"\n  * Thứ tự giải quyết phương thức (MRO) của DonHang:")
     for cls in DonHang.__mro__:
         print(f"     -> {cls.__name__}")
+
+    may = MayDaNang("Canon MF244", toc_do_in=27, dpi=600)
+    print(f"\n  * Diamond Problem với Cooperative super() trên MayDaNang:")
+    print(f"     -> Thiết bị: {may.ten} | In: {may.toc_do_in} trang/phút | Quét: {may.dpi} DPI")
+    print(f"     -> Thứ tự __init__ đã chạy: {' -> '.join(may.lich_su_khoi_tao)}")
+    print(f"     -> MRO MayDaNang: {' -> '.join(c.__name__ for c in MayDaNang.__mro__)}")
 
     # 3. Phân biệt isinstance() vs type() và issubclass()
     print("\n--- 3. KIỂM TRA QUAN HỆ KIỂU: isinstance() VS type() VS issubclass() ---")

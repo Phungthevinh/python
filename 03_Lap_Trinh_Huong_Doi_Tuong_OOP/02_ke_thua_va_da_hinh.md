@@ -28,27 +28,65 @@ Nếu không dùng kế thừa, bạn phải **sao chép (copy-paste)** 3 đoạ
    [Lớp Con: The]  [Lớp Con: MoMo]
 ```
 
-### 1.2. Mổ xẻ chi tiết hàm `super()`
-Người mới học thường thắc mắc: *"Tại sao phải viết `super().__init__(...)`?"*
+### 1.2. Các hình thức kế thừa phổ biến trong Python
+Tùy vào bài toán thiết kế, kế thừa được chia thành các dạng chính:
+- **Đơn kế thừa (Single Inheritance)**: 1 Lớp Con kế thừa từ 1 Lớp Cha (`class Cho(DongVat):`).
+- **Kế thừa nhiều tầng (Multilevel Inheritance)**: Ông → Cha → Con (`TaiKhoan` → `TaiKhoanNganHang` → `TaiKhoanTietKiem`). Lớp cháu thừa hưởng toàn bộ thuộc tính và phương thức của cả cha lẫn ông.
+- **Kế thừa phân cấp (Hierarchical Inheritance)**: Nhiều lớp con cùng kế thừa 1 lớp cha (ví dụ `ThanhToanThe`, `ThanhToanMoMo`, `ThanhToanVNPay` đều kế thừa `ThanhToan`).
+- **Đa kế thừa (Multiple Inheritance)**: 1 lớp con kế thừa từ nhiều lớp cha cùng lúc (`class DonHang(ThanhToanTheTinDung, Loggable):`) — sẽ được mổ xẻ kỹ ở Mục 4.
+
+### 1.3. Ghi đè (Overriding), Mở rộng (Extending) & Bản chất của `super()`
+Người mới học thường thắc mắc: *"Tại sao phải viết `super().__init__(...)`?"* và *"Nếu muốn giữ lại logic cũ của cha rồi viết thêm logic mới thì sao?"*
 
 ```python
-class LopCha:
-    def __init__(self, ten: str):
-        self.ten = ten
+class TaiKhoanNganHang:
+    loai_tien = "VND"  # Class attribute: lớp con tự động thừa hưởng
 
-class LopCon(LopCha):
-    def __init__(self, ten: str, tuoi: int):
-        # ❓ super() là gì?
-        # super() trả về một đối tượng đại diện cho LỚP CHA.
-        # Dòng dưới đây có nghĩa: "Hãy chạy hàm __init__ của Lớp Cha để gán self.ten = ten trước,
-        # sau đó Lớp Con mới gán thêm self.tuoi = tuoi!"
-        super().__init__(ten)
-        self.tuoi = tuoi
+    def __init__(self, chu_tai_khoan: str, so_du: float):
+        self.chu_tai_khoan = chu_tai_khoan
+        self._so_du = so_du
+
+    def thong_tin(self) -> str:
+        return f"Chủ TK: {self.chu_tai_khoan} | Số dư: {self._so_du:,.0f} {self.loai_tien}"
+
+class TaiKhoanTietKiem(TaiKhoanNganHang):
+    def __init__(self, chu_tai_khoan: str, so_du: float, lai_suat: float):
+        # 1. Gọi __init__ của lớp kế tiếp trong chuỗi MRO (ở đây là TaiKhoanNganHang)
+        super().__init__(chu_tai_khoan, so_du)
+        self.lai_suat = lai_suat
+
+    # 2. Ghi đè (Override) & Mở rộng (Extend): giữ phần của cha + nối thêm phần của con
+    def thong_tin(self) -> str:
+        thong_tin_cha = super().thong_tin()
+        return f"{thong_tin_cha} | Lãi suất: {self.lai_suat:.1%}/năm"
 ```
 
-> [!NOTE]
-> **Nếu quên gọi `super().__init__()` thì sao?**  
-> Đối tượng của Lớp Con sẽ **không được khởi tạo các thuộc tính của Lớp Cha**! Khi bạn gọi `obj.ten`, Python sẽ ném ra lỗi `AttributeError: 'LopCon' object has no attribute 'ten'`.
+> [!IMPORTANT]
+> **Bản chất thực sự của `super()`**:
+> - `super()` **không đơn thuần** chỉ là "gọi Lớp Cha trực tiếp", mà chính xác là **ủy quyền cho lớp đứng kế tiếp trong chuỗi MRO (Method Resolution Order)**. Trong đơn kế thừa thì lớp kế tiếp đúng là Lớp Cha; nhưng trong đa kế thừa, `super()` giúp các lớp phối hợp với nhau để **không lớp nào bị gọi `__init__` 2 lần**.
+> - Nếu quên gọi `super().__init__()` ở lớp con, các thuộc tính khởi tạo trong `__init__` của lớp cha (như `self.chu_tai_khoan`, `self._so_du`) sẽ **không tồn tại** trên đối tượng con, dẫn tới `AttributeError`.
+
+### 1.4. Tầm vực thuộc tính khi kế thừa: `public`, `_protected` và `__private` (Name Mangling)
+Khi kế thừa, không phải mọi thuộc tính của lớp cha đều truy cập giống nhau từ lớp con:
+
+| Quy ước đặt tên | Ý nghĩa & Hành vi khi kế thừa | Khuyên dùng |
+| :--- | :--- | :--- |
+| `self.ten` (Public) | Lớp con và code bên ngoài đều đọc/ghi trực tiếp bình thường | Dùng cho API công khai |
+| `self._so_du` (Protected) | Quy ước nội bộ: lớp con được phép truy cập, code ngoài nên hạn chế đụng trực tiếp | **Chuẩn mực** cho thuộc tính cần chia sẻ với lớp con |
+| `self.__ma_pin` (Private) | Python thực hiện **Name Mangling**: tự động đổi tên thành `self._TaiKhoanNganHang__ma_pin` | Tránh bị lớp con vô tình ghi đè trùng tên |
+
+```python
+class Cha:
+    def __init__(self):
+        self._noi_bo = "Con đọc được"
+        self.__bi_mat = "Con KHÔNG đọc trực tiếp được"
+
+class Con(Cha):
+    def kiem_tra(self):
+        print(self._noi_bo)   # ✅ Chạy tốt: "Con đọc được"
+        print(self.__bi_mat)  # ❌ AttributeError: 'Con' object has no attribute '_Con__bi_mat'
+```
+Lý do là trong lớp `Con`, `self.__bi_mat` bị đổi tên thành `self._Con__bi_mat`, khác với `self._Cha__bi_mat` của lớp cha!
 
 ---
 
@@ -300,6 +338,36 @@ print(DonHang.__mro__)
 # đi hết nhánh cha đầu tiên (ThanhToanTheTinDung -> ThanhToan -> ABC) trước khi sang Loggable!
 ```
 
+### 4.4. Cooperative Multiple Inheritance: Cách `super()` giải quyết Diamond Problem
+Trong mô hình hình thoi (`ThietBi` → `MayIn`, `MayQuet` → `MayDaNang`), nếu bạn gọi thẳng `ThietBi.__init__(self, ...)` ở cả `MayIn` và `MayQuet`, hàm khởi tạo của `ThietBi` sẽ bị chạy **2 lần** (gây lãng phí hoặc lỗi ghi đè trạng thái).
+
+Giải pháp chuẩn Python là **Cooperative `super()` kết hợp `**kwargs`**:
+```python
+class ThietBi:
+    def __init__(self, ten: str, **kwargs):
+        super().__init__(**kwargs)  # Chuyển tiếp phần dư lên object.__init__()
+        self.ten = ten
+
+class MayIn(ThietBi):
+    def __init__(self, toc_do_in: int, **kwargs):
+        super().__init__(**kwargs)  # Nhảy sang MayQuet (theo MRO), KHÔNG nhảy thẳng lên ThietBi!
+        self.toc_do_in = toc_do_in
+
+class MayQuet(ThietBi):
+    def __init__(self, dpi: int, **kwargs):
+        super().__init__(**kwargs)  # Lúc này mới lên ThietBi
+        self.dpi = dpi
+
+class MayDaNang(MayIn, MayQuet):
+    def __init__(self, ten: str, toc_do_in: int, dpi: int):
+        super().__init__(ten=ten, toc_do_in=toc_do_in, dpi=dpi)
+```
+Chuỗi MRO của `MayDaNang` là: `MayDaNang -> MayIn -> MayQuet -> ThietBi -> object`. Nhờ `super()`, `ThietBi.__init__` chỉ chạy **đúng 1 lần duy nhất**!
+
+### 4.5. Mixin Pattern & Cạm bẫy xung đột MRO
+- **Mixin Pattern**: Trong thực tế, đa kế thừa chủ yếu dùng để gắn thêm các "năng lực phụ" (như `Loggable`, `JsonSerializableMixin`, `TimestampMixin`) vào một lớp chính. Một lớp Mixin chuẩn thường không có `__init__` phức tạp và không dùng để tạo đối tượng độc lập.
+- **Lỗi xung đột thứ tự MRO**: Nếu bạn tạo kế thừa mâu thuẫn thứ tự cha-con, Python sẽ chặn ngay lúc định nghĩa class với lỗi `TypeError: Cannot create a consistent method resolution order (MRO) for bases ...`. Lúc đó hãy kiểm tra lại thứ tự liệt kê trong dấu ngoặc đơn `class Con(...)`.
+
 ---
 
 ## 📥📤 5. Mã Nguồn Mẫu Chạy Thử Đầy Đủ (Kèm Đầu Vào / Đầu Ra)
@@ -330,6 +398,10 @@ def thanh_toan_hoa_don(cong_thanh_toan: ThanhToan, tong_tien: float) -> str:
 
 ### Kết quả hiển thị khi chạy `python 02_ke_thua_va_da_hinh.py`:
 ```text
+--- 0. KẾ THỪA CƠ BẢN, OVERRIDING, SUPER() & NAME MANGLING ---
+  * Thông tin mở rộng: Chủ TK: Nguyễn Văn A | Số dư: 50,000,000 VND | Lãi suất: 6.5%/năm
+  * Kiểm tra tầm vực : Không truy cập trực tiếp được __ma_pin (Name Mangling)! Nhưng _so_du vẫn đọc được: 50,000,000
+
 --- 1. TÍNH ĐA HÌNH (POLYMORPHISM) & DUCK TYPING ---
 [Thẻ Visa/Mastercard **8899] Đã thanh toán 2,500,000 VND
 [Ví Điện Tử (0987654321)] Đã trừ thành công 350,000 VND
@@ -338,8 +410,12 @@ def thanh_toan_hoa_don(cong_thanh_toan: ThanhToan, tong_tien: float) -> str:
 --- 2. ĐA KẾ THỪA VÀ MRO (METHOD RESOLUTION ORDER) ---
   * Xử lý giao dịch: [Thẻ Visa/Mastercard **3456] Đã thanh toán 1,200,000 VND
   * Ghi nhật ký: [AUDIT LOG]: Giao dịch hoàn tất
-  * Thứ tự giải quyết phương thức (MRO):
+  * Thứ tự giải quyết phương thức (MRO) của DonHang:
      -> DonHang -> ThanhToanTheTinDung -> ThanhToan -> ABC -> Loggable -> object
+  * Diamond Problem với Cooperative super() trên MayDaNang:
+     -> Thiết bị: Canon MF244 | In: 27 trang/phút | Quét: 600 DPI
+     -> Thứ tự __init__ đã chạy: ThietBi -> MayQuet -> MayIn -> MayDaNang
+     -> MRO MayDaNang: MayDaNang -> MayIn -> MayQuet -> ThietBi -> object
 
 --- 3. KIỂM TRA QUAN HỆ KIỂU: isinstance() VS type() VS issubclass() ---
   * type(phuong_thuc_1) is ThanhToan         : False (Bỏ qua kế thừa!)
