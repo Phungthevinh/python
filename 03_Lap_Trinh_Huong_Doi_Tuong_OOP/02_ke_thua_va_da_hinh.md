@@ -13,12 +13,39 @@ Trong bài này, chúng ta sẽ mổ xẻ chi tiết từng dòng code và cơ c
 
 ## 💡 1. Kế Thừa (Inheritance) & Bản Chất Của Hàm `super()`
 
-### 1.1. Tại sao phải kế thừa?
-Giả sử bạn có 3 loại cổng thanh toán: Thẻ Tín Dụng, Ví MoMo, Chuyển Khoản Ngân Hàng.  
-Cả 3 loại này đều cần lưu: `ma_giao_dich`, `thoi_gian`, `so_tien`.  
-Nếu không dùng kế thừa, bạn phải **sao chép (copy-paste)** 3 đoạn code giống hệt nhau vào 3 class. Khi cần sửa tên thuộc tính, bạn phải sửa ở cả 3 nơi ➔ Rất dễ sót lỗi.
+### 1.1. Kế thừa để làm gì? Tại sao lại viết `class LopCon(Cha):`?
 
-**Giải pháp:** Gom các điểm chung vào **Lớp Cha (Base / Parent Class)**, để các **Lớp Con (Derived / Child Class)** tự động thừa hưởng.
+Hiểu đơn giản nhất: **Kế thừa giúp bạn không phải viết đi viết lại cùng một đoạn code cho những đối tượng có điểm chung, đồng thời dễ sửa chữa và mở rộng.**
+
+Giả sử bạn làm hệ thống trường học với 3 đối tượng: `SinhVien`, `GiangVien`, `BaoVe` (hoặc 3 cổng thanh toán: `TheTinDung`, `ViMoMo`, `ChuyenKhoan`).
+Cả 3 đều có phần chung (ví dụ `ten`, `email`, hàm `dang_nhap()`). Nếu không dùng kế thừa, bạn phải **copy-paste** đoạn code giống hệt nhau vào cả 3 class. Sau này cần sửa logic `dang_nhap()`, bạn phải mở cả 3 nơi để sửa ➔ rất dễ sót lỗi.
+
+**Giải pháp:** Gom các điểm chung vào **Lớp Cha (Base / Parent Class)**, rồi dùng cú pháp `class LopCon(LopCha):` để các **Lớp Con (Derived / Child Class)** tự động thừa hưởng:
+
+```python
+# LỚP CHA: chứa những gì chung nhất
+class NguoiDung:
+    def __init__(self, ten: str, email: str):
+        self.ten = ten
+        self.email = email
+
+    def dang_nhap(self) -> None:
+        print(f"{self.ten} ({self.email}) đã đăng nhập thành công!")
+
+# LỚP CON: đặt (NguoiDung) vào ngoặc để thừa hưởng toàn bộ __init__ và dang_nhap()
+class SinhVien(NguoiDung):
+    def nop_bai(self) -> None:  # Chỉ cần viết thêm hàm RIÊNG của SinhVien
+        print(f"{self.ten} đã nộp bài tập!")
+
+sv = SinhVien("An", "an@gmail.com")  # Dùng được __init__ của NguoiDung!
+sv.dang_nhap()                       # Dùng được hàm của NguoiDung dù SinhVien không hề viết!
+sv.nop_bai()                         # Dùng được hàm riêng của SinhVien!
+```
+
+**Cặp ngoặc `(LopCha)` trong `class LopCon(LopCha):` có 3 tác dụng cốt lõi:**
+1. **Tự động thừa hưởng**: Mọi phương thức và thuộc tính lớp của `LopCha` tự động dùng được ở `LopCon` mà không cần viết lại.
+2. **Cơ chế tìm kiếm (Lookup)**: Khi gọi `sv.dang_nhap()`, Python tìm trong `SinhVien` trước → không thấy → tự động đi ngược lên `NguoiDung` để chạy.
+3. **Xác nhận quan hệ "Là một" (`IS-A`)**: Python hiểu `SinhVien` *là một* `NguoiDung` (`isinstance(sv, NguoiDung) == True`). *(Nếu viết `class A:` không có ngoặc, Python ngầm hiểu là `class A(object):`).*
 
 ```
        [Lớp Cha: ThanhToan]
