@@ -23,6 +23,28 @@ Khi viết một đoạn code ngắn 10 dòng, kiểu động của Python giúp
 | `Tuple[int, ...]` | `tuple[int, ...]` | Tuple có độ dài tùy ý chứa toàn số nguyên |
 | `typing.TypeVar('T')` | `class Box[T]:` | Generic PEP 695 mới từ Python 3.12+ |
 
+### 1.1. Ràng Buộc Giá Trị Cố Định Với `typing.Literal` (PEP 586)
+
+Khi một biến hoặc tham số **chỉ được phép nhận một vài giá trị cụ thể** (ví dụ trạng thái đơn hàng, chế độ đọc/ghi) thay vì bất kỳ `str` hay `int` nào, hãy dùng `typing.Literal`:
+
+```python
+from typing import Literal
+
+type TrangThaiDon = Literal["PENDING", "SHIPPED", "DELIVERED", "CANCELLED"]
+
+def cap_nhat_don(ma_don: str, trang_thai: TrangThaiDon) -> None:
+    print(f"Đơn {ma_don}: {trang_thai}")
+
+cap_nhat_don("DH01", "SHIPPED")   # ✅ Hợp lệ
+cap_nhat_don("DH01", "UNKNOWN")   # ❌ Lỗi static type check (mypy/pyright/ty báo ngay)
+```
+
+- **Giá trị hợp lệ bên trong `Literal[...]`**: Hằng số `str`, `int`, `bool`, `bytes`, `None`, hoặc thành viên của `Enum` (không truyền biến hay biểu thức động).
+- **`Literal` vs `Enum`**:
+  - Dùng `Literal` khi chỉ cần **ràng buộc tập giá trị đơn giản** ở tầng type check (nhẹ, không cần tạo class mới, làm việc trực tiếp với chuỗi/số JSON).
+  - Dùng `Enum` khi các giá trị cần **gắn thêm phương thức, logic xử lý**, hoặc cần **kiểm tra/duyệt danh sách giá trị lúc chạy (runtime)**.
+- **Lưu ý**: Giống mọi type hint khác, `Literal` chỉ kiểm tra bởi IDE / static type checker; tại runtime Python không tự ném lỗi nếu truyền sai giá trị.
+
 ---
 
 ## 2. Cuộc Cách Mạng Generics Chuẩn PEP 695 (Python 3.12 - 3.15)
