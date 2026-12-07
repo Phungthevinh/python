@@ -96,6 +96,7 @@ ds.append("xoài")       # Thêm vào cuối (O(1))
 ds.insert(0, "chuối")   # Chèn vào đầu (O(n) - Chậm)
 da_xoa = ds.pop()       # Lấy phần tử cuối ra
 ds.remove("táo")        # Xóa phần tử theo giá trị
+gop_phang = ["ổi", *ds] # Giải nén ds ra cùng cấp (PEP 448), tránh tạo list lồng nhau
 ```
 
 ### Tuple (Bộ - Không thể sửa đổi):

@@ -73,6 +73,14 @@ def demo_slicing_va_unpacking() -> None:
     dau, *giua, cuoi = diem_so
     print(f"\nUnpacking điểm số: đầu={dau}, giữa={giua}, cuối={cuoi}")
 
+    # Giải nén phần tử vào List mới với dấu * (PEP 448)
+    target_word = "apple"
+    distractors = ["banana", "cherry", "orange"]
+    loi = [target_word, distractors]
+    chosen_words = [target_word, *distractors]
+    print(f"Không có * (list lồng nhau): {loi}")
+    print(f"Có dấu * (list phẳng)      : {chosen_words}")
+
 
 def demo_tuple_dac_biet() -> None:
     print("\n--- 3. TUPLE: ĐẶC TÍNH BẤT BIẾN VÀ BẪY TUPLE 1 PHẦN TỬ ---")

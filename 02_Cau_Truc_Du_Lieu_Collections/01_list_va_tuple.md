@@ -112,6 +112,25 @@ bang_diem = (10, 9, 8, 7, 6, 9)
 dau, *giua, cuoi = bang_diem
 print(f"Điểm đầu: {dau} | Điểm giữa: {giua} | Điểm cuối: {cuoi}")
 # giua tự động thu gom các phần tử còn lại thành một List: [9, 8, 7, 6]
+
+# 3. Giải nén (trải) phần tử vào trong List / Tuple mới (PEP 448)
+# Khác với vế trái dấu `=` (gom phần tử), dấu `*` ở vế phải dùng để "bung" từng phần tử ra cùng cấp!
+target_word = "apple"
+distractors = ["banana", "cherry", "orange"]
+
+# ❌ Nếu KHÔNG có dấu * (tạo ra list lồng bên trong list):
+loi = [target_word, distractors]
+print("Không có * :", loi)           # ['apple', ['banana', 'cherry', 'orange']] -> Sai cấu trúc!
+
+# ✅ Khi CÓ dấu * (giải nén từng phần tử ra cùng cấp):
+chosen_words = [target_word, *distractors]
+print("Có dấu *   :", chosen_words)  # ['apple', 'banana', 'cherry', 'orange'] -> List phẳng 4 phần tử!
+
+# Tương tự khi ghép nhiều List/Tuple thành một List hoặc Tuple phẳng:
+a = [1, 2]
+b = (3, 4)
+gop_list = [*a, *b, 5]     # [1, 2, 3, 4, 5]
+gop_tuple = (*a, *b, 5)    # (1, 2, 3, 4, 5)
 ```
 
 ### 3.4. Rút phần tử ra khỏi List với `pop()` (Lấy và Xóa)
