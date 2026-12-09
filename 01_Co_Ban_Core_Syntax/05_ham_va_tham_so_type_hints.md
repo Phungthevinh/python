@@ -17,7 +17,9 @@ Trong bài này, chúng ta sẽ mổ xẻ tường tận mọi khía cạnh chuy
 5. **Cú pháp định nghĩa kiểu dữ liệu tĩnh hiện đại chuẩn Python 3.12 - 3.15 (PEP 695):**
    - Từ khóa `type` định nghĩa biệt danh kiểu (Type Alias).
    - Hàm Generic `def f[T](x: T)`.
-6. **Cạm bẫy giá trị mặc định khả biến (Mutable Default Argument Pitfall)**.
+6. **Các Type Hints nâng cao thực chiến (`typing` & `collections.abc`):**
+   - `Any`, `Callable`, `Literal`, `TypedDict`, `Final`, `Self`.
+7. **Cạm bẫy giá trị mặc định khả biến (Mutable Default Argument Pitfall)**.
 
 ---
 
@@ -263,6 +265,79 @@ chu = lay_phan_tu_dau_tien(["a", "b", "c"]) # IDE hiểu 'chu' có kiểu str
 
 ---
 
+### 4.7. Các Type Hints Nâng Cao Thực Chiến (`Any`, `Callable`, `Literal`, `TypedDict`, `Final`, `Self`)
+
+Khi đi vào các dự án thực tế (API, Backend, xử lý dữ liệu), bạn sẽ thường xuyên gặp 6 công cụ gợi ý kiểu rất mạnh sau:
+
+#### 1. `Any` — Chấp nhận mọi kiểu dữ liệu (tắt kiểm tra kiểu)
+Dùng khi dữ liệu đầu vào thực sự không thể đoán trước (như payload JSON thô chưa parse). *Lưu ý: không nên lạm dụng vì sẽ mất lợi ích bắt lỗi của Type Hint.*
+```python
+from typing import Any
+
+def ghi_log_tho(du_lieu: Any) -> None:
+    print(f"[RAW LOG] {du_lieu!r}")
+```
+
+#### 2. `Callable` — Gợi ý kiểu cho một HÀM được truyền làm tham số (Callback)
+Cú pháp: `Callable[[Kiểu_tham_số_1, Kiểu_tham_số_2], Kiểu_trả_về]` (import từ `collections.abc` theo chuẩn Python 3.9+).
+```python
+from collections.abc import Callable
+
+# Tham số 'phep_tinh' là một hàm nhận 2 số int và trả về 1 số int
+def thuc_hien_phep_tinh(a: int, b: int, phep_tinh: Callable[[int, int], int]) -> int:
+    return phep_tinh(a, b)
+
+kq = thuc_hien_phep_tinh(10, 5, lambda x, y: x + y)  # 15
+```
+
+#### 3. `Literal` — Giới hạn biến chỉ nhận một tập giá trị cố định
+Giúp IDE tự động gợi ý các lựa chọn hợp lệ và báo lỗi nếu truyền chuỗi lạ.
+```python
+from typing import Literal
+
+def mo_ket_noi(che_do: Literal["READ", "WRITE", "APPEND"]) -> str:
+    return f"Đang mở kết nối ở chế độ: {che_do}"
+
+mo_ket_noi("READ")    # ✅ Hợp lệ
+# mo_ket_noi("DELETE") # ❌ mypy/IDE cảnh báo ngay vì không nằm trong Literal
+```
+
+#### 4. `TypedDict` — Quy định cấu trúc chi tiết từng key cho Dictionary
+Thay vì ghi chung chung `dict[str, Any]`, `TypedDict` giúp định rõ mỗi key phải có kiểu gì (cực kỳ hữu ích khi làm việc với JSON / API).
+```python
+from typing import TypedDict
+
+class HoSoSanPham(TypedDict):
+    ma_sp: str
+    gia_ban: float
+    con_hang: bool
+
+sp: HoSoSanPham = {"ma_sp": "SP01", "gia_ban": 150_000.0, "con_hang": True}
+```
+
+#### 5. `Final` — Đánh dấu hằng số không được phép gán lại
+```python
+from typing import Final
+
+SO_LAN_THU_TOI_DA: Final[int] = 3
+# SO_LAN_THU_TOI_DA = 5  # ❌ mypy/IDE báo lỗi: Cannot assign to final name
+```
+
+#### 6. `Self` (Python 3.11+) — Kiểu trả về chính đối tượng hiện tại (Method Chaining)
+```python
+from typing import Self
+
+class CauHinhBuilder:
+    def __init__(self) -> None:
+        self.du_lieu: dict[str, str] = {}
+
+    def dat_gia_tri(self, khoa: str, gia_tri: str) -> Self:
+        self.du_lieu[khoa] = gia_tri
+        return self  # Trả về chính đối tượng để gọi nối chuỗi .dat_gia_tri(...).dat_gia_tri(...)
+```
+
+---
+
 ## ⚠️ 5. Cạm Bẫy Kinh Điển: Mutable Default Argument
 
 > [!CAUTION]
@@ -463,6 +538,41 @@ lan_2 = them_ghi_chu("Làm bài tập")
 
 print("Lần 1:", lan_1)  # ['Học Python']
 print("Lần 2:", lan_2)  # ['Làm bài tập'] (Đã độc lập hoàn toàn!)
+```
+</details>
+
+---
+
+### 📝 Bài tập 3: Kết hợp `TypedDict`, `Literal` và `Callable`
+1. Định nghĩa một `TypedDict` tên `DonHang` gồm 3 trường: `ma_don: str`, `tong_tien: float`, `trang_thai: Literal["MOI", "DA_THANH_TOAN", "HUY"]`.
+2. Viết hàm `xu_ly_don_hang(don: DonHang, bo_tinh_phi: Callable[[float], float]) -> float` để tính tổng số tiền khách cần trả sau khi cộng thêm phí do hàm `bo_tinh_phi` tính ra.
+
+<details>
+<summary>👉 Bấm vào đây để xem Lời giải chi tiết bài 3</summary>
+
+```python
+from collections.abc import Callable
+from typing import Literal, TypedDict
+
+class DonHang(TypedDict):
+    ma_don: str
+    tong_tien: float
+    trang_thai: Literal["MOI", "DA_THANH_TOAN", "HUY"]
+
+def xu_ly_don_hang(
+    don: DonHang,
+    bo_tinh_phi: Callable[[float], float]
+) -> float:
+    phi_dich_vu = bo_tinh_phi(don["tong_tien"])
+    return round(don["tong_tien"] + phi_dich_vu, 2)
+
+don_1: DonHang = {
+    "ma_don": "DH-101",
+    "tong_tien": 500_000.0,
+    "trang_thai": "MOI",
+}
+tong_tra = xu_ly_don_hang(don_1, lambda tien: tien * 0.02)
+print("Tổng tiền phải trả:", tong_tra)  # 510000.0
 ```
 </details>
 

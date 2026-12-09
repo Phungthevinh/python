@@ -15,6 +15,9 @@ MỤC TIÊU BÀI HỌC:
 4. Cú pháp gõ tĩnh hiện đại chuẩn Python 3.12 - 3.15 (Cú pháp Generic `[T]` theo PEP 695).
 """
 
+from collections.abc import Callable
+from typing import Any, Final, Literal, Self, TypedDict
+
 # ============================================================================
 # PHẦN 1: TYPE HINTS CĂN BẢN VÀ NÂNG CAO (PEP 484, PEP 604, PEP 695)
 # ============================================================================
@@ -53,6 +56,42 @@ def cong_hai_so_nghiem_ngat(a: int, b: int) -> int:
 # PEP 695: Cú pháp Type Alias hiện đại bằng từ khóa 'type'
 type DinhDanh = int | str
 type DanhSachDiem = list[float]
+
+
+# Type Hints nâng cao: Final, TypedDict, Literal, Callable, Any, Self
+PHIEN_BAN_API: Final[str] = "v2.0"
+
+
+class HoSoSanPham(TypedDict):
+    ma_sp: str
+    gia_ban: float
+    con_hang: bool
+
+
+def xu_ly_gia(
+    san_pham: HoSoSanPham,
+    che_do: Literal["GIAM_GIA", "NGUYEN_GIA"],
+    cong_thuc: Callable[[float], float]
+) -> float:
+    """Minh họa TypedDict, Literal và Callable."""
+    if che_do == "GIAM_GIA":
+        return cong_thuc(san_pham["gia_ban"])
+    return san_pham["gia_ban"]
+
+
+def ghi_log_tho(du_lieu: Any) -> None:
+    """Any chấp nhận mọi kiểu dữ liệu khi chưa thể xác định trước."""
+    print(f"   [RAW LOG] {du_lieu!r}")
+
+
+class CauHinhBuilder:
+    """Minh họa kiểu trả về Self (Python 3.11+) cho Method Chaining."""
+    def __init__(self) -> None:
+        self.tham_so: dict[str, str] = {}
+
+    def dat(self, khoa: str, gia_tri: str) -> Self:
+        self.tham_so[khoa] = gia_tri
+        return self
 
 
 def tinh_trung_binh[T: (int, float)](danh_sach: list[T]) -> float:
@@ -159,6 +198,15 @@ def main() -> None:
     ds1 = them_vao_danh_sach(1)
     ds2 = them_vao_danh_sach(2)
     print(f"--- OUTPUT ---: ds1 = {ds1}, ds2 = {ds2} (Độc lập và cách ly vùng nhớ an toàn)")
+
+    # 5. Demo Type Hints nâng cao
+    print("\n--- 5. TYPE HINTS NÂNG CAO (FINAL, TYPEDDICT, LITERAL, CALLABLE, ANY, SELF) ---")
+    sp: HoSoSanPham = {"ma_sp": "SP01", "gia_ban": 200_000.0, "con_hang": True}
+    gia_moi = xu_ly_gia(sp, "GIAM_GIA", lambda g: g * 0.85)
+    print(f"API {PHIEN_BAN_API} | Giá sau giảm của {sp['ma_sp']}: {gia_moi:,.0f} đ")
+    ghi_log_tho({"event": "check_price", "ok": True})
+    cau_hinh = CauHinhBuilder().dat("env", "prod").dat("region", "ap-southeast-1")
+    print(f"Builder Self chaining: {cau_hinh.tham_so}")
 
     print("\n" + "=" * 70)
     print("✅ Hoàn tất bài học!")
